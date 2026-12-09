@@ -374,6 +374,8 @@
 @font-face{font-family:'Nunito';font-weight:500;font-display:swap;src:url(fonts/nunito-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
 @font-face{font-family:'Nunito';font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
 @font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
+@font-face{font-family:'Oi';font-weight:400;font-display:swap;src:url(fonts/oi-arabic-400-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Oi';font-weight:400;font-display:swap;src:url(fonts/oi-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
 @font-face{font-family:'Old Standard Tt';font-weight:400;font-display:swap;src:url(fonts/old-standard-tt-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
 @font-face{font-family:'Old Standard Tt';font-weight:700;font-display:swap;src:url(fonts/old-standard-tt-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
 @font-face{font-family:'Ole';font-weight:400;font-display:swap;src:url(fonts/ole-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
@@ -546,3 +548,46 @@
 @font-face{font-family:'Zain';font-weight:400;font-display:swap;src:url(fonts/zain-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
 @font-face{font-family:'Zain';font-weight:700;font-display:swap;src:url(fonts/zain-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
 @font-face{font-family:'Zeyada';font-weight:400;font-display:swap;src:url(fonts/zeyada-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F}
+@font-face{font-family:'AlArabiya';font-display:swap;src:url(fonts/x-ae_AlArabiya.woff2)}
+@font-face{font-family:'AlBattar';font-display:swap;src:url(fonts/x-ae_AlBattar.woff2)}
+@font-face{font-family:'AlHor';font-display:swap;src:url(fonts/x-ae_AlHor.woff2)}
+@font-face{font-family:'AlManzomah';font-display:swap;src:url(fonts/x-ae_AlManzomah.woff2)}
+@font-face{font-family:'AlYarmook';font-display:swap;src:url(fonts/x-ae_AlYarmook.woff2)}
+@font-face{font-family:'Arab';font-display:swap;src:url(fonts/x-ae_Arab.woff2)}
+@font-face{font-family:'Cortoba';font-display:swap;src:url(fonts/x-ae_Cortoba.woff2)}
+@font-face{font-family:'Dimnah';font-display:swap;src:url(fonts/x-ae_Dimnah.woff2)}
+@font-face{font-family:'Furat';font-display:swap;src:url(fonts/x-ae_Furat.woff2)}
+@font-face{font-family:'Granada';font-display:swap;src:url(fonts/x-ae_Granada.woff2)}
+@font-face{font-family:'Graph';font-display:swap;src:url(fonts/x-ae_Graph.woff2)}
+@font-face{font-family:'Hani';font-display:swap;src:url(fonts/x-ae_Hani.woff2)}
+@font-face{font-family:'Hor';font-display:swap;src:url(fonts/x-ae_Hor.woff2)}
+@font-face{font-family:'Japan';font-display:swap;src:url(fonts/x-ae_Japan.woff2)}
+@font-face{font-family:'Jet';font-display:swap;src:url(fonts/x-ae_Jet.woff2)}
+@font-face{font-family:'Kayrawan';font-display:swap;src:url(fonts/x-ae_Kayrawan.woff2)}
+@font-face{font-family:'Khalid';font-display:swap;src:url(fonts/x-ae_Khalid.woff2)}
+@font-face{font-family:'Mashq';font-display:swap;src:url(fonts/x-ae_Mashq.woff2)}
+@font-face{font-family:'Metal';font-display:swap;src:url(fonts/x-ae_Metal.woff2)}
+@font-face{font-family:'Nada';font-display:swap;src:url(fonts/x-ae_Nada.woff2)}
+@font-face{font-family:'Nagham';font-display:swap;src:url(fonts/x-ae_Nagham.woff2)}
+@font-face{font-family:'Nice';font-display:swap;src:url(fonts/x-ae_Nice.woff2)}
+@font-face{font-family:'Ostorah';font-display:swap;src:url(fonts/x-ae_Ostorah.woff2)}
+@font-face{font-family:'Petra';font-display:swap;src:url(fonts/x-ae_Petra.woff2)}
+@font-face{font-family:'Rehan';font-display:swap;src:url(fonts/x-ae_Rehan.woff2)}
+@font-face{font-family:'Salem';font-display:swap;src:url(fonts/x-ae_Salem.woff2)}
+@font-face{font-family:'Shado';font-display:swap;src:url(fonts/x-ae_Shado.woff2)}
+@font-face{font-family:'Sharjah';font-display:swap;src:url(fonts/x-ae_Sharjah.woff2)}
+@font-face{font-family:'Sindbad';font-display:swap;src:url(fonts/x-ae_Sindbad.woff2)}
+@font-face{font-family:'Tarablus';font-display:swap;src:url(fonts/x-ae_Tarablus.woff2)}
+@font-face{font-family:'Tholoth';font-display:swap;src:url(fonts/x-ae_Tholoth.woff2)}
+@font-face{font-family:'Kacst One';font-display:swap;src:url(fonts/x-KacstOne.woff2)}
+@font-face{font-family:'Kacst Art';font-display:swap;src:url(fonts/x-KacstArt.woff2)}
+@font-face{font-family:'Kacst Book';font-display:swap;src:url(fonts/x-KacstBook.woff2)}
+@font-face{font-family:'Kacst Decorative';font-display:swap;src:url(fonts/x-KacstDecorative.woff2)}
+@font-face{font-family:'Kacst Farsi';font-display:swap;src:url(fonts/x-KacstFarsi.woff2)}
+@font-face{font-family:'Kacst Letter';font-display:swap;src:url(fonts/x-KacstLetter.woff2)}
+@font-face{font-family:'Kacst Naskh';font-display:swap;src:url(fonts/x-KacstNaskh.woff2)}
+@font-face{font-family:'Kacst Pen';font-display:swap;src:url(fonts/x-KacstPen.woff2)}
+@font-face{font-family:'Kacst Poster';font-display:swap;src:url(fonts/x-KacstPoster.woff2)}
+@font-face{font-family:'Kacst Qurn';font-display:swap;src:url(fonts/x-KacstQurn.woff2)}
+@font-face{font-family:'Kacst Title';font-display:swap;src:url(fonts/x-KacstTitle.woff2)}
+@font-face{font-family:'Kacst TitleL';font-display:swap;src:url(fonts/x-KacstTitleL.woff2)}
