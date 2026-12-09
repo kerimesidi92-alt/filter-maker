@@ -62,7 +62,7 @@ const TPL={
 'الأولى: زفاف':()=>[I('lib/old/c_lily.png',900,190,340),T('Save the Date',320,115,'Alex Brush',{x:450}),T('The wedding of',1220,52,'Cormorant Garamond'),T('Ahmed\n&\nMariem',1500,100,'Pinyon Script'),I('lib/old/d_rose_line.png',930,1810,240)],
 'الأولى: تخرج':()=>[I('lib/old/a_red_top.png',870,260,420),I('lib/old/b_red_bottom.png',200,1680,390),I('v:cap',540,1330,220,{color:'#ffffff'}),T('مبروك التخرج',330,120,'Lalezar',{x:430}),T('مريم',1540,170,'Aref Ruqaa'),T('Promotion 2027',1700,66,'Great Vibes')],
 'فارغ':()=>[]};
-const FOLDERS=['خطوبة','عقد قران','زفاف','تخرج','عام'];
+const FOLDERS=['المصدَّرة','خطوبة','عقد قران','زفاف','تخرج','عام'];
 const BUILT={'خطوبة':['خطوبة ورود','خواتم','الأولى: خطوبة'],'عقد قران':['عقد قران ذهبي','الأولى: عقد قران'],'زفاف':['أزرق هادئ','ورد أحمر','الأولى: زفاف'],'تخرج':['تخرج','الأولى: تخرج'],'عام':['فارغ']};
 const VEC={rings:[1,.7],heart:[1,.9],divider:[1,.12],frame:[1,1.75],arch:[1,1.7],cap:[1,.7],leaf:[1,.45],sparkle:[1,1],circle:[1,1],line:[1,.03],lnTS:[1,.1],lnTL:[1,.04],lnKS:[1,.12],lnKL:[1,.05],lnDouble:[1,.07],lnDots:[1,.05],lnGap:[1,.06],lnHeart:[1,.12],lnRings:[1,.12],lnStar:[1,.12],lnDiamonds:[1,.08],lnWave:[1,.1],lnWaw:[1,.16],lnAmp:[1,.16]};
 const LINEW={lnTS:260,lnTL:760,lnKS:260,lnKL:760};
@@ -280,7 +280,8 @@ async function addFont(name,buf){const ff=new FontFace(name,buf.slice(0));await 
 function alertBox(t){$('msg').textContent=t;$('prev').textContent='';$('sheet').style.display='block'}
 $('close').onclick=()=>$('sheet').style.display='none';
 const dl=window.claude?window.claude.use('downloads'):Promise.resolve(null);
-$('save').onclick=async()=>{draw(true);const url=c.toDataURL('image/png');const blob=await new Promise(r=>c.toBlob(r,'image/png'));draw();
+async function keepExport(){if(!items.length)return;const list=await userDesigns(),j=JSON.stringify(items);if(list.some(d=>d.folder==='المصدَّرة'&&JSON.stringify(d.items)===j))return;await kset('designs',[...list,{id:Date.now(),folder:'المصدَّرة',items:JSON.parse(j)}])}
+$('save').onclick=async()=>{keepExport();draw(true);const url=c.toDataURL('image/png');const blob=await new Promise(r=>c.toBlob(r,'image/png'));draw();
  alertBox('جار الحفظ…');$('prev').append(el('img',{src:url,alt:'التصميم'}));
  const hold='اضغطي مطولاً على الصورة ثم احفظيها';
  try{const d=await dl;
