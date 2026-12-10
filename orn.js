@@ -15,7 +15,8 @@ async function cleanOrn(url){const i=await loadImg(url),k=Math.min(1,1200/Math.m
  if(e<=a||f<=b||solid>W*H*.7)return null;
  const out=el('canvas',{width:e-a+1,height:f-b+1});out.getContext('2d').drawImage(t,-a,-b);return{src:out.toDataURL('image/png'),ar:out.height/out.width}}
 /* تحديث خانة الزخرفة في التصميم المفتوح */
-async function ornChanged(){items=fresh(items,true);await load();done();panel()}
+/* التصميم المحفوظ المفتوح لا يتأثر بما يتغير في «زخارفي» */
+async function ornChanged(){if(!editing?.id){items=fresh(items,true);await load();done()}panel()}
 let ornLetters=null,ornSaid='';
 async function keepMine(list){MINE=list;if(!await kset('myorn',list))alert('تعذر الحفظ الدائم في هذا المتصفح')}
 const inMine=o=>MINE.some(m=>m.src===o.src||m.from===o.src);

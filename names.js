@@ -18,14 +18,15 @@ function slot(o,saved){const mine=chosenOrn();if(saved&&o.t==='img'&&!mine&&NM.u
  if(mine)return I(mine.src,o.x,o.y,Math.min(h/mine.ar,h*1.3),{...keep,color:o.color});
  const m=monoPair('{M1}','{M2}',o.x,o.y,h/200)[0];/* لا زخرفة لهذين الحرفين: يبقى المكان فارغاً بدل حروف مركبة */
  return{...tokens([{...m,mono:undefined}])[0],y:o.t==='text'?o.y:m.y,...keep,color:o.color||'#ffffff',nh:1}}
-function fresh(list,saved){
+/* keep: ما يبقى كما حُفظ — orn الزخرفة، font خطوط الأسماء */
+function fresh(list,saved,keep={}){
  const back=list.map(o=>{const q={...o};if(q.nh)delete q.nh;if(q.ox!=null){q.x=q.ox;delete q.ox}
   if(q.tk&&!q.mono){q.text=q.tk;q.font=q.of||q.font;if(q.tk==='{M1}'&&q.sub!=null)q.sub='{M2}'}return q});
  return(NM.one?single(back):back).map((o,i)=>{const raw=back[i];
-  if(o.mono)return{...slot(raw,saved),...(o.nh?{nh:1}:{})};
+  if(o.mono){if(keep.orn){const q={...list[i]};if(q.t==='img')delete q.nh;return{...q,...(o.nh?{nh:1}:{})}}return{...slot(raw,saved),...(o.nh?{nh:1}:{})}}
   if(o.t!=='text')return o;
   const q=tokens([{...o}])[0];if(!HAS.test(raw.text))return q;
-  const f=isAr(q.text)?NM.fa:NM.fl;return{...q,tk:raw.text,of:raw.font,font:f||raw.font}})}
+  const f=isAr(q.text)?NM.fa:NM.fl;return{...q,tk:raw.text,of:raw.font,font:keep.font?list[i].font:f||raw.font}})}
 named=list=>fresh(list,false);
 /* تصاميم قديمة بلا علامة: نتعرف على الأسماء بمقارنتها بما تنتجه القوالب */
 function oldMap(){const map={};for(const one of[false,true])for(const k in TPL){const raw=one?single(TPL[k]()):TPL[k]();for(const o of raw)if(o.t==='text'&&!o.mono&&!o.nh&&HAS.test(o.text)){const shown=tokens([o])[0].text;if(shown!==o.text)map[shown]={tk:o.text,of:o.font}}}return map}
@@ -38,7 +39,8 @@ async function upgradeNames(){NM=await kget('names')||NM;
  items=tag(items,map);NM={...NM,v3:1,v4:1,monoFor:monoKey()};delete NM.useMono;await kset('names',NM);panel()}
 let saving=0;
 function setNames(next){NM={...NM,...next};clearTimeout(saving);saving=setTimeout(()=>{kset('names',NM);done()},400);
- items=fresh(items,true);if(sel)sel=null;load()}
+ /* الزخرفة لا تتبدل إلا إذا غيّرتِ الأسماء أو اختيار الزخرفة */
+ items=fresh(items,true,{orn:!['a1','a2','useMono'].some(k=>k in next),font:!('fa'in next||'fl'in next)});if(sel)sel=null;load()}
 const _one2=one;one=function(g,o){if(!o.nh)_one2(g,o)};
 const _box2=box;box=function(o){return o.nh?[0,0]:_box2(o)};
 const _panelN=panel;panel=function(){_panelN();if(sel||tab!=='names')return;const P=$('panel');
