@@ -1,4 +1,4 @@
-/* الأسماء تُطبَّق عند فتح التصميم، والمحفوظ في المجلدات لا يتغير. الزخرفة مكان الحرفين باختيارك فقط */
+/* أسماء الخانة تخص التصميم المفتوح فقط وتُحفظ معه (o.nm). الزخرفة مكان الحرفين باختيارك فقط */
 const HAS=/\{[sSAFMrLw][12]\}|\{mr\}|\{fam\w*\}|\{afrah\w*\}|أحمد|مريم|Ahmed|Mariem|AHMED|MARIEM/;
 const R1=/\{(s1|A1|F1|r1|L1|M1|w1)\}|أحمد|Ahmed|AHMED/,R2=/\{(s2|A2|F2|r2|L2|M2|w2)\}|مريم|Mariem|MARIEM/;
 const isAr=t=>/[؀-ۿ]/.test(t),tokens=named;
@@ -37,22 +37,28 @@ async function upgradeNames(){NM=await kget('names')||NM;
  if(NM.v3)return;const map=oldMap(),list=await userDesigns();
  if(list.length&&!await kset('designs',list.map(d=>({...d,items:tag(d.items,map)}))))return;
  items=tag(items,map);NM={...NM,v3:1,v4:1,monoFor:monoKey()};delete NM.useMono;await kset('names',NM);panel()}
+/* كل تصميم يحمل أسماءه الخاصة؛ أسماؤك الأصلية (NM) لا تتغير */
+const own=list=>list.find(o=>o.nm)?.nm;
+const _fresh=fresh;fresh=function(list,saved,keep){const mine=own(list);if(!mine)return _fresh(list,saved,keep);
+ const all=NM;NM={...all,...mine};try{return _fresh(list,saved,keep).map(o=>o.tk||o.mono?{...o,nm:mine}:o)}finally{NM=all}};
+const here=()=>({...NM,...own(items)});
 let saving=0;
-function setNames(next){NM={...NM,...next};clearTimeout(saving);saving=setTimeout(()=>{kset('names',NM);done()},400);
+function setNames(next){const mine={...own(items),...next};clearTimeout(saving);saving=setTimeout(done,400);
  /* الزخرفة لا تتبدل إلا إذا غيّرتِ الأسماء أو اختيار الزخرفة */
+ items=items.map((o,i)=>i?{...o,nm:undefined}:{...o,nm:mine});
  items=fresh(items,true,{orn:!['a1','a2','useMono'].some(k=>k in next),font:!('fa'in next||'fl'in next)});if(sel)sel=null;load()}
 const _one2=one;one=function(g,o){if(!o.nh)_one2(g,o)};
 const _box2=box;box=function(o){return o.nh?[0,0]:_box2(o)};
 const _panelN=panel;panel=function(){_panelN();if(sel||tab!=='names')return;const P=$('panel');
  const stale=[...P.children].find(n=>n.tagName==='H3'&&n.textContent.startsWith('أسماء القوالب'));if(stale){while(stale.nextSibling)stale.nextSibling.remove();stale.remove()}
- const field=(key,label)=>{const i=el('input',{className:'f',value:NM[key]||'',placeholder:label,ariaLabel:label,dir:'auto'});i.dataset.key=key;i.oninput=()=>setNames({[key]:i.value.trim()});return i};
+ const field=(key,label)=>{const i=el('input',{className:'f',value:here()[key]||'',placeholder:label,ariaLabel:label,dir:'auto'});i.dataset.key=key;i.oninput=()=>setNames({[key]:i.value.trim()});return i};
  const first=el('div',{},el('h3',{},''),field('a1','الاسم بالعربية (مع اللقب)'),field('s1','الاسم بالفرنسية'),field('f1','الاسم الكامل بالفرنسية'));
  const second=el('div',{},el('h3',{},'الاسم الثاني (العروس)'),field('a2','الاسم بالعربية (مع اللقب)'),field('s2','الاسم بالفرنسية'),field('f2','الاسم الكامل بالفرنسية'));
  const b2=el('button',{},'اسمان (زفاف وخطوبة)'),b1=el('button',{},'اسم واحد (تخرج وغيره)'),ml=el('button',{},'بلا زخرفة'),mb=el('button',{},'زخرفة الحرفين (من «زخارفي»)'),mrow=el('div',{className:'row'},el('small',{},'في وسط بعض القوالب مكان للزخرفة، ماذا تضعين فيه؟'),ml,mb);
- const show=()=>{b1.className=NM.one?'p':'';b2.className=NM.one?'':'p';second.style.display=NM.one?'none':'';first.firstChild.textContent=NM.one?'الاسم':'الاسم الأول (العريس)';ml.className=NM.useMono===false?'p':'';mb.className=NM.useMono===false?'':'p';mrow.style.display=NM.one?'none':''};
+ const show=()=>{const v=here();b1.className=v.one?'p':'';b2.className=v.one?'':'p';second.style.display=v.one?'none':'';first.firstChild.textContent=v.one?'الاسم':'الاسم الأول (العريس)';ml.className=v.useMono===false?'p':'';mb.className=v.useMono===false?'':'p';mrow.style.display=v.one?'none':''};
  b1.onclick=()=>{setNames({one:true});show()};b2.onclick=()=>{setNames({one:false});show()};ml.onclick=()=>{setNames({useMono:false});show()};mb.onclick=()=>{setNames({useMono:undefined});show()};
- const pick=(key,list,label)=>{const s=el('select',{className:'f',ariaLabel:label},el('option',{value:''},label+': كما في القالب'),...list.map(f=>el('option',{value:f},f)));s.value=NM[key]||'';s.dataset.key=key;s.onchange=()=>setNames({[key]:s.value});return s};
- const card=el('div',{},el('h3',{},'👰 أسماء كل التصاميم'),el('p',{},'تتغير وأنت تكتبين، وأي تصميم تفتحينه يأخذ هذه الأسماء.'),el('div',{className:'row'},b2,b1),first,second,el('h3',{},'الخط، ومكان الحرفين'),pick('fa',AR,'خط الأسماء العربية'),pick('fl',LA,'خط الأسماء الفرنسية'),mrow);
+ const pick=(key,list,label)=>{const s=el('select',{className:'f',ariaLabel:label},el('option',{value:''},label+': كما في القالب'),...list.map(f=>el('option',{value:f},f)));s.value=here()[key]||'';s.dataset.key=key;s.onchange=()=>setNames({[key]:s.value});return s};
+ const card=el('div',{},el('h3',{},'👰 أسماء هذا التصميم'),el('p',{},'تتغير وأنت تكتبين في التصميم المفتوح فقط، ولا تمس غيره.'),el('div',{className:'row'},b2,b1),first,second,el('h3',{},'الخط، ومكان الحرفين'),pick('fa',AR,'خط الأسماء العربية'),pick('fl',LA,'خط الأسماء الفرنسية'),mrow);
  show();P.firstElementChild.after(card);
  const rest=[];while(card.nextSibling){rest.push(card.nextSibling);card.nextSibling.remove()}
  const link=rest.find(n=>n.tagName==='INPUT'&&n.value==='و');if(link)link.after(el('div',{className:'row'},...['و','&','♥','+'].map(v=>btn(v,()=>link.value=v))));
