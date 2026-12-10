@@ -298,7 +298,7 @@ function editPanel(P){const o=sel,re=()=>{done();panel()};
   if(mine.length)P.append(H('خطوطي'),fonts(mine,arT));
   P.append(fonts(which==='ar'?AR:LA,which==='ar'));return}
  const v=isV(o),line=v&&o.src.startsWith('v:ln');
- if(!v)P.append(H('✨ زخرفة بلا خلفية (اضغطي اللون نفسه ثانية للرجوع)'),ornRow(o),row(btn(isLogo(o)?'✓ مكان الحرفين (اضغطي للإلغاء)':'★ استعمليها مكان الحرفين في القوالب',()=>setMono(),isLogo(o)?'p':'')),H('لون الصورة (بعد إزالة الخلفية)'),row(btn('اللون الأصلي',()=>{o.color='';done()})),colors());
+ if(!v)P.append(H('✨ زخرفة بلا خلفية (اضغطي اللون نفسه ثانية للرجوع)'),ornRow(o),row(btn(inMine(o)?'✓ محفوظة في زخارفي (اضغطي للإزالة)':'★ احفظيها في زخارفي',()=>toggleMine(),inMine(o)?'p':'')),H('لون الصورة (بعد إزالة الخلفية)'),row(btn('اللون الأصلي',()=>{o.color='';done()})),colors());
  P.append(slider(line?'الطول':'الحجم','size',30,1600,1),slider('الدوران','r',-180,180,1),slider('الشفافية','op',.1,1,.05));
  if(line)P.append(slider('السُّمك','th',1,40,1,o.src[4]==='K'?14:4),row(btn('أفقي',()=>{o.r=0;re()}),btn('عمودي',()=>{o.r=90;re()})));
  else P.append(slider('العرض','sx',.1,3,.01),slider('الارتفاع','sy',.1,3,.01));
@@ -417,4 +417,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=6"></script><script src="names.js?v=7"></script><script src="ux.js?v=3"></script><script src="orn.js?v=3"></script></body></html>
+</script><script src="anim.js?v=6"></script><script src="names.js?v=7"></script><script src="ux.js?v=3"></script><script src="orn.js?v=4"></script></body></html>

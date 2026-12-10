@@ -16,18 +16,25 @@ async function cleanOrn(url){const i=await loadImg(url),k=Math.min(1,1200/Math.m
  const out=el('canvas',{width:e-a+1,height:f-b+1});out.getContext('2d').drawImage(t,-a,-b);return{src:out.toDataURL('image/png'),ar:out.height/out.width}}
 /* تحديث خانة الزخرفة في التصميم المفتوح */
 async function ornChanged(){items=fresh(items,true);await load();done();panel()}
-let ornLetters=null;
+let ornLetters=null,ornSaid='';
+async function keepMine(list){MINE=list;if(!await kset('myorn',list))alert('تعذر الحفظ الدائم في هذا المتصفح')}
+const inMine=o=>MINE.some(m=>m.src===o.src);
+async function toggleMine(){const o=sel;
+ if(inMine(o))await keepMine(MINE.filter(m=>m.src!==o.src));
+ else{const two=prompt('ما حرفا هذه الزخرفة؟ مثال: ع م',letters().join(' '));if(two===null)return;const i=await loadImg(o.src);await keepMine([{id:Date.now(),key:pairKey(two),src:o.src,ar:i.height/i.width},...MINE])}
+ panel()}
 const ornFile=el('input',{type:'file',accept:'image/*',hidden:true,id:'forn'});document.body.append(ornFile);
 ornFile.onchange=async()=>{const f=ornFile.files[0];ornFile.value='';if(!f)return;const q=await cleanOrn(await read(f)).catch(()=>null);
  if(!q)return alert('لم أستطع فصل الزخرفة عن الخلفية. قصّي الصورة حتى يبقى حول الزخرفة لون واحد.');
- const key=pairKey(ornLetters??letters().join('')),list=[{id:Date.now(),key,...q},...MINE.map(m=>m.key===key?{...m,key:''}:m)];
- if(!await kset('myorn',list))alert('تعذر الحفظ الدائم في هذا المتصفح');MINE=list;await ornChanged()};
+ const key=pairKey(ornLetters??letters().join('')),list=[{id:Date.now(),key,...q},...MINE];
+ if(!await kset('myorn',list))alert('تعذر الحفظ الدائم في هذا المتصفح');MINE=list;ornSaid='✓ حُفظت في «زخارفي» بالحرفين: '+[...key].join(' ');await ornChanged()};
 const _panelO=panel;panel=function(){_panelO();if(sel||tab!=='letters')return;const P=$('panel');
  const two=el('input',{className:'f',value:ornLetters??letters().join(' '),placeholder:'حرفا الزخرفة، مثال: ع م',ariaLabel:'حرفا الزخرفة',dir:'auto'});two.oninput=()=>ornLetters=two.value;
  const g=el('div',{className:'thumbs'});for(const m of MINE){const b=btn('',async()=>{await loadImg(m.src);img(m.src);add(I(m.src,540,900,Math.min(420,420/m.ar),{color:'#ffffff'}))});b.append(el('img',{src:m.src,alt:m.key}));
-  const del=btn('حذف',e=>confirmTap(e.target,async()=>{MINE=MINE.filter(k=>k.id!==m.id);await kset('myorn',MINE);panel()}),'x'),cap=el('small',{},m.key?[...m.key].join(' '):'—');
+  const del=btn('حذف',e=>confirmTap(e.target,async()=>{MINE=MINE.filter(k=>k.id!==m.id);await kset('myorn',MINE);panel()}),'x'),cap=el('input',{className:'f',value:[...m.key].join(' '),placeholder:'الحرفان',ariaLabel:'حرفا هذه الزخرفة',dir:'auto'});cap.style.cssText='padding:4px;text-align:center;margin:0';
+  cap.onchange=async()=>{await keepMine(MINE.map(k=>k.id===m.id?{...k,key:pairKey(cap.value)}:k));ornSaid='✓ حُفظ الحرفان';await ornChanged()};
   const cell=el('div',{},b,cap,del);cell.style.cssText='display:flex;flex-direction:column;gap:3px;text-align:center';g.append(cell)}
- const box_=el('div',{},H('✨ زخارفي'),el('p',{},'اكتبي الحرفين، ثم ارفعي صورة زخرفتهما. تظهر وحدها في القوالب عندما تبدأ الأسماء بهذين الحرفين.'),two,row(btn('+ ارفعي صورة الزخرفة',()=>ornFile.click(),'p')),g);
+ const box_=el('div',{},H('✨ زخارفي'),el('p',{},'اكتبي الحرفين، ثم ارفعي صورة زخرفتهما. تظهر وحدها في القوالب عندما تبدأ الأسماء بهذين الحرفين.'),two,row(btn('+ ارفعي صورة الزخرفة',()=>ornFile.click(),'p')),el('p',{role:'status'},ornSaid),g);ornSaid='';
  box_.append(el('p',{},'لتنتقل معك إلى هاتف أو متصفح آخر: احفظي نسخة هنا، ثم استرجعيها هناك مرة واحدة.'),row(btn('نسخة احتياطية',backup),btn('استرجاع نسخة',()=>$('fback').click())));
  P.append(box_)};
 kget('myorn').then(v=>{MINE=v||[]});
