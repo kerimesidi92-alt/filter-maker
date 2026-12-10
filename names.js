@@ -8,7 +8,7 @@ const monoKey=()=>(NM.a1||'')+'|'+(NM.a2||'');
 /* اسم واحد: نخفي ما يخص الاسم الثاني (دون حذفه) ليعود عند اختيار اسمين */
 function single(list){const only=(o,a,b)=>o.t==='text'&&a.test(o.text)&&!b.test(o.text),pair=list.some(o=>only(o,R1,R2))&&list.some(o=>only(o,R2,R1));
  return list.map(o=>{if(o.mono)return{...o,nh:1};if(o.t!=='text')return o;let t=o.text;
-  if(R1.test(t)&&R2.test(t))t=t.replace(/\s*(&|♥|\sو\s)\s*(\{s2\}|\{A2\}|MARIEM AHMED VALL|مريم|Mariem|MARIEM)/g,'');
+  if(R1.test(t)&&R2.test(t))t=t.replace(/\{[sw]2\}\s*(&|و)\s*(?=\{[sw]1\})/g,'').replace(/\s*(&|♥|\sو\s)\s*(\{s2\}|\{A2\}|MARIEM AHMED VALL|مريم|Mariem|MARIEM)/g,'');
   else if(R2.test(t)){if(pair)return{...o,nh:1};t=t.replace(/\{(s|A|F|r|L|M|w)2\}/g,'{$11}').replace('MARIEM AHMED VALL','AHMED SALEM').replace(/مريم/g,'أحمد').replace(/Mariem/g,'Ahmed').replace(/MARIEM/g,'AHMED')}
   else if(pair&&/^\s*(&|و|♥)\s*$/.test(t))return{...o,nh:1};
   return pair&&R1.test(t)?{...o,text:t,ox:o.x,x:540}:{...o,text:t}})}
