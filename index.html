@@ -19,7 +19,7 @@ button.on{border-color:#c25b74;background:#fbe9ed}
 #c{touch-action:none;border-radius:10px;box-shadow:0 2px 14px #0000001f;background:#b9a7a4}
 #panel{background:#fff;border-top:1px solid #eee0e4;border-radius:18px 18px 0 0;height:38%;overflow:auto;padding:10px}
 @media(min-width:760px){#main{flex-direction:row}#panel{height:auto;width:380px;border-radius:18px}}
-.row{display:flex;gap:6px;overflow-x:auto;padding:4px 0;align-items:center}
+.row{display:flex;gap:6px;overflow-x:auto;padding:4px 0;align-items:center}#panel .row{flex-wrap:wrap;overflow-x:visible}
 .row>*{flex:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:6px}
 .grid button{border-radius:12px;height:62px;overflow:hidden;font-size:21px;padding:2px}
@@ -126,7 +126,7 @@ const BOWL='جحخعغ',pair=(x,y)=>BOWL.includes(y)&&!BOWL.includes(x)?[y,x]:[x
 const monoPair=(a,b,x,y,k=1)=>[T(a,y-23*k,160*k,'Amiri',{x,sub:b,subS:.54,subX:0,subY:.206})];
 const faAr=()=>(NM.a1||'أحمد سالم').trim().split(/\s+/).slice(1).join(' ');
 const TOKEN={'{fam_ar}':()=>'عائلة '+faAr(),'{afrah_n}':()=>'في بيت آل '+faAr(),'{afrah}':()=>'أفراح آل '+((NM.a1||'أحمد سالم').trim().split(/\s+/).slice(1).join(' ')||(NM.a1||'')),'{M1}':()=>letters()[0],'{M2}':()=>letters()[1],'{mr}':()=>'Mr Mrs '+TOKEN['{fam}'](),'{F1}':()=>title(NM.f1||'AHMED SALEM'),'{F2}':()=>title(NM.f2||'MARIEM AHMED VALL'),'{fam}':()=>title((NM.f1||'AHMED SALEM').trim().split(/\s+/).slice(1).join(' ')),'{L1}':()=>(NM.a1||'أحمد').trim()[0],'{L2}':()=>(NM.a2||'مريم').trim()[0],'{A1}':()=>stretch(NM.a1||'أحمد'),'{A2}':()=>stretch(firstWord(NM.a2||'مريم')),'{s1}':()=>NM.s1||'Ahmed','{s2}':()=>NM.s2||'Mariem','{r1}':()=>title(NM.f1||'AHMED SALEM'),'{r2}':()=>title((NM.f2||'MARIEM AHMED VALL').trim().split(/\s+/).slice(1).join(' '))};
-const named=list=>list.map(o=>o.mono&&NM.mono?I(NM.mono,o.mono[0],o.mono[1],o.mono[2]/NM.monoAR,{color:o.color}):o.t!=='text'?o:{...o,text:TOKEN[o.text]?TOKEN[o.text]():o.text.replace(/\{s1\}|\{s2\}/g,m=>TOKEN[m]()).replace(/AHMED SALEM|MARIEM AHMED VALL|AHMED|MARIEM|Ahmed|Mariem|أحمد|مريم/g,nameFor),...(TOKEN[o.sub]?{sub:TOKEN[o.sub]()}:{})});
+let named=list=>list.map(o=>o.mono&&NM.mono?I(NM.mono,o.mono[0],o.mono[1],o.mono[2]/NM.monoAR,{color:o.color}):o.t!=='text'?o:{...o,text:TOKEN[o.text]?TOKEN[o.text]():o.text.replace(/\{s1\}|\{s2\}/g,m=>TOKEN[m]()).replace(/AHMED SALEM|MARIEM AHMED VALL|AHMED|MARIEM|Ahmed|Mariem|أحمد|مريم/g,nameFor),...(TOKEN[o.sub]?{sub:TOKEN[o.sub]()}:{})});
 const tpl=k=>named(TPL[k]());
 const FOLDERS=['المصدَّرة','من صورك','زفاف أنيق','زفاف خط عربي','زفاف','خطوبة','عقد قران','حناء وذكرى','تخرج','ديني وأعياد','مولود وعيد ميلاد','تهاني العائلة','عام'];
 const BUILT={'من صورك':['عمر واحد','حفل الزفاف','عقد قران خطي','زنبق أبيض'],'زفاف أنيق':['أنيق: إطار','أنيق: بسملة ذهبية','أنيق: قلب','أنيق: ختم','أنيق: الاسمان','أنيق: التاريخ الكبير','أنيق: أفراحنا','أنيق: سرور ذهبي','أنيق: قوس الدعاء','أنيق: عمودي','أنيق: الزخرفة','أنيق: بسملة','أنيق: مودة','أنيق: التاريخ','أنيق: ألف مبروك','أنيق: ركن'],'زفاف خط عربي':['خط: وانعقد العهد','خط: قلب البركة','خط: مودة ورحمة','خط: دامت أيامكم','خط: دعوة زواج','خط: يا ليل','خط: دعوة زفاف','خط: اللهم بارك','خط: حكاية الفرح'],'زفاف':['روز غولد','قوس الورد','أفراح العائلة','ذهبي ملكي','مودة ورحمة','أزرق هادئ','ورد أحمر','الأولى: زفاف'],'خطوبة':['خطوبة شمبانيا','أنيق: خطوبة','خطوبة وردية','زنبق أبيض','خطوبة ورود','خواتم','الأولى: خطوبة'],'عقد قران':['خط: دعوة قران','قران شمبانيا','قران أزرق','عقد قران خطي','عقد قران ذهبي','الأولى: عقد قران'],'حناء وذكرى':['ليلة الحناء','ذكرى زواجنا'],'تخرج':['أنيق: الحمد لله','تخرج ذهبي','تخرج','الأولى: تخرج'],'ديني وأعياد':['رمضان كريم','عيد مبارك','عمرة مباركة','جمعة مباركة'],'مولود وعيد ميلاد':['مولود جديد','عقيقة','عيد ميلاد'],'تهاني العائلة':['خط: فرحة بيتنا','خط: أطيب التمنيات'],'عام':['فارغ']};
@@ -388,7 +388,7 @@ $('save').onclick=async()=>{keepExport();draw(true);const url=c.toDataURL('image
   if(navigator.canShare&&navigator.canShare({files:[file]})){$('msg').textContent=hold;await navigator.share({files:[file]});return}
   el('a',{href:url,download:'filter.png'}).click();$('msg').textContent=hold}
  catch(e){$('msg').textContent=hold}};
-async function prepare(list){await Promise.all(list.map(o=>o.t==='fx'?null:o.t==='text'?document.fonts.load('60px "'+o.font+'"',o.text):isV(o)?document.fonts.load('60px "Aref Ruqaa"','و'):(img(o.src),loadImg(o.src))).map(p=>p&&p.catch(()=>{})))}
+async function prepare(list){await Promise.all(list.map(o=>o.t==='fx'?Promise.all(sources(o).map(loadImg)):o.t==='text'?document.fonts.load('60px "'+o.font+'"',o.text):isV(o)?document.fonts.load('60px "Aref Ruqaa"','و'):(img(o.src),loadImg(o.src))).map(p=>p&&p.catch(()=>{})))}
 async function load(){await prepare(items);draw()}
 /* مرة واحدة: احفظي التصميمين بزخرفتها في المصدَّرة */
 async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=await userDesigns(),add=['عمر واحد','عقد قران خطي'].map((k,i)=>({id:Date.now()+i,folder:'المصدَّرة',items:tpl(k)}));if(await kset('designs',[...list,...add]))await kset('kept2',1)}
@@ -396,4 +396,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  let j=await kget('draft');if(!j)try{j=localStorage.getItem('filtr3')}catch(e){}
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=3"></script></body></html>
+</script><script src="anim.js?v=4"></script><script src="names.js?v=1"></script></body></html>
