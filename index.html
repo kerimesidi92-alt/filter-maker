@@ -62,14 +62,20 @@ const TPL={
 'الأولى: زفاف':()=>[I('lib/old/c_lily.png',900,190,340),T('Save the Date',320,115,'Alex Brush',{x:450}),T('The wedding of',1220,52,'Cormorant Garamond'),T('Ahmed\n&\nMariem',1500,100,'Pinyon Script'),I('lib/old/d_rose_line.png',930,1810,240)],
 'الأولى: تخرج':()=>[I('lib/old/a_red_top.png',870,260,420),I('lib/old/b_red_bottom.png',200,1680,390),I('v:cap',540,1330,220,{color:'#ffffff'}),T('مبروك التخرج',330,120,'Lalezar',{x:430}),T('مريم',1540,170,'Aref Ruqaa'),T('Promotion 2027',1700,66,'Great Vibes')],
 'زنبق أبيض':()=>[I('lib/01/p2/058.webp',955,140,330,{r:8,flip:true}),T('مبــروكـــــ الخطوبة',170,77,'Amiri',{x:275,sh:0}),T('Ahmed',1252,70,'Great Vibes',{x:200,sh:0}),T('AHMED SALEM',1326,40,'Tinos',{x:176,sh:0}),T('&',1388,80,'Ms Madi',{x:265,sh:0,bold:true}),T('MARIEM AHMED VALL',1455,40,'Tinos',{x:409,sh:0}),T('Mariem',1524,70,'Great Vibes',{x:452,sh:0}),T('30',1634,66,'Tinos',{x:87,sh:0}),I('v:lnTS',142,1639,60,{r:90,color:'#ffffff',th:3}),T('AVRIL',1608,34,'Tinos',{x:222,sh:0}),T('2027',1664,34,'Tinos',{x:211,sh:0}),I('lib/old/d_rose_line.png',985,1835,200)],
+'حفل الزفاف':()=>[T('Celebrating the wedding of',179,41,'Cinzel',{x:559}),T('Save the Date',255,66,'Pinyon Script',{x:557}),T('03',315,35,'Cinzel',{x:556}),T('Janvier',362,37,'Cinzel',{x:559}),T('2027',406,35,'Cinzel',{x:563}),T('The wedding of',1417,37,'Cinzel',{x:556}),T('{A1}',1490,60,'Amiri',{x:314}),T('{A2}',1488,58,'Amiri',{x:800}),I('v:lnTS',551,1488,36,{r:90,color:'#ffffff',th:2}),I('v:lnTS',563,1488,36,{r:90,color:'#ffffff',th:2}),T('{s1}',1551,38,'Cinzel',{x:306}),T('{r1}',1601,37,'Cinzel',{x:283}),T('&',1548,38,'Cinzel',{x:561}),I('v:lnTS',551,1605,36,{r:90,color:'#ffffff',th:2}),I('v:lnTS',563,1605,36,{r:90,color:'#ffffff',th:2}),T('{s2}',1553,38,'Cinzel',{x:804}),T('{r2}',1607,37,'Cinzel',{x:804})],
 'فارغ':()=>[]};
 let NM={};
 const NKEY={'أحمد':'a1','مريم':'a2','Ahmed':'s1','Mariem':'s2','AHMED':'S1','MARIEM':'S2','AHMED SALEM':'f1','MARIEM AHMED VALL':'f2'};
-const nameFor=m=>{const k=NKEY[m],v=k[0]==='S'?(NM['s'+k[1]]||'').toUpperCase():NM[k];return v||m};
-const named=list=>list.map(o=>o.t!=='text'?o:{...o,text:o.text.replace(/AHMED SALEM|MARIEM AHMED VALL|AHMED|MARIEM|Ahmed|Mariem|أحمد|مريم/g,nameFor)});
+const firstWord=t=>t.trim().split(/\s+/)[0];
+const nameFor=m=>{const k=NKEY[m],i=k[1];if(k[0]==='a')return NM[k]?firstWord(NM[k]):m;const v=k[0]==='S'?(NM['s'+i]||'').toUpperCase():NM[k];return v||m};
+const title=t=>t.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+/* كشيدة طويلة في آخر موضع يتصل فيه حرفان */
+function stretch(t){const n=Math.round(Math.max(6,34-3.4*t.replace(/\s/g,'').length));for(let i=t.length-2;i>=0;i--)if('بتثجحخسشصضطظعغفقكلمنهيئ'.includes(t[i])&&/[آ-ي]/.test(t[i+1]))return t.slice(0,i+1)+'ـ'.repeat(n)+t.slice(i+1);return t}
+const TOKEN={'{A1}':()=>stretch(NM.a1||'أحمد'),'{A2}':()=>stretch(firstWord(NM.a2||'مريم')),'{s1}':()=>NM.s1||'Ahmed','{s2}':()=>NM.s2||'Mariem','{r1}':()=>title(NM.f1||'AHMED SALEM'),'{r2}':()=>title((NM.f2||'MARIEM AHMED VALL').trim().split(/\s+/).slice(1).join(' '))};
+const named=list=>list.map(o=>o.t!=='text'?o:{...o,text:TOKEN[o.text]?TOKEN[o.text]():o.text.replace(/AHMED SALEM|MARIEM AHMED VALL|AHMED|MARIEM|Ahmed|Mariem|أحمد|مريم/g,nameFor)});
 const tpl=k=>named(TPL[k]());
 const FOLDERS=['المصدَّرة','خطوبة','عقد قران','زفاف','تخرج','عام'];
-const BUILT={'خطوبة':['زنبق أبيض','خطوبة ورود','خواتم','الأولى: خطوبة'],'عقد قران':['عقد قران ذهبي','الأولى: عقد قران'],'زفاف':['أزرق هادئ','ورد أحمر','الأولى: زفاف'],'تخرج':['تخرج','الأولى: تخرج'],'عام':['فارغ']};
+const BUILT={'خطوبة':['زنبق أبيض','خطوبة ورود','خواتم','الأولى: خطوبة'],'عقد قران':['عقد قران ذهبي','الأولى: عقد قران'],'زفاف':['حفل الزفاف','أزرق هادئ','ورد أحمر','الأولى: زفاف'],'تخرج':['تخرج','الأولى: تخرج'],'عام':['فارغ']};
 const VEC={rings:[1,.7],heart:[1,.9],divider:[1,.12],frame:[1,1.75],arch:[1,1.7],cap:[1,.7],leaf:[1,.45],sparkle:[1,1],circle:[1,1],line:[1,.03],lnTS:[1,.1],lnTL:[1,.04],lnKS:[1,.12],lnKL:[1,.05],lnDouble:[1,.07],lnDots:[1,.05],lnGap:[1,.06],lnHeart:[1,.12],lnRings:[1,.12],lnStar:[1,.12],lnDiamonds:[1,.08],lnWave:[1,.1],lnWaw:[1,.16],lnAmp:[1,.16]};
 const LINEW={lnTS:260,lnTL:760,lnKS:260,lnKL:760};
 function vec(g,n,w,col,th){const h=w*VEC[n][1];g.strokeStyle=g.fillStyle=col;g.lineWidth=Math.max(3,w*.012);g.lineCap='round';g.beginPath();
