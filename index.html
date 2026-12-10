@@ -238,6 +238,8 @@ c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(err){}const p=pos
  if(sel){const[lx,ly]=local(sel,p),k=1080/c.getBoundingClientRect().width;let best=null,bd=Math.max(50,22*k);
   if(Math.hypot(lx,ly-rotAt(sel))<Math.max(65,26*k)){drag={mode:'rot',r:sel.r,a:Math.atan2(p.y-sel.y,p.x-sel.x)*180/Math.PI};return}
   for(const h of handles(sel)){const d=Math.hypot(lx-h[2],ly-h[3]);if(d<bd){bd=d;best=h}}
+  /* السحب من داخل العنصر تحريك دائماً؛ التكبير من النقاط وما حولها خارجه فقط */
+  {const[w,h]=box(sel);if(best&&Math.abs(lx)<w/2-4&&Math.abs(ly)<h/2-4)best=null}
   if(best){const[a,b]=best,[w,h]=box(sel);drag={mode:'size',a,b,d:Math.hypot(p.x-sel.x,p.y-sel.y)||1,size:sel.size,w,h,sx:sel.sx||1,sy:sel.sy||1,lx:Math.abs(lx)||1,ly:Math.abs(ly)||1};return}}
  let hit=hitAt(p);
  if(sel&&hit!==sel&&(!hit||items.indexOf(hit)<items.indexOf(sel))){const[w,h]=box(sel),[lx,ly]=local(sel,p);if(Math.abs(lx)<=w/2&&Math.abs(ly)<=h/2)hit=sel}
