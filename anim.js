@@ -1,5 +1,7 @@
 /* الحركة: مؤثرات تتكرر كل D ثوان، وزخارف ملتفة، وتصدير متحرك */
-const D=8;let TM=null,busy=false;
+const D=8;let TM=null,FT=null,busy=false;
+/* السرعة أقل من 1 تطيل دورة المؤثر (حتى 8 مرات) بدل أن تقطعها */
+const SPEEDS=[.125,.25,.5,1,2,3,4,5,6,7,8],loopLen=()=>D/Math.min(1,...items.filter(o=>o.t==='fx').map(o=>o.speed||1));
 const rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
 const ease=p=>{p=Math.max(0,Math.min(1,p));return 1-(1-p)**3};
 const ANN={'':'بلا',write:'تُكتب',rise:'تصعد',zoom:'تظهر',right:'من اليمين',left:'من اليسار',drop:'تسقط وترتد',spin:'تلفّ',flip:'تنقلب',blur:'من الضباب',beat:'تنبض',float:'تطفو',swing:'تتمايل',jump:'تقفز',blink:'تومض',glow:'تتوهج',shine:'تلمع'};
@@ -40,7 +42,7 @@ const crystal=()=>sprite('crystal',100,100,g=>{g.translate(50,50);g.strokeStyle=
 const photo=src=>{const i=img(src);if(!i.width)return null;const k=Math.min(1,240/Math.max(i.width,i.height));return sprite('i'+src,Math.max(1,Math.round(i.width*k)),Math.max(1,Math.round(i.height*k)),g=>g.drawImage(i,0,0,g.canvas.width,g.canvas.height))};
 const sources=o=>o.src?[o.src]:KINDS[o.fx]&&KINDS[o.fx][3]==='img'?KINDS[o.fx][4]:[];
 /* توزيع متساو على الشاشة (متتالية R2)، والسرعة عدد دورات صحيح فتتكرر بلا قفزة */
-function fxDraw(g,o,t){const K=KINDS[o.fx];if(!K)return;const[,count,mv,shape,variants]=K,N=Math.round(count*(o.amt||1)),sp=o.speed||1,u=t/D,list=shape==='img'?sources(o):variants;
+function fxDraw(g,o,t){const K=KINDS[o.fx];if(!K)return;const[,count,mv,shape,variants]=K,N=Math.round(count*(o.amt||1)),slow=Math.min(1,o.speed||1),sp=Math.max(1,o.speed||1),u=t*slow/D,list=shape==='img'?sources(o):variants;
  for(let i=0;i<N;i++){const cc=rnd(i,3),d=rnd(i,4),a=(1.5+i*.7548776662+(rnd(i,8)-.5)*.14)%1,b=(1.5+i*.5698402909+(rnd(i,9)-.5)*.14)%1,p=(u*(sp+i%2)+b)%1;
   let px=o.clear?(a<.5?a*580:790+(a-.5)*580):a*1080,py,s,al=1,rot=0;
   if(mv==='tw'){py=b*1920;al=Math.max(0,Math.sin((u*(sp*2+i%3)+d)*Math.PI*2));s=(8+cc*22)*(.5+al*.5)}
@@ -85,7 +87,7 @@ const _box=box;box=function(o){return o.t==='fx'?[0,0]:_box(o)};
 const layer=el('canvas',{width:1080,height:1920}),lg=layer.getContext('2d');
 const bounce=p=>{p=Math.max(0,Math.min(1,p));const n=7.5625,d=2.75;if(p<1/d)return n*p*p;if(p<2/d){p-=1.5/d;return n*p*p+.75}if(p<2.5/d){p-=2.25/d;return n*p*p+.9375}p-=2.625/d;return n*p*p+.984375};
 const _one=one;one=function(g,o){
- if(o.t==='fx'){g.save();fxDraw(g,o,TM??1.3);g.restore();return}
+ if(o.t==='fx'){g.save();fxDraw(g,o,FT??1.3);g.restore();return}
  if(TM===null||!o.an)return _one(g,o);
  const a=o.an,v=o.as||1,t=(TM-(o.ad||0))*v,enter=['write','rise','zoom','right','left','drop','spin','flip','blur'].includes(a),out=enter?Math.min(1,(D-TM)/.35):1,[w,h]=box(o);
  /* عدد دورات صحيح في D حتى لا تقفز الحركة عند الإعادة */
@@ -113,15 +115,15 @@ const _one=one;one=function(g,o){
  else if(a==='glow'){lg.clearRect(0,0,1080,1920);_one(lg,{...q,sh:0});g.save();g.shadowColor='rgba(255,224,150,.95)';g.shadowBlur=(6+34*(.5-.5*Math.cos(wave(4))))*(g.getTransform().a||1);g.drawImage(layer,0,0);g.drawImage(layer,0,0);g.restore()}
  else _one(g,q);
  g.restore()};
-const _draw=draw;draw=function(clean,t){TM=t??null;_draw(clean);TM=null};
+const _draw=draw;draw=function(clean,t){FT=t??null;TM=t==null?null:t%D;_draw(clean);TM=FT=null};
 const moving=()=>items.some(o=>o.t==='fx'||o.an);
 let pv=null,last=0,thumbs=0;const play=(tour)=>{pv={o:sel,t0:performance.now(),tour}};
 c.addEventListener('pointerdown',()=>{pv=null});
 (function loop(now){requestAnimationFrame(loop);if(busy)return;
- if(now-thumbs>140){thumbs=now;for(const b of document.querySelectorAll('.des button'))if(b.list&&b.firstChild&&b.list.some(o=>o.t==='fx'||o.an)){const g=b.firstChild.getContext('2d');g.clearRect(0,0,1080,1920);TM=(now/1000)%D;b.list.forEach(o=>one(g,o));TM=null}}
+ if(now-thumbs>140){thumbs=now;for(const b of document.querySelectorAll('.des button'))if(b.list&&b.firstChild&&b.list.some(o=>o.t==='fx'||o.an)){const g=b.firstChild.getContext('2d');g.clearRect(0,0,1080,1920);FT=now/1000;TM=FT%D;b.list.forEach(o=>one(g,o));TM=FT=null}}
  if(now-last<40||drag||pts.size)return;if(pv&&pv.o!==sel)pv=null;if(sel&&!pv)return;if(!pv&&!moving())return;last=now;
  const s=pv?Math.max(0,(now-pv.t0)/1000):now/1000;
- if(!pv||!pv.tour)return draw(false,s%D);
+ if(!pv||!pv.tour)return draw(false,s);
  const keys=Object.keys(ANN).filter(k=>k),n=Math.floor(s/3),lab=$('tourName');
  if(n>=keys.length){pv=null;if(lab)lab.textContent='';return draw()}
  const o=sel,old=o.an;o.an=keys[n];if(lab)lab.textContent=(n+1)+' / '+keys.length+' : '+ANN[keys[n]];draw(false,s%3);if(old)o.an=old;else delete o.an})(0);
@@ -130,7 +132,7 @@ let lastView=null;const _panel=panel;panel=function(){const keep=$('panel').scro
  if(sel){const o=sel,r=el('div',{className:'row'});r.style.flexWrap='wrap';for(const[k,v]of Object.entries(ANN)){const b=el('button',{className:(o.an||'')===k?'p':''},v);b.onclick=()=>{if(k)o.an=k;else delete o.an;done();panel();play()};r.append(b)}
   const all=el('button',{},'▶ شاهدي كل الحركات'),name=el('p',{id:'tourName'}),r2=el('div',{className:'row'});all.onclick=()=>play(true);r2.append(all);r2.style.flexWrap='wrap';name.style.cssText='margin:2px 0;font-weight:bold';
   const extra=[];
-  if(o.an){const i=el('input',{type:'range',min:.4,max:3,step:.1,value:o.as||1,ariaLabel:'سرعة الحركة'});i.style.cssText='flex:1;min-width:120px';i.oninput=()=>{o.as=+i.value;if(!pv)play()};i.onchange=()=>{done();play()};const l=el('label',{},el('span',{},'سرعة الحركة'),i);l.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';extra.push(l)}
+  if(o.an){const i=el('input',{type:'range',min:.15,max:3,step:.05,value:o.as||1,ariaLabel:'سرعة الحركة'});i.style.cssText='flex:1;min-width:120px';i.oninput=()=>{o.as=+i.value;if(!pv)play()};i.onchange=()=>{done();play()};const l=el('label',{},el('span',{},'سرعة الحركة'),i);l.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';extra.push(l)}
   if(o.t==='img'&&!o.src.startsWith('v:')){const mk=(label,fx)=>{const b=el('button',{},label);b.onclick=()=>{items.splice(items.indexOf(o),1);items.push({...FX(fx),src:o.src});sel=null;tab='add';done();panel();fit()};return b};extra.push(el('div',{className:'row'},mk('🪂 اجعلي هذه الصورة تتساقط','mine'),mk('🎈 اجعليها تصعد','mineUp')))}
   P.prepend(el('h3',{},'حركة هذا العنصر'),r,...extra,r2,name)}
  else if(tab==='add'){const chips=keys=>{const r=el('div',{className:'row'});for(const k of keys){const on=items.some(o=>o.fx===k),b=el('button',{className:on?'p':''},KINDS[k][0]);b.onclick=()=>{if(on)items=items.filter(o=>o.fx!==k);else items.push(FX(k));done();load();panel()};r.append(b)}return r};
@@ -138,7 +140,8 @@ let lastView=null;const _panel=panel;panel=function(){const keep=$('panel').scro
    const bar=(label,key,min,max,step)=>{const i=el('input',{type:'range',min,max,step,value:o[key]||1,ariaLabel:label});i.style.cssText='flex:1;min-width:120px';i.oninput=()=>{o[key]=+i.value;draw()};i.onchange=()=>done();const l=el('label',{},el('span',{},label),i);l.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';return l};
    const cl=el('button',{className:o.clear?'p':''},'وسط فارغ للوجه');cl.onclick=()=>{o.clear=!o.clear;done();panel()};
    const del=el('button',{},'حذف المؤثر');del.onclick=()=>{items.splice(items.indexOf(o),1);done();panel()};
-   const card=el('div',{},el('b',{},KINDS[o.fx][0]),bar('السرعة','speed',1,8,1),bar('الكمية','amt',.3,2.5,.1),bar('الحجم','scale',.5,3,.1),el('div',{className:'row'},cl,del));
+   const speedBar=o=>{const at=SPEEDS.findIndex(v=>v>=(o.speed||1)),i=el('input',{type:'range',min:0,max:SPEEDS.length-1,step:1,value:at,ariaLabel:'السرعة'});i.style.cssText='flex:1;min-width:120px';i.oninput=()=>{o.speed=SPEEDS[+i.value]};i.onchange=()=>done();const l=el('label',{},el('span',{},'السرعة'),i);l.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';return l};
+   const card=el('div',{},el('b',{},KINDS[o.fx][0]),speedBar(o),bar('الكمية','amt',.3,2.5,.1),bar('الحجم','scale',.5,3,.1),el('div',{className:'row'},cl,del));
    if(!REAL[o.fx]){const cols=el('div',{className:'row'});for(const col of FXCOL){const b=el('button',{ariaLabel:'لون'});b.style.cssText='width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;border:'+(o.color===col?'3px solid #c25b74':'1px solid #ccc')+';background:'+(col==='multi'?'conic-gradient('+PAL.join()+')':FOIL[col]?'linear-gradient(135deg,'+FOIL[col][0]+','+FOIL[col][2]+')':col);b.onclick=()=>{o.color=col;done();panel()};cols.append(b)}card.append(cols)}
    card.style.cssText='border:1px solid #eadde0;border-radius:12px;padding:8px;margin:6px 0';box2.append(card)}
   const all=[el('h3',{},'✨ مؤثرات تشبه الحقيقة'),chips(Object.keys(REAL).filter(k=>!k.startsWith('mine'))),el('h3',{},'مؤثرات مرسومة'),chips(Object.keys(KINDS).filter(k=>!REAL[k])),box2];P.firstElementChild?P.firstElementChild.after(...all):P.append(...all)}
@@ -153,18 +156,18 @@ function zip(files){const tab=new Uint32Array(256).map((_,n)=>{let c=n;for(let k
 async function give(blob,name){const d=await dl;if(d)return d.save({filename:name,data:blob});const f=new File([blob],name,{type:blob.type});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});
  el('a',{href:URL.createObjectURL(blob),download:name}).click()}
-async function frames(say){const t=el('canvas',{width:540,height:960}),g=t.getContext('2d'),out=[],N=D*12;busy=true;
+async function frames(say){const t=el('canvas',{width:540,height:960}),g=t.getContext('2d'),out=[],L=loopLen(),N=Math.round(L*12);busy=true;
  try{for(let i=0;i<N;i++){draw(true,i/12);g.clearRect(0,0,540,960);g.drawImage(c,0,0,540,960);const b=await new Promise(r=>t.toBlob(r,'image/png'));out.push(['frame_'+String(i).padStart(3,'0')+'.png',new Uint8Array(await b.arrayBuffer())]);say(Math.round((i+1)/N*100)+'%')}}
  finally{busy=false;draw()}return zip(out)}
 async function video(){const v=el('canvas',{width:720,height:1280}),g=v.getContext('2d'),type=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));if(!type)throw 0;
  const paintFrame=t=>{draw(true,t);if(bg){const k=Math.max(720/bg.width,1280/bg.height);g.drawImage(bg,(720-bg.width*k)/2,(1280-bg.height*k)/2,bg.width*k,bg.height*k)}else{const gr=g.createLinearGradient(0,0,0,1280);gr.addColorStop(0,'#78625c');gr.addColorStop(1,'#41302c');g.fillStyle=gr;g.fillRect(0,0,720,1280)}g.drawImage(c,0,0,720,1280)};
- busy=true;try{paintFrame(0);const rec=new MediaRecorder(v.captureStream(30),{mimeType:type,videoBitsPerSecond:6e6}),bits=[];rec.ondataavailable=e=>bits.push(e.data);const end=new Promise(r=>rec.onstop=r);rec.start();
-  const t0=performance.now();await new Promise(ok=>(function f(now){const s=Math.max(0,(now-t0)/1000);paintFrame(s%D);s<D?requestAnimationFrame(f):ok()})(t0));rec.stop();await end;
+ busy=true;const L=loopLen();try{paintFrame(0);const rec=new MediaRecorder(v.captureStream(30),{mimeType:type,videoBitsPerSecond:6e6}),bits=[];rec.ondataavailable=e=>bits.push(e.data);const end=new Promise(r=>rec.onstop=r);rec.start();
+  const t0=performance.now();await new Promise(ok=>(function f(now){const s=Math.max(0,(now-t0)/1000);paintFrame(s);s<L?requestAnimationFrame(f):ok()})(t0));rec.stop();await end;
   return new Blob(bits,{type:type.split(';')[0]})}finally{busy=false;draw()}}
 const still=$('save').onclick;$('save').onclick=()=>{if(!moving())return still();keepExport();$('sheet').style.display='';alertBox('تصميم متحرك: اختاري ماذا تحفظين');
  const say=m=>$('msg').textContent=m,run=async f=>{try{await f();say('تم ✓')}catch(e){say('لم ينجح التصدير على هذا المتصفح')}};
  const mk=(label,f)=>{const b=el('button',{className:'p'},label);b.onclick=()=>run(f);return el('p',{},b)};
- $('prev').append(mk('🎬 فيديو (للمعاينة والإرسال)',async()=>{say('جار التسجيل… 8 ثوان');const b=await video();await give(b,b.type.includes('mp4')?'filter.mp4':'filter.webm')}),
+ $('prev').append(mk('🎬 فيديو (للمعاينة والإرسال)',async()=>{say('جار التسجيل… '+loopLen()+' ثانية');const b=await video();await give(b,b.type.includes('mp4')?'filter.mp4':'filter.webm')}),
   mk('🗂️ صور متحركة شفافة (ZIP لبرنامج Lens Studio)',async()=>give(await frames(p=>say('جار التجهيز '+p)),'filter-frames.zip')),
   mk('🖼️ صورة ثابتة PNG',async()=>{$('sheet').style.display='none';await still()}))};
 /* قوالب متحركة */

@@ -277,7 +277,7 @@ const H=t=>el('h3',{},t);
 function editPanel(P){const o=sel,re=()=>{done();panel()};
  P.append(row(btn('✓ تم',()=>select(null),'p'),btn('نسخ',()=>add({...o,x:o.x+40,y:o.y+60})),btn('حذف',()=>{items.splice(items.indexOf(o),1);sel=null;tab='add';done();panel();fit()}),btn('للأمام',()=>step(true)),btn('للخلف',()=>step(false))),
   row(nudge(-1,0),nudge(1,0),nudge(0,-1),nudge(0,1),btn('توسيط أفقي',()=>{o.x=540;done()}),btn('توسيط عمودي',()=>{o.y=960;done()})));
- if(o.t==='text'){const ta=el('textarea',{rows:2,value:o.text,dir:'auto'});ta.oninput=()=>{o.text=ta.value;draw()};ta.onchange=snap;
+ if(o.t==='text'){const ta=el('textarea',{rows:2,value:o.text,dir:'auto'});ta.oninput=()=>{o.text=ta.value;delete o.tk;draw()};ta.onchange=snap;
   const arT=/[؀-ۿ]/.test(o.text),which=ftab||(arT?'ar':'la');
   P.append(ta);if(o.sub!=null){const i2=el('input',{value:o.sub,dir:'auto'});i2.oninput=()=>{o.sub=i2.value;draw()};i2.onchange=snap;P.append(H('الحرف الداخلي'),i2)}
   P.append(row(btn('غامق',()=>{o.bold=!o.bold;re()},o.bold?'on':''),btn('الظل',()=>{o.sh=o.sh?0:1;re()},o.sh?'on':''),btn('إطار الاسم',()=>{o.nfr=!o.nfr;re()},o.nfr?'on':''),btn('افصلي الأسماء',()=>splitNames()),btn('إعادة التنسيق',()=>{Object.assign(o,{x:540,r:0,op:1,sp:1.35,ls:0,sh:1,bold:false,nfr:false,color:'#ffffff'});re()})),
@@ -288,7 +288,7 @@ function editPanel(P){const o=sel,re=()=>{done();panel()};
   if(mine.length)P.append(H('خطوطي'),fonts(mine,arT));
   P.append(fonts(which==='ar'?AR:LA,which==='ar'));return}
  const v=isV(o),line=v&&o.src.startsWith('v:ln');
- if(!v)P.append(row(btn('✨ زخرفة بيضاء بلا خلفية',()=>ornament(),'p'),btn('★ ضعيها شعار القوالب',()=>setMono())),H('لون الصورة (بعد إزالة الخلفية)'),row(btn('اللون الأصلي',()=>{o.color='';done()})),colors());
+ if(!v)P.append(H('✨ زخرفة بلا خلفية (اضغطي اللون نفسه ثانية للرجوع)'),ornRow(o),row(btn(isLogo(o)?'✓ مكان الحرفين (اضغطي للإلغاء)':'★ استعمليها مكان الحرفين في القوالب',()=>setMono(),isLogo(o)?'p':'')),H('لون الصورة (بعد إزالة الخلفية)'),row(btn('اللون الأصلي',()=>{o.color='';done()})),colors());
  P.append(slider(line?'الطول':'الحجم','size',30,1600,1),slider('الدوران','r',-180,180,1),slider('الشفافية','op',.1,1,.05));
  if(line)P.append(slider('السُّمك','th',1,40,1,o.src[4]==='K'?14:4),row(btn('أفقي',()=>{o.r=0;re()}),btn('عمودي',()=>{o.r=90;re()})));
  else P.append(slider('العرض','sx',.1,3,.01),slider('الارتفاع','sy',.1,3,.01));
@@ -300,13 +300,23 @@ function editPanel(P){const o=sel,re=()=>{done();panel()};
  if(o.shape)P.append(slider('سُمك الإطار','bw',0,60,1,12),colors('bcol'));
  P.append(H('على كامل الصفحة'),row(btn('الصورة كاملة',()=>page('contain')),btn('ملء مع قصّ',()=>page('cover')),btn('تمديد',()=>page('stretch')),btn('نسبة الأصل',()=>{o.sx=o.sy=1;o.shape='';re()})),
   H('الخلفية'),row(btn('إزالة السوداء',()=>cutBg('black')),btn('إزالة البيضاء',()=>cutBg('white')),...(o.orig?[btn('↩ استرجاع الأصلية',async()=>{o.src=o.orig;delete o.orig;await load();re()},'p')]:[])))}
-async function ornament(){const o=sel,i=img(o.src),t=el('canvas',{width:i.width,height:i.height}),g=t.getContext('2d');g.drawImage(i,0,0);const p=g.getImageData(0,0,1,1).data,clear=p[3]<20;
+const ORN=[['أبيض','#ffffff'],['ذهبي','foil:ذهبي فاتح'],['ذهبي وردي','foil:ذهبي وردي'],['شمبانيا','foil:شمبانيا'],['أسود','#111111']];
+const ornRow=o=>row(...ORN.map(([n,c])=>btn(n,()=>ornament(c),o.orn===c?'p':'')));
+const isLogo=o=>!!NM.useMono&&NM.mono===o.src;
+async function ornament(col){const o=sel;
+ if(o.orn===col){if(o.orig){o.src=o.orig;delete o.orig}Object.assign(o,o.before||{color:''});delete o.orn;delete o.before;await load();done();panel();return}
+ if(o.orn){o.color=o.orn=col;done();panel();return}
+ o.before={color:o.color||'',size:o.size,sx:o.sx||1,sy:o.sy||1,shape:o.shape||''};
+ const i=img(o.src),t=el('canvas',{width:i.width,height:i.height}),g=t.getContext('2d');g.drawImage(i,0,0);const p=g.getImageData(0,0,1,1).data,clear=p[3]<20;
  if(!clear)await cutBg(p[0]+p[1]+p[2]>384?'white':'black');
  const j=await loadImg(o.src),c2=el('canvas',{width:j.width,height:j.height}),h=c2.getContext('2d');h.drawImage(j,0,0);const d=h.getImageData(0,0,c2.width,c2.height).data;
  let a=c2.width,b=c2.height,e=0,f=0;for(let y=0;y<c2.height;y++)for(let x=0;x<c2.width;x++)if(d[(y*c2.width+x)*4+3]>40){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
  if(e>a&&f>b){const k=el('canvas',{width:e-a+1,height:f-b+1});k.getContext('2d').drawImage(c2,-a,-b);if(!o.orig)o.orig=o.src;o.src=k.toDataURL('image/png');await loadImg(o.src);img(o.src)}
- Object.assign(o,{color:'#ffffff',size:Math.min(o.size,360),sx:1,sy:1,shape:''});done();panel()}
-async function setMono(){const o=sel,i=await loadImg(o.src);NM={...NM,mono:o.src,monoAR:i.height/i.width};await kset('names',NM);alert('صارت شعار القوالب. افتحي القالب من «تصاميمي والقوالب» وستجدينها مكان الحرفين.')}
+ Object.assign(o,{color:col,orn:col,size:Math.min(o.size,360),sx:1,sy:1,shape:''});done();panel()}
+async function setMono(){const o=sel;
+ if(isLogo(o)){NM={...NM,...NM.prevMono,useMono:false};delete NM.prevMono;await kset('names',NM);panel();return}
+ const i=await loadImg(o.src);NM={...NM,prevMono:NM.prevMono||(NM.mono?{mono:NM.mono,monoAR:NM.monoAR,monoFor:NM.monoFor}:null),mono:o.src,monoAR:i.height/i.width,monoFor:monoKey(),useMono:true};await kset('names',NM);panel();
+ alert('ستظهر مكان الحرفين في القوالب التي تفتحينها فقط. تصاميمك المحفوظة لا تتغير. اضغطي الزر ثانية للإلغاء.')}
 async function thumb(list){await prepare(list);const t=el('canvas',{width:216,height:384}),g=t.getContext('2d');g.scale(.2,.2);list.forEach(o=>one(g,o));return t}
 const userDesigns=async()=>(await kget('designs'))||[];
 const userFolders=async()=>(await kget('folders'))||[];
@@ -323,7 +333,7 @@ async function tplPanel(P){const box_=el('div');P.append(box_);const my=await us
  const f=folder,g=el('div',{className:'des'}),extra=row(btn('→ المجلدات',()=>{folder=null;panel()}),btn('+ احفظي التصميم الحالي هنا',async()=>{if(!items.length)return;const ok=await kset('designs',[...await userDesigns(),{id:Date.now(),folder:f,items:JSON.parse(JSON.stringify(items))}]);if(!ok)alertBox('تعذر الحفظ الدائم في هذا المتصفح');panel()},'p'));
  if(!FOLDERS.includes(f))extra.append(btn('حذف المجلد',e=>confirmTap(e.target,async()=>{await kset('folders',(await userFolders()).filter(k=>k!==f));await kset('designs',(await userDesigns()).filter(d=>d.folder!==f));folder=null;panel()})));
  box_.append(H('📁 '+f),extra,el('p',{},'اضغطي على تصميم لفتحه (يبدل الحالي، وزر تراجع يعيده).'),g);
- const card=async(list,label,del)=>{const d=el('div'),hold=el('button',{onclick:()=>apply(list),ariaLabel:label});hold.style.cssText='padding:0;border-radius:10px';hold.list=list;d.append(hold,el('span',{},label),btn('حذف',e=>confirmTap(e.target,del),'x'));g.append(d);hold.append(await thumb(list))};
+ const card=async(list,label,del)=>{const d=el('div'),hold=el('button',{onclick:()=>apply(label==='تصميمي'?fresh(list,true):list),ariaLabel:label});hold.style.cssText='padding:0;border-radius:10px';hold.list=list;d.append(hold,el('span',{},label),btn('حذف',e=>confirmTap(e.target,del),'x'));g.append(d);hold.append(await thumb(list))};
  const saved=my.filter(d=>d.folder===f).reverse(),mineCard=d=>card(d.items,'تصميمي',async()=>{await kset('designs',(await userDesigns()).filter(k=>k.id!==d.id));panel()});
  if(saved.length>12){const by={};for(const d of saved)(by[kind(d.items)]||=[]).push(d);for(const name of[...Object.keys(BUILT),'أخرى'])if(by[name]){const h=H(name+' ('+by[name].length+')');h.style.cssText='grid-column:1/-1;margin:8px 0 0';g.append(h);by[name].forEach(mineCard)}}else saved.forEach(mineCard);
  for(const k of(BUILT[f]||[]).filter(k=>!hid.includes(k)))card(tpl(k),k,async()=>{await kset('hidden',[...await hiddenB(),k]);panel()});
@@ -396,4 +406,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  let j=await kget('draft');if(!j)try{j=localStorage.getItem('filtr3')}catch(e){}
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=4"></script><script src="names.js?v=1"></script></body></html>
+</script><script src="anim.js?v=5"></script><script src="names.js?v=2"></script></body></html>
