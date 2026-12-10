@@ -7,10 +7,30 @@ const _one3=one;one=function(g,o){if(!o.cut||o.t!=='text'||o.nh)return _one3(g,o
  g.save();const m=g.getTransform();turn();g.beginPath();g.rect(-4000,-4000,8000,4000+cy-h);g.rect(-4000,cy+h,8000,4000);g.setTransform(m);g.clip();_one3(g,o);g.restore();
  g.save();turn();g.globalAlpha=o.op??1;g.fillStyle=paint(g,o.color,w);if(o.sh){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=12;g.shadowOffsetY=2}
  const th=Math.max(2,o.size*.006);g.fillRect(-w/2,cy-h-th,w,th);g.fillRect(-w/2,cy+h,w,th);g.restore()};
+/* الشريط الشفاف: قطعة تُسحب فوق الحروف الفرنسية الكبيرة فيختفي ما تحتها لتكتبي في مكانه */
+VEC.cutBand=[1,.25];
+const BAND='v:cutBand',BIG=/^[A-Za-zÀ-ÖØ-öø-ÿ&]{1,2}$/,home=new WeakMap();
+const _thumb=thumb;thumb=async function(list){for(const o of list)home.set(o,list);return _thumb(list)};
+const bandsFor=o=>o.t==='text'&&BIG.test(o.text.trim())?(home.get(o)||(items.includes(o)?items:[])).filter(b=>b.src===BAND):[];
+const _one4=one;one=function(g,o){
+ if(o.src===BAND){const[w,h]=box(o),th=2.5;g.save();g.translate(o.x,o.y);g.rotate(o.r*Math.PI/180);g.globalAlpha=o.op;g.fillStyle=paint(g,o.color||'#ffffff',w);if(o.sh){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=12;g.shadowOffsetY=2}
+  g.fillRect(-w/2,-h/2,w,th);g.fillRect(-w/2,h/2-th,w,th);g.restore();return}
+ const list=bandsFor(o);if(!list.length)return _one4(g,o);
+ g.save();for(const b of list){const[w,h]=box(b),m=g.getTransform();g.translate(b.x,b.y);g.rotate(b.r*Math.PI/180);g.beginPath();g.rect(-4000,-4000,8000,8000);g.rect(-w/2,-h/2,w,h);g.setTransform(m);g.clip('evenodd')}
+ _one4(g,o);g.restore()};
+const bigs=()=>items.filter(o=>o.t==='text'&&BIG.test(o.text.trim())&&o.size>=150);
+function addBand(){const L=bigs();let cx=540,cy=400,w=640;
+ if(L.length){const a=Math.min(...L.map(o=>o.x-box(o)[0]/2)),b=Math.max(...L.map(o=>o.x+box(o)[0]/2));cx=Math.round((a+b)/2);w=Math.min(1040,Math.round(b-a));cy=Math.round(L.reduce((s,o)=>s+o.y+inkMid(o),0)/L.length)}
+ const h=L.length?L[0].size*.3:140;add(I(BAND,cx,cy,w,{color:'#ffffff',sh:1,sy:+(h/(w*.25)).toFixed(3)}))}
+let abc=false;
+function letterGrid(){const g=el('div',{className:'row'});g.dir='ltr';g.style.cssText='flex-wrap:wrap;justify-content:center';
+ for(const ch of'ABCDEFGHIJKLMNOPQRSTUVWXYZÉ&'){const b=btn(ch,()=>{const n=bigs().length;add(T(ch,400,360,'Cormorant Garamond',{x:[390,700,540][Math.min(n,2)],sh:1}))});b.style.cssText="width:46px;min-width:46px;padding:6px 0;font:24px 'Cormorant Garamond'";g.append(b)}
+ return g}
 const initials=()=>{const pair=[['{I1}',385],['{I2}',700]].filter((_,i)=>!i||!here().one);
  const list=fresh(pair.map(([t,x])=>T(t,400,430,'Cormorant Garamond',{x:pair.length>1?x:540,sh:1,cut:CUT,...(own(items)?{nm:own(items)}:{})})),false);
  for(const o of list.slice(0,-1))items.push(o);add(list[list.length-1])};
 const _panelS=panel;panel=function(){_panelS();const P=$('panel');
- if(!sel){const m=[...P.querySelectorAll('button')].find(b=>b.textContent==='📅 تقويم');m?.after(btn('✂️ حرف مقطوع',initials));return}
+ if(!sel){const m=[...P.querySelectorAll('button')].find(b=>b.textContent==='📅 تقويم');
+  if(m){const bar=row(btn('✂️ حرفا العروسين',initials),btn('🔠 كل الحروف',()=>{abc=!abc;panel()},abc?'on':''),btn('▭ شريط شفاف',addBand));m.parentElement.after(bar);if(abc)bar.after(letterGrid())}return}
  if(sel.t!=='text')return;const o=sel,set=v=>{snap();o.cut=v;done();panel();draw()};
  P.prepend(row(btn(o.cut?'✂️ أغلقي الفتحة':'✂️ افتحي الحرف',()=>set(o.cut?0:CUT),o.cut?'':'p'),...(o.cut?[btn('الفتحة أوسع',()=>set(Math.min(.3,+(o.cut+.02).toFixed(2)))),btn('أضيق',()=>set(Math.max(.04,+(o.cut-.02).toFixed(2))))]:[])))};
