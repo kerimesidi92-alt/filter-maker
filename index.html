@@ -350,7 +350,7 @@ let cat=0;
 function elsPanel(P){P.append(H('كل العناصر (الأمامي أولاً): اضغطي على عنصر لاختياره'));if(!items.length)P.append(el('p',{},'لا توجد عناصر بعد.'));
  [...items].reverse().forEach(o=>{const t=el('canvas',{width:96,height:56}),g=t.getContext('2d'),[w,h]=box(o),k=Math.min(88/w,50/h);g.fillStyle='#8d7a78';g.fillRect(0,0,96,56);g.translate(48,28);g.scale(k,k);one(g,{...o,x:0,y:0,r:o.r||0,op:1});
   const pickIt=btn('',()=>select(o));pickIt.style.cssText='flex:1;min-width:0;display:flex;gap:8px;align-items:center;border-radius:12px;padding:4px 8px';
-  const lab=el('span',{dir:'auto'},o.t==='text'?o.text.replace(/\n/g,' '):isV(o)?'شكل / خط':'صورة');lab.style.cssText='overflow:hidden;text-overflow:ellipsis';t.style.borderRadius='8px';pickIt.append(t,lab);
+  const lab=el('span',{dir:'auto'},o.t==='fx'?'✨ مؤثر متحرك':o.t==='text'?o.text.replace(/\n/g,' '):isV(o)?'شكل / خط':'صورة');lab.style.cssText='overflow:hidden;text-overflow:ellipsis';t.style.borderRadius='8px';pickIt.append(t,lab);
   const r=el('div',{},pickIt,btn('✕',()=>{items.splice(items.indexOf(o),1);done();panel()}));r.lastChild.ariaLabel='حذف';r.style.cssText='display:flex;gap:6px;margin:5px 0;align-items:center';P.append(r)})}
 $('els').onclick=()=>{sel=null;tab='els';folder=null;panel();fit();draw()};
 function splitNames(){const o=sel,parts=o.text.split(/\s*(?:\n|&|\s و \s*|\sو\s)\s*/).map(t=>t.trim()).filter(Boolean);if(parts.length<2)return alertBox('اكتبي الاسمين وبينهما و أو &');const ar=/[\u0600-\u06ff]/.test(o.text);items.splice(items.indexOf(o),1);parts.forEach((p,i)=>items.push({...o,text:p,x:540+(ar?-1:1)*(i-(parts.length-1)/2)*480}));sel=null;tab='add';done();load();panel()}
@@ -383,12 +383,12 @@ $('save').onclick=async()=>{keepExport();draw(true);const url=c.toDataURL('image
   if(navigator.canShare&&navigator.canShare({files:[file]})){$('msg').textContent=hold;await navigator.share({files:[file]});return}
   el('a',{href:url,download:'filter.png'}).click();$('msg').textContent=hold}
  catch(e){$('msg').textContent=hold}};
-async function prepare(list){await Promise.all(list.map(o=>o.t==='text'?document.fonts.load('60px "'+o.font+'"',o.text):isV(o)?document.fonts.load('60px "Aref Ruqaa"','و'):(img(o.src),loadImg(o.src))).map(p=>p&&p.catch(()=>{})))}
+async function prepare(list){await Promise.all(list.map(o=>o.t==='fx'?null:o.t==='text'?document.fonts.load('60px "'+o.font+'"',o.text):isV(o)?document.fonts.load('60px "Aref Ruqaa"','و'):(img(o.src),loadImg(o.src))).map(p=>p&&p.catch(()=>{})))}
 async function load(){await prepare(items);draw()}
 /* مرة واحدة: احفظي التصميمين بزخرفتها في المصدَّرة */
 async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=await userDesigns(),add=['عمر واحد','عقد قران خطي'].map((k,i)=>({id:Date.now()+i,folder:'المصدَّرة',items:tpl(k)}));if(await kset('designs',[...list,...add]))await kset('kept2',1)}
-(async()=>{NM=await kget('names')||{};await keepTwo();for(const f of await kget('fonts')||[])await addFont(f.name,f.buf).catch(()=>{});
+(async()=>{if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r));NM=await kget('names')||{};await keepTwo();for(const f of await kget('fonts')||[])await addFont(f.name,f.buf).catch(()=>{});
  let j=await kget('draft');if(!j)try{j=localStorage.getItem('filtr3')}catch(e){}
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script></body></html>
+</script><script src="anim.js"></script></body></html>
