@@ -49,11 +49,22 @@ const _one=one;one=function(g,o){
  g.restore()};
 const _draw=draw;draw=function(clean,t){TM=t??null;_draw(clean);TM=null};
 const moving=()=>items.some(o=>o.t==='fx'||o.an);
-let last=0;(function loop(now){requestAnimationFrame(loop);if(busy||now-last<40||!moving()||sel||drag||pts.size)return;last=now;draw(false,(now/1000)%D)})(0);
+let pv=null,last=0,thumbs=0;const play=(tour)=>{pv={o:sel,t0:performance.now(),tour}};
+c.addEventListener('pointerdown',()=>{pv=null});
+(function loop(now){requestAnimationFrame(loop);if(busy)return;
+ if(now-thumbs>140){thumbs=now;for(const b of document.querySelectorAll('.des button'))if(b.list&&b.firstChild&&b.list.some(o=>o.t==='fx'||o.an)){const g=b.firstChild.getContext('2d');g.clearRect(0,0,1080,1920);TM=(now/1000)%D;b.list.forEach(o=>one(g,o));TM=null}}
+ if(now-last<40||drag||pts.size)return;if(pv&&pv.o!==sel)pv=null;if(sel&&!pv)return;if(!pv&&!moving())return;last=now;
+ const s=pv?Math.max(0,(now-pv.t0)/1000):now/1000;
+ if(!pv||!pv.tour)return draw(false,s%D);
+ const keys=Object.keys(ANN).filter(k=>k),n=Math.floor(s/D),lab=$('tourName');
+ if(n>=keys.length){pv=null;if(lab)lab.textContent='';return draw()}
+ const o=sel,old=o.an;o.an=keys[n];if(lab)lab.textContent=(n+1)+' / '+keys.length+' : '+ANN[keys[n]];draw(false,s%D);if(old)o.an=old;else delete o.an})(0);
 /* لوحة التحكم */
 const _panel=panel;panel=function(){_panel();const P=$('panel');
- if(sel){const o=sel,r=el('div',{className:'row'});for(const[k,v]of Object.entries(ANN)){const b=el('button',{className:(o.an||'')===k?'p':''},v);b.onclick=()=>{if(k)o.an=k;else delete o.an;done();panel();if(k)select(null)};r.append(b)}P.prepend(el('h3',{},'حركة هذا العنصر'),r)}
- else if(tab==='add'){const r=el('div',{className:'row'});for(const[k,v]of Object.entries(FXN)){const on=items.some(o=>o.fx===k),b=el('button',{className:on?'p':''},v);b.onclick=()=>{if(on)items=items.filter(o=>o.fx!==k);else items.push(FX(k,k==='petals'?'#f2b8c0':k==='hearts'?'#ffffff':'foil:ذهبي فاتح'));done();panel()};r.append(b)}P.firstElementChild?P.firstElementChild.after(el('h3',{},'مؤثرات متحركة'),r):P.append(r)}};
+ if(sel){const o=sel,r=el('div',{className:'row'});r.style.flexWrap='wrap';for(const[k,v]of Object.entries(ANN)){const b=el('button',{className:(o.an||'')===k?'p':''},v);b.onclick=()=>{if(k)o.an=k;else delete o.an;done();panel();play()};r.append(b)}
+  const all=el('button',{},'▶ شاهدي كل الحركات'),name=el('p',{id:'tourName'}),r2=el('div',{className:'row'});all.onclick=()=>play(true);r2.append(all);r2.style.flexWrap='wrap';name.style.cssText='margin:2px 0;font-weight:bold';
+  P.prepend(el('h3',{},'حركة هذا العنصر'),r,r2,name)}
+ else if(tab==='add'){const r=el('div',{className:'row'});r.style.flexWrap='wrap';for(const[k,v]of Object.entries(FXN)){const on=items.some(o=>o.fx===k),b=el('button',{className:on?'p':''},v);b.onclick=()=>{if(on)items=items.filter(o=>o.fx!==k);else items.push(FX(k,k==='petals'?'#f2b8c0':k==='hearts'?'#ffffff':'foil:ذهبي فاتح'));done();panel()};r.append(b)}P.firstElementChild?P.firstElementChild.after(el('h3',{},'مؤثرات متحركة'),r):P.append(r)}};
 /* تصدير */
 function zip(files){const tab=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c}),crc=b=>{let c=-1;for(const v of b)c=tab[(c^v)&255]^(c>>>8);return(c^-1)>>>0},
  head=(n,list)=>{const a=new Uint8Array(n),v=new DataView(a.buffer);let p=0;for(const[s,x]of list){s===4?v.setUint32(p,x,true):v.setUint16(p,x,true);p+=s}return a},parts=[],dir=[];let off=0;
