@@ -71,11 +71,11 @@ const L=()=>[
 /* 3 */[hang('chand-small',420,170),hang('chand-small',420,910),hang('chand-long',300,540),S('{s1} & {s2}',680,92,Im),...stack(1450),...full(1730),...candle(1700)],
 /* 4 */[hang('chand-silver',680,540,80),P('lib/14/p2/cal_line_mawadda.webp',670,720,W),...stack(1390),...full(1655),date(1765)],
 /* 5 */[hang('chand-small',330,150,70),hang('chand-long',400,540,110),hang('chand-small',330,930,70),P('lib/14/p1/cal_heartmb.webp',650,260,W),S('Celebrating the wedding of',820,30,C),...side(1590),line(540,1675,460),...full(1725),date(1840)],
-/* 6 */[P('lib/03/p1/001.webp',130,1080),S('Save the Date',400,116,Im),date(490),...stack(1440),...full(1720),...candle(1700)],
+/* 6 */[P('lib/03/p1/001.webp',130,1080),S('Save the Date',400,116,Im),date(490),...stack(1440),...full(1720)],
 /* 7 */[curtain('005',1120,1,.33),S('The Wedding of',650,100,Im),...side(1590),line(540,1675,460),...full(1725),date(1840)],
 /* 8 */[curtain('002',340,1464/736,.035,165),{...curtain('002',340,1464/736,.035,915),flip:true},P('lib/14/p2/cal_s01.webp',300,370,W),S('The Wedding of',455,66,Im),S('03 . 01 . 2027',525,26,C,{ls:5}),...stack(1480),...full(1750)]
 ];
-const names=['ثريا ذهبية','ثلاث ثريات','ثريات وشموع','ثريا فضية','ثريات وألف مبروك','أزهار وشموع','ستارة الثريا','شلالان'].map(n=>'جديد: '+n);
+const names=['ثريا ذهبية','ثلاث ثريات','ثريات وشموع','ثريا فضية','ثريات وألف مبروك','أزهار متدلية ٢','ستارة الثريا','شلالان'].map(n=>'جديد: '+n);
 names.forEach((n,i)=>TPL[n]=()=>L()[i]);
 BUILT['تصاميم جديدة'].push(...names);
 })();
