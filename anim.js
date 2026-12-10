@@ -17,7 +17,7 @@ const REAL={
  bl_gold:['🎈 بالون ذهبي',14,'rise','balloon3d',['gold']],bl_white:['🎈 بالون أبيض',14,'rise','balloon3d',['white']],bl_black:['🎈 بالون أسود',14,'rise','balloon3d',['black']],bl_pink:['🎈 بالون وردي',14,'rise','balloon3d',['pink']],
  bl_color:['🎈 بالونات ملونة',16,'rise','balloon3d',['red','blue','green','yellow','purple']],bl_mix:['🎈 ذهبي وأبيض وأسود',16,'rise','balloon3d',['gold','white','black','clear']],
  r_snow:['❄️ ثلج حقيقي',130,'fall','snow3d'],rp_red:['🌹 بتلات ورد حمراء',26,'fall','petal3d',['red']],rp_pink:['🌸 بتلات وردية',26,'fall','petal3d',['pink']],rp_white:['🤍 بتلات بيضاء',26,'fall','petal3d',['white']],
- f_red:['🌹 ورد أحمر',16,'fall','img',['cert/lib/flowers/rose.webp',C23+'rose_velvet.webp',C23+'cosmos_red.webp']],f_pink:['🌷 ورد وردي',16,'fall','img',[C23+'ranunculus.webp',C23+'gerbera_pink.webp']],
+ f_red:['🌹 ورد أحمر',16,'fall','img',['cert/lib/flowers/rose.webp','cert/lib/flowers/rose-2.webp',C23+'rose_velvet.webp']],f_pink:['🌷 ورد وردي',16,'fall','img',[C23+'ranunculus.webp',C23+'gerbera_pink.webp']],
  f_white:['🤍 ورد أبيض',16,'fall','img',[C23+'rose_open.webp',C23+'peony_cream.webp',C23+'dahlia_white.webp']],f_blue:['💙 ورد أزرق',16,'fall','img',[C23+'camellia.webp',C23+'anemone_blue.webp',C23+'dahlia_blue.webp']],
  f_mix:['💐 ورد مشكّل',18,'fall','img',[C23+'rose_open.webp',C23+'ranunculus.webp',C23+'daisy_yellow.webp',C23+'rose_velvet.webp',C23+'camellia.webp']],f_goldleaf:['🍂 أوراق ذهبية',18,'fall','img',['cert/lib/branches/branch-gold.webp','cert/lib/branches/gold-leaf.webp']],
  g_black:['🎓 قبعات حقيقية سوداء',18,'fall','img',[CAPS+'cap-black.webp',CAPS+'cap-black2.webp']],g_red:['🎓 قبعات عنابية',18,'fall','img',[CAPS+'cap-burgundy.webp']],g_scroll:['📜 شهادات',14,'fall','img',['cert/lib/scroll/scroll-gold.webp','cert/lib/scroll/scroll-red.webp','cert/lib/scroll/scroll-seal.webp']],
@@ -132,19 +132,19 @@ let lastView=null;const _panel=panel;panel=function(){const keep=$('panel').scro
  if(sel){const o=sel,r=el('div',{className:'row'});r.style.flexWrap='wrap';for(const[k,v]of Object.entries(ANN)){const b=el('button',{className:(o.an||'')===k?'p':''},v);b.onclick=()=>{if(k)o.an=k;else delete o.an;done();panel();play()};r.append(b)}
   const all=el('button',{},'▶ شاهدي كل الحركات'),name=el('p',{id:'tourName'}),r2=el('div',{className:'row'});all.onclick=()=>play(true);r2.append(all);r2.style.flexWrap='wrap';name.style.cssText='margin:2px 0;font-weight:bold';
   const extra=[];
-  if(o.an){const i=el('input',{type:'range',min:.15,max:3,step:.05,value:o.as||1,ariaLabel:'سرعة الحركة'});i.style.cssText='flex:1;min-width:120px';i.oninput=()=>{o.as=+i.value;if(!pv)play()};i.onchange=()=>{done();play()};const l=el('label',{},el('span',{},'سرعة الحركة'),i);l.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';extra.push(l)}
+  if(o.an)extra.push(ranger('سرعة الحركة',o.as||1,.15,3,.05,v=>{o.as=v;if(!pv)play()},null,play));
   if(o.t==='img'&&!o.src.startsWith('v:')){const mk=(label,fx)=>{const b=el('button',{},label);b.onclick=()=>{items.splice(items.indexOf(o),1);items.push({...FX(fx),src:o.src});sel=null;tab='add';done();panel();fit()};return b};extra.push(el('div',{className:'row'},mk('🪂 اجعلي هذه الصورة تتساقط','mine'),mk('🎈 اجعليها تصعد','mineUp')))}
-  P.prepend(el('h3',{},'حركة هذا العنصر'),r,...extra,r2,name)}
- else if(tab==='add'){const chips=keys=>{const r=el('div',{className:'row'});for(const k of keys){const on=items.some(o=>o.fx===k),b=el('button',{className:on?'p':''},KINDS[k][0]);b.onclick=()=>{if(on)items=items.filter(o=>o.fx!==k);else items.push(FX(k));done();load();panel()};r.append(b)}return r};
+  P.children[1].after(fold('move','🎞️ حركة هذا العنصر'+(o.an?' ('+ANN[o.an]+')':''),r,...extra,r2,name))}
+ else if(tab==='add'){const chips=keys=>{const r=el('div',{className:'row'});for(const k of keys){const on=items.some(o=>o.fx===k),b=el('button',{className:on?'p':''},KINDS[k][0]);b.onclick=()=>{if(on)items=items.filter(o=>o.fx!==k);else{items.push(FX(k));opened.add('fx_'+k)}done();load();panel()};r.append(b)}return r};
   const box2=el('div');for(const o of items.filter(o=>o.t==='fx'&&KINDS[o.fx])){
-   const bar=(label,key,min,max,step)=>{const i=el('input',{type:'range',min,max,step,value:o[key]||1,ariaLabel:label});i.style.cssText='flex:1;min-width:120px';i.oninput=()=>{o[key]=+i.value;draw()};i.onchange=()=>done();const l=el('label',{},el('span',{},label),i);l.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';return l};
+   const bar=(label,key,min,max,step)=>ranger(label,o[key]==null?1:o[key],min,max,step,v=>o[key]=v);
    const cl=el('button',{className:o.clear?'p':''},'وسط فارغ للوجه');cl.onclick=()=>{o.clear=!o.clear;done();panel()};
    const del=el('button',{},'حذف المؤثر');del.onclick=()=>{items.splice(items.indexOf(o),1);done();panel()};
-   const speedBar=o=>{const at=SPEEDS.findIndex(v=>v>=(o.speed||1)),i=el('input',{type:'range',min:0,max:SPEEDS.length-1,step:1,value:at,ariaLabel:'السرعة'});i.style.cssText='flex:1;min-width:120px';i.oninput=()=>{o.speed=SPEEDS[+i.value]};i.onchange=()=>done();const l=el('label',{},el('span',{},'السرعة'),i);l.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';return l};
-   const card=el('div',{},el('b',{},KINDS[o.fx][0]),speedBar(o),bar('الكمية','amt',.3,2.5,.1),bar('الحجم','scale',.5,3,.1),el('div',{className:'row'},cl,del));
+   const speedBar=o=>ranger('السرعة',SPEEDS.findIndex(v=>v>=(o.speed||1)),0,SPEEDS.length-1,1,v=>o.speed=SPEEDS[v],v=>'×'+SPEEDS[v]);
+   const card=fold('fx_'+o.fx,'⚙️ '+KINDS[o.fx][0],speedBar(o),bar('الكمية','amt',.3,2.5,.1),bar('الحجم','scale',.5,3,.1),bar('الشفافية','op',.1,1,.05),el('div',{className:'row'},cl,del));
    if(!REAL[o.fx]){const cols=el('div',{className:'row'});for(const col of FXCOL){const b=el('button',{ariaLabel:'لون'});b.style.cssText='width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;border:'+(o.color===col?'3px solid #c25b74':'1px solid #ccc')+';background:'+(col==='multi'?'conic-gradient('+PAL.join()+')':FOIL[col]?'linear-gradient(135deg,'+FOIL[col][0]+','+FOIL[col][2]+')':col);b.onclick=()=>{o.color=col;done();panel()};cols.append(b)}card.append(cols)}
-   card.style.cssText='border:1px solid #eadde0;border-radius:12px;padding:8px;margin:6px 0';box2.append(card)}
-  const all=[el('h3',{},'✨ مؤثرات تشبه الحقيقة'),chips(Object.keys(REAL).filter(k=>!k.startsWith('mine'))),el('h3',{},'مؤثرات مرسومة'),chips(Object.keys(KINDS).filter(k=>!REAL[k])),box2];P.firstElementChild?P.firstElementChild.after(...all):P.append(...all)}
+   box2.append(card)}
+  const all=[fold('real','✨ مؤثرات تشبه الحقيقة',chips(Object.keys(REAL).filter(k=>!k.startsWith('mine')))),fold('drawn','✏️ مؤثرات مرسومة',chips(Object.keys(KINDS).filter(k=>!REAL[k]))),box2];P.firstElementChild?P.firstElementChild.after(...all):P.append(...all)}
  /* لا تقفز القائمة عند الضغط داخلها */
  const view=sel||tab+folder;if(view===lastView)P.scrollTop=keep;lastView=view};
 /* تصدير */

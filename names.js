@@ -42,10 +42,13 @@ const _panelN=panel;panel=function(){_panelN();if(sel||tab!=='names')return;cons
  const field=(key,label)=>{const i=el('input',{className:'f',value:NM[key]||'',placeholder:label,ariaLabel:label,dir:'auto'});i.dataset.key=key;i.oninput=()=>setNames({[key]:i.value.trim()});return i};
  const first=el('div',{},el('h3',{},''),field('a1','الاسم بالعربية (مع اللقب)'),field('s1','الاسم بالفرنسية'),field('f1','الاسم الكامل بالفرنسية'));
  const second=el('div',{},el('h3',{},'الاسم الثاني (العروس)'),field('a2','الاسم بالعربية (مع اللقب)'),field('s2','الاسم بالفرنسية'),field('f2','الاسم الكامل بالفرنسية'));
- const b2=el('button',{},'اسمان (زفاف وخطوبة)'),b1=el('button',{},'اسم واحد (تخرج وغيره)'),ml=el('button',{},'حرفا الاسمين'),mb=el('button',{},'زخرفتي'),mrow=el('div',{className:'row'},ml,mb);
+ const b2=el('button',{},'اسمان (زفاف وخطوبة)'),b1=el('button',{},'اسم واحد (تخرج وغيره)'),ml=el('button',{},'حرفا الاسمين (يتغيران وحدهما)'),mb=el('button',{},'زخرفتي المرسومة'),mrow=el('div',{className:'row'},el('small',{},'في وسط بعض القوالب مكان للزخرفة، ماذا تضعين فيه؟'),ml,mb);
  const show=()=>{b1.className=NM.one?'p':'';b2.className=NM.one?'':'p';second.style.display=NM.one?'none':'';first.firstChild.textContent=NM.one?'الاسم':'الاسم الأول (العريس)';ml.className=wantMono()?'':'p';mb.className=wantMono()?'p':'';mrow.style.display=NM.mono&&!NM.one?'':'none'};
  b1.onclick=()=>{setNames({one:true});show()};b2.onclick=()=>{setNames({one:false});show()};ml.onclick=()=>{setNames({useMono:false});show()};mb.onclick=()=>{setNames({useMono:true});show()};
  const pick=(key,list,label)=>{const s=el('select',{className:'f',ariaLabel:label},el('option',{value:''},label+': كما في القالب'),...list.map(f=>el('option',{value:f},f)));s.value=NM[key]||'';s.dataset.key=key;s.onchange=()=>setNames({[key]:s.value});return s};
  const card=el('div',{},el('h3',{},'👰 أسماء كل التصاميم'),el('p',{},'تتغير وأنت تكتبين، وأي تصميم تفتحينه يأخذ هذه الأسماء.'),el('div',{className:'row'},b2,b1),first,second,el('h3',{},'الخط، ومكان الحرفين'),pick('fa',AR,'خط الأسماء العربية'),pick('fl',LA,'خط الأسماء الفرنسية'),mrow);
- show();P.firstElementChild.after(card)};
+ show();P.firstElementChild.after(card);
+ const rest=[];while(card.nextSibling){rest.push(card.nextSibling);card.nextSibling.remove()}
+ const link=rest.find(n=>n.tagName==='INPUT'&&n.value==='و');if(link)link.after(el('div',{className:'row'},...['و','&','♥','+'].map(v=>btn(v,()=>link.value=v))));
+ P.append(fold('newnames','➕ أضيفي أسماء ككتابة جديدة (اختياري)',...rest))};
 upgradeNames();

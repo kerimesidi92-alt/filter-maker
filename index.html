@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>صانع الفلترات</title><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="fonts.css">
 <style>
 #mono{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:5}
@@ -32,6 +32,10 @@ textarea,input[type=text]{width:100%;border:1px solid #ead9de;border-radius:12px
 h3{font-size:13px;margin:10px 0 2px;color:#9a7a83}
 #sheet{display:none;position:fixed;inset:0;background:#fbf7f5;overflow:auto;padding:14px;text-align:center}
 #sheet img{max-height:70vh;max-width:100%;background:#b9a7a4;border-radius:10px}
+html,body,#app,header,#stage{touch-action:none}#panel,#panel *,#sheet,#sheet *{touch-action:pan-y}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}input,textarea{-webkit-user-select:text;user-select:text}
+#panel{overscroll-behavior:contain;min-height:0}header button{touch-action:manipulation}
+details{border:1px solid #ead9de;border-radius:14px;margin:6px 0;padding:0 10px}details[open]{padding-bottom:8px}summary{padding:10px 0;cursor:pointer;font-weight:bold;font-size:14px}
 </style></head><body>
 <div id="app">
 <header><b>صانع الفلترات</b><button id="undo">تراجع</button><button id="redo">إعادة</button><button id="els">العناصر</button><button id="save" class="p">حفظ</button></header>
@@ -197,13 +201,17 @@ function faded(pic,w,h,shape,f){const k=Math.min(1,1200/Math.max(w,h)),t=el('can
  return t}
 const HANDLES=[[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[1,0],[0,1],[-1,0]];
 const handles=o=>{const[w,h]=box(o);return HANDLES.map(([a,b])=>[a,b,a*(w/2+12),b*(h/2+12)])};
+/* مقبض التدوير: فوق العنصر، وإن خرج عن الشاشة فتحته */
+function rotAt(o){const h=box(o)[1],d=h/2+110,a=o.r*Math.PI/180,top=[o.x+Math.sin(a)*d,o.y-Math.cos(a)*d],out=top[0]<45||top[0]>1035||top[1]<45||top[1]>1875;return out?d:-d}
 function draw(clean){x.clearRect(0,0,1080,1920);
  if(!clean){if(bg){const k=Math.max(1080/bg.width,1920/bg.height);x.drawImage(bg,(1080-bg.width*k)/2,(1920-bg.height*k)/2,bg.width*k,bg.height*k)}else{x.fillStyle='#b9a7a4';x.fillRect(0,0,1080,1920);x.fillStyle='#b19e9b';for(let i=0;i<27;i++)for(let j=0;j<48;j++)if((i+j)%2)x.fillRect(i*40,j*40,40,40)}}
  items.forEach(o=>one(x,o));
  if(clean)return;
  x.save();x.strokeStyle='#ff1f3d';x.lineWidth=3;for(const[a,v]of guides){x.beginPath();if(a==='x'){x.moveTo(v,0);x.lineTo(v,1920)}else{x.moveTo(0,v);x.lineTo(1080,v)}x.stroke()}
  if(sel){const[w,h]=box(sel);x.translate(sel.x,sel.y);x.rotate(sel.r*Math.PI/180);x.setLineDash([14,10]);x.strokeRect(-w/2-12,-h/2-12,w+24,h+24);x.setLineDash([]);
-  for(const[a,b,hx,hy]of handles(sel)){x.fillStyle=a&&b?'#ff1f3d':'#fff';x.lineWidth=5;x.beginPath();x.arc(hx,hy,a&&b?22:17,0,7);x.fill();if(!(a&&b))x.stroke()}}
+  for(const[a,b,hx,hy]of handles(sel)){x.fillStyle=a&&b?'#ff1f3d':'#fff';x.lineWidth=5;x.beginPath();x.arc(hx,hy,a&&b?22:17,0,7);x.fill();if(!(a&&b))x.stroke()}
+  const ry=rotAt(sel);x.lineWidth=5;x.beginPath();x.moveTo(0,Math.sign(ry)*(h/2+12));x.lineTo(0,ry);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(0,ry,44,0,7);x.fill();x.stroke();
+  x.fillStyle='#ff1f3d';x.font='bold 64px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('↻',0,ry+4)}
  x.restore()}
 function fit(){const s=$('stage').getBoundingClientRect(),k=Math.min((s.width-8)/1080,(s.height-8)/1920);c.style.width=1080*k+'px';c.style.height=1920*k+'px'}
 addEventListener('resize',fit);
@@ -214,7 +222,7 @@ async function kget(k){const d=await DB;if(!d)return mem[k];return new Promise(o
 async function kset(k,v){mem[k]=v;const d=await DB;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}
 function snap(){const j=JSON.stringify({items});if(hist[hist.length-1]!==j){hist.push(j);future=[];if(hist.length>40)hist.shift()}clearTimeout(saveT);saveT=setTimeout(()=>kset('draft',j),150);marks()}
 function marks(){$('undo').style.opacity=hist.length>1?1:.4;$('redo').style.opacity=future.length?1:.4}
-function restore(j){items=JSON.parse(j).items;sel=null;tab='add';kset('draft',j);marks();panel();load()}
+function restore(j){const at=sel?items.indexOf(sel):-1;items=JSON.parse(j).items;sel=at>=0&&items[at]?items[at]:null;if(tab==='edit'&&!sel)tab='add';kset('draft',j);marks();panel();load()}
 $('undo').onclick=()=>{if(hist.length>1){future.push(hist.pop());restore(hist[hist.length-1])}};
 $('redo').onclick=()=>{if(future.length){const j=future.pop();hist.push(j);restore(j)}};
 /* touch */
@@ -228,6 +236,7 @@ c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(err){}const p=pos
  if(pts.size===2){const[a,b]=[...pts.values()];if(!sel)sel=hitAt({x:(a.x+b.x)/2,y:(a.y+b.y)/2})||hitAt(a)||hitAt(b);if(sel){const[d,an]=two();drag={mode:'pinch',d:d||1,a:an,size:sel.size,r:sel.r,ls:sel.ls||0};draw()}return}
  if(pts.size>2)return;
  if(sel){const[lx,ly]=local(sel,p),k=1080/c.getBoundingClientRect().width;let best=null,bd=Math.max(50,22*k);
+  if(Math.hypot(lx,ly-rotAt(sel))<Math.max(65,26*k)){drag={mode:'rot',r:sel.r,a:Math.atan2(p.y-sel.y,p.x-sel.x)*180/Math.PI};return}
   for(const h of handles(sel)){const d=Math.hypot(lx-h[2],ly-h[3]);if(d<bd){bd=d;best=h}}
   if(best){const[a,b]=best,[w,h]=box(sel);drag={mode:'size',a,b,d:Math.hypot(p.x-sel.x,p.y-sel.y)||1,size:sel.size,w,h,sx:sel.sx||1,sy:sel.sy||1,lx:Math.abs(lx)||1,ly:Math.abs(ly)||1};return}}
  let hit=hitAt(p);
@@ -236,6 +245,7 @@ c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(err){}const p=pos
  drag={mode:'move',o:hit,dx:p.x-hit.x,dy:p.y-hit.y,sx:p.x,sy:p.y,go:false,was:sel};if(!sel){sel=hit;draw()}};
 c.onpointermove=e=>{if(!pts.has(e.pointerId))return;const p=pos(e);pts.set(e.pointerId,p);if(!drag)return;
  if(drag.mode==='pinch'){if(pts.size<2||!sel)return;const[d,a]=two();sel.size=Math.max(20,drag.size*d/drag.d);let r=drag.r+a-drag.a;r=((r+540)%360)-180;if(Math.abs(r)<5)r=0;sel.r=Math.round(r)}
+ else if(drag.mode==='rot'){let r=drag.r+Math.atan2(p.y-sel.y,p.x-sel.x)*180/Math.PI-drag.a;r=((r+540)%360+360)%360-180;for(const s of[-180,-90,0,90,180])if(Math.abs(r-s)<4)r=s;sel.r=Math.round(r)}
  else if(drag.mode==='size'){const{a,b}=drag,[lx,ly]=local(sel,p);
   if((a&&b)||sel.t==='text'){sel.size=Math.max(20,drag.size*Math.hypot(p.x-sel.x,p.y-sel.y)/drag.d)}
   else if(a)sel.sx=Math.max(.08,drag.sx*Math.abs(lx)/drag.lx);
@@ -280,7 +290,7 @@ function editPanel(P){const o=sel,re=()=>{done();panel()};
  if(o.t==='text'){const ta=el('textarea',{rows:2,value:o.text,dir:'auto'});ta.oninput=()=>{o.text=ta.value;delete o.tk;draw()};ta.onchange=snap;
   const arT=/[؀-ۿ]/.test(o.text),which=ftab||(arT?'ar':'la');
   P.append(ta);if(o.sub!=null){const i2=el('input',{value:o.sub,dir:'auto'});i2.oninput=()=>{o.sub=i2.value;draw()};i2.onchange=snap;P.append(H('الحرف الداخلي'),i2)}
-  P.append(row(btn('غامق',()=>{o.bold=!o.bold;re()},o.bold?'on':''),btn('الظل',()=>{o.sh=o.sh?0:1;re()},o.sh?'on':''),btn('إطار الاسم',()=>{o.nfr=!o.nfr;re()},o.nfr?'on':''),btn('افصلي الأسماء',()=>splitNames()),btn('إعادة التنسيق',()=>{Object.assign(o,{x:540,r:0,op:1,sp:1.35,ls:0,sh:1,bold:false,nfr:false,color:'#ffffff'});re()})),
+  P.append(row(btn('غامق',()=>{o.bold=!o.bold;re()},o.bold?'on':''),btn('الظل',()=>{o.sh=o.sh?0:1;re()},o.sh?'on':''),btn('إطار الاسم',()=>{o.nfr=!o.nfr;re()},o.nfr?'on':''),btn('♡ القلب المزخرف',()=>{o.heart=o.heart?0:1;re()},o.heart?'on':''),btn('افصلي الأسماء',()=>splitNames()),btn('إعادة التنسيق',()=>{Object.assign(o,{x:540,r:0,op:1,sp:1.35,ls:0,sh:1,bold:false,nfr:false,color:'#ffffff'});re()})),
    H('اللون'),colors());
   if(o.nfr)P.append(H('لون الإطار'),colors('fcol'));
   P.append(slider('الحجم','size',20,320,1),slider('الدوران','r',-180,180,1),slider('الشفافية','op',.1,1,.05),slider('تباعد الأسطر','sp',.8,2.2,.05),slider('تباعد الحروف','ls',0,40,1,0),
@@ -310,6 +320,8 @@ async function ornament(col){const o=sel;
  const i=img(o.src),t=el('canvas',{width:i.width,height:i.height}),g=t.getContext('2d');g.drawImage(i,0,0);const p=g.getImageData(0,0,1,1).data,clear=p[3]<20;
  if(!clear)await cutBg(p[0]+p[1]+p[2]>384?'white':'black');
  const j=await loadImg(o.src),c2=el('canvas',{width:j.width,height:j.height}),h=c2.getContext('2d');h.drawImage(j,0,0);const d=h.getImageData(0,0,c2.width,c2.height).data;
+ let solid=0;for(let k=3;k<d.length;k+=4)if(d[k]>40)solid++;
+ if(solid>d.length/4*.9){if(o.orig){o.src=o.orig;delete o.orig}delete o.before;await load();panel();alert('هذه الصورة خلفيتها ليست بيضاء ولا سوداء، فستصير مربعاً. اختاري صورة زخرفة على خلفية بيضاء أو سوداء أو شفافة.');return}
  let a=c2.width,b=c2.height,e=0,f=0;for(let y=0;y<c2.height;y++)for(let x=0;x<c2.width;x++)if(d[(y*c2.width+x)*4+3]>40){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
  if(e>a&&f>b){const k=el('canvas',{width:e-a+1,height:f-b+1});k.getContext('2d').drawImage(c2,-a,-b);if(!o.orig)o.orig=o.src;o.src=k.toDataURL('image/png');await loadImg(o.src);img(o.src)}
  Object.assign(o,{color:col,orn:col,size:Math.min(o.size,360),sx:1,sy:1,shape:''});done();panel()}
@@ -333,8 +345,8 @@ async function tplPanel(P){const box_=el('div');P.append(box_);const my=await us
  const f=folder,g=el('div',{className:'des'}),extra=row(btn('→ المجلدات',()=>{folder=null;panel()}),btn('+ احفظي التصميم الحالي هنا',async()=>{if(!items.length)return;const ok=await kset('designs',[...await userDesigns(),{id:Date.now(),folder:f,items:JSON.parse(JSON.stringify(items))}]);if(!ok)alertBox('تعذر الحفظ الدائم في هذا المتصفح');panel()},'p'));
  if(!FOLDERS.includes(f))extra.append(btn('حذف المجلد',e=>confirmTap(e.target,async()=>{await kset('folders',(await userFolders()).filter(k=>k!==f));await kset('designs',(await userDesigns()).filter(d=>d.folder!==f));folder=null;panel()})));
  box_.append(H('📁 '+f),extra,el('p',{},'اضغطي على تصميم لفتحه (يبدل الحالي، وزر تراجع يعيده).'),g);
- const card=async(list,label,del)=>{const d=el('div'),hold=el('button',{onclick:()=>apply(label==='تصميمي'?fresh(list,true):list),ariaLabel:label});hold.style.cssText='padding:0;border-radius:10px';hold.list=list;d.append(hold,el('span',{},label),btn('حذف',e=>confirmTap(e.target,del),'x'));g.append(d);hold.append(await thumb(list))};
- const saved=my.filter(d=>d.folder===f).reverse(),mineCard=d=>card(d.items,'تصميمي',async()=>{await kset('designs',(await userDesigns()).filter(k=>k.id!==d.id));panel()});
+ const card=async(list,label,del,id)=>{const d=el('div'),hold=el('button',{onclick:()=>{setEditing(id?{id,folder:f}:{folder:f});apply(id?fresh(list,true):list);panel()},ariaLabel:label});hold.style.cssText='padding:0;border-radius:10px';hold.list=list;d.append(hold,el('span',{},label),btn('حذف',e=>confirmTap(e.target,del),'x'));g.append(d);hold.append(await thumb(list))};
+ const saved=my.filter(d=>d.folder===f).reverse(),mineCard=d=>card(d.items,'تصميمي',async()=>{await kset('designs',(await userDesigns()).filter(k=>k.id!==d.id));panel()},d.id);
  if(saved.length>12){const by={};for(const d of saved)(by[kind(d.items)]||=[]).push(d);for(const name of[...Object.keys(BUILT),'أخرى'])if(by[name]){const h=H(name+' ('+by[name].length+')');h.style.cssText='grid-column:1/-1;margin:8px 0 0';g.append(h);by[name].forEach(mineCard)}}else saved.forEach(mineCard);
  for(const k of(BUILT[f]||[]).filter(k=>!hid.includes(k)))card(tpl(k),k,async()=>{await kset('hidden',[...await hiddenB(),k]);panel()});
  if((BUILT[f]||[]).some(k=>hid.includes(k)))box_.append(row(btn('استرجاع التصاميم المحذوفة',async()=>{await kset('hidden',(await hiddenB()).filter(k=>!BUILT[f].includes(k)));panel()})))}
@@ -348,7 +360,7 @@ function shapes(keys){const v=el('div',{className:'grid'});for(const n of keys){
 function panel(){const P=$('panel'),top=P.dataset.k===(sel?'e':tab+folder)?P.scrollTop:0;P.dataset.k=sel?'e':tab+folder;P.textContent='';
  if(sel){editPanel(P);P.scrollTop=top;return}
  const go_=(l,t)=>btn(l,()=>{tab=t;folder=null;panel();draw()},tab===t?'on':'');
- P.append(row(go_('+ إضافة','add'),go_('📁 تصاميمي والقوالب','tpl'),go_('الأسماء','names'),go_('زهور وزخارف','lib'),go_('خطوط فاصلة','lines'),btn('المونوغرام',openMono),btn('صورة معاينة',()=>$('fbg').click())));
+ P.append(row(go_('+ إضافة','add'),go_('📁 تصاميمي والقوالب','tpl'),go_('الأسماء','names'),go_('حرفان متداخلان','letters'),go_('زهور وزخارف','lib'),go_('خطوط فاصلة','lines'),btn('المونوغرام',openMono),btn('جرّبي على صورة',()=>$('fbg').click())));
  if(tab==='tpl')return tplPanel(P);
  if(tab==='els'){elsPanel(P);P.scrollTop=top;return}
  if(tab==='lines'){P.append(H('خط قصير وطويل، رفيع وغليظ'),shapes(['lnTS','lnTL','lnKS','lnKL']),H('فواصل'),shapes(Object.keys(VEC).filter(n=>n.startsWith('ln')&&!LINEW[n])),el('p',{},'اسحبي النقطة الجانبية لتطويل الخط. وللمزيد: زهور وزخارف ← الفواصل.'));return}
@@ -360,7 +372,7 @@ function panel(){const P=$('panel'),top=P.dataset.k===(sel?'e':tab+folder)?P.scr
   P.append(H('أسماء القوالب: تظهر في كل القوالب (محفوظة في هذا الجهاز فقط)'),...inp.map(q=>q[1]),row(btn('احفظي الأسماء',async()=>{NM={...NM,...Object.fromEntries(inp.map(([key,i])=>[key,i.value.trim()]))};await kset('names',NM);ok.textContent='✓ حُفظت. افتحي أي قالب وستجدينها فيه.'},'p')),ok);return}
  if(tab==='lib'){const pick=el('select',{className:'f'}),g=el('div',{className:'thumbs'});ASSETS.forEach((c,i)=>pick.append(el('option',{value:i},c[0]+' ('+c[1].length+')')));pick.value=cat;
   const fill=()=>{cat=+pick.value;g.textContent='';for(const[full,th]of ASSETS[cat][1]){const b=btn('',async()=>{await loadImg(full);img(full);add(I(full,540,900,520))});b.append(el('img',{src:th,loading:'lazy',alt:''}));g.append(b)}};pick.onchange=fill;P.append(pick,g);fill();P.scrollTop=top;return}
- P.append(row(btn('+ كتابة عربية',()=>add(T('اكتبي هنا',960,110,'Aref Ruqaa'))),btn('+ Français',()=>add(T('Your text',960,110,'Great Vibes'))),btn('+ صورة من هاتفك',()=>$('fimg').click(),'p'),btn('+ حرفان متداخلان',()=>{const t=(prompt('اكتبي الحرفين، مثال: ع م')||'').replace(/\s/g,'');if(t.length<2)return;const[a,b]=pair(t[0],t[1]);add(monoPair(a,b,540,960,2)[0])})),H('أشكال بسيطة'),shapes(Object.keys(VEC).filter(n=>!n.startsWith('ln'))))}
+ P.append(row(btn('+ كتابة عربية',()=>add(T('اكتبي هنا',960,110,'Aref Ruqaa'))),btn('+ Français',()=>add(T('Your text',960,110,'Great Vibes'))),btn('+ صورة من هاتفك',()=>$('fimg').click(),'p')),H('أشكال بسيطة'),shapes(Object.keys(VEC).filter(n=>!n.startsWith('ln'))))}
 let cat=0;
 function elsPanel(P){P.append(H('كل العناصر (الأمامي أولاً): اضغطي على عنصر لاختياره'));if(!items.length)P.append(el('p',{},'لا توجد عناصر بعد.'));
  [...items].reverse().forEach(o=>{const t=el('canvas',{width:96,height:56}),g=t.getContext('2d'),[w,h]=box(o),k=Math.min(88/w,50/h);g.fillStyle='#8d7a78';g.fillRect(0,0,96,56);g.translate(48,28);g.scale(k,k);one(g,{...o,x:0,y:0,r:o.r||0,op:1});
@@ -406,4 +418,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  let j=await kget('draft');if(!j)try{j=localStorage.getItem('filtr3')}catch(e){}
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=5"></script><script src="names.js?v=2"></script></body></html>
+</script><script src="anim.js?v=6"></script><script src="names.js?v=3"></script><script src="ux.js?v=1"></script></body></html>
