@@ -13,9 +13,9 @@ function single(list){const only=(o,a,b)=>o.t==='text'&&a.test(o.text)&&!b.test(
   else if(pair&&/^\s*(&|و|♥)\s*$/.test(t))return{...o,nh:1};
   return pair&&R1.test(t)?{...o,text:t,ox:o.x,x:540}:{...o,text:t}})}
 /* خانة الزخرفة: حرفا الاسمين، أو زخرفتي إن اخترتها (وتبقى في تصاميمي المحفوظة ما دامت الأسماء نفسها) */
-function slot(o,saved){if(saved&&o.t==='img'&&!wantMono()&&monoKey()===NM.monoFor)return o;
+function slot(o,saved){const mine=chosenOrn();if(saved&&o.t==='img'&&!mine&&monoKey()===NM.monoFor)return o;
  const[,,h]=o.mono,keep={r:o.r||0,op:o.op??1,...(o.an?{an:o.an,ad:o.ad,as:o.as}:{}),mono:o.mono};
- if(wantMono())return I(NM.mono,o.x,o.y,h/NM.monoAR,{...keep,color:o.color});
+ if(mine)return I(mine.src,o.x,o.y,Math.min(h/mine.ar,h*1.3),{...keep,color:o.color});
  const m=monoPair('{M1}','{M2}',o.x,o.y,h/200)[0];return{...tokens([{...m,mono:undefined}])[0],y:o.t==='text'?o.y:m.y,...keep,color:o.color||'#ffffff'}}
 function fresh(list,saved){
  const back=list.map(o=>{const q={...o};if(q.nh)delete q.nh;if(q.ox!=null){q.x=q.ox;delete q.ox}

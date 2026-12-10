@@ -1,0 +1,30 @@
+/* زخارفي: صور ترفعها صاحبة التطبيق (تبقى في جهازها)، ولكل زخرفة حرفان فتظهر تلقائياً عند تطابقهما مع الأسماء */
+let MINE=[];
+const pairKey=t=>[...String(t).replace(/[\s&+و♥]/g,m=>m==='و'&&String(t).replace(/\s/g,'').length<=2?m:'')].map(c=>c.replace(/[أإآ]/,'ا')).slice(0,2).sort().join('');
+const nameKey=()=>pairKey(letters().join(''));
+function chosenOrn(){if(NM.useMono===false)return null;const m=MINE.find(e=>e.key&&e.key===nameKey());
+ return m||(wantMono()?{src:NM.mono,ar:NM.monoAR}:null)}
+/* إزالة الخلفية (أي لون سادة) وقصّ الفراغ */
+async function cleanOrn(url){const i=await loadImg(url),k=Math.min(1,1200/Math.max(i.width,i.height)),t=el('canvas',{width:Math.round(i.width*k),height:Math.round(i.height*k)}),g=t.getContext('2d');g.drawImage(i,0,0,t.width,t.height);
+ const im=g.getImageData(0,0,t.width,t.height),d=im.data,W=t.width,H=t.height;
+ if(d[3]>20){const at=[0,(W-1)*4,(H-1)*W*4,(H*W-1)*4],mid=n=>at.map(p=>d[p+n]).sort((a,b)=>a-b)[1],bgc=[mid(0),mid(1),mid(2)];
+  for(let p=0;p<d.length;p+=4){const dist=Math.hypot(d[p]-bgc[0],d[p+1]-bgc[1],d[p+2]-bgc[2]);d[p+3]=Math.max(0,Math.min(255,(dist-40)*3.2))}g.putImageData(im,0,0)}
+ let a=W,b=H,e=0,f=0,solid=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>60){solid++;if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
+ if(e<=a||f<=b||solid>W*H*.7)return null;
+ const out=el('canvas',{width:e-a+1,height:f-b+1});out.getContext('2d').drawImage(t,-a,-b);return{src:out.toDataURL('image/png'),ar:out.height/out.width}}
+/* تحديث خانة الزخرفة في التصميم المفتوح */
+async function ornChanged(){items=fresh(items,true);await load();done();panel()}
+let ornLetters=null;
+const ornFile=el('input',{type:'file',accept:'image/*',hidden:true,id:'forn'});document.body.append(ornFile);
+ornFile.onchange=async()=>{const f=ornFile.files[0];ornFile.value='';if(!f)return;const q=await cleanOrn(await read(f)).catch(()=>null);
+ if(!q)return alert('لم أستطع فصل الزخرفة عن الخلفية. قصّي الصورة حتى يبقى حول الزخرفة لون واحد.');
+ const key=pairKey(ornLetters??letters().join('')),list=[{id:Date.now(),key,...q},...MINE.map(m=>m.key===key?{...m,key:''}:m)];
+ if(!await kset('myorn',list))alert('تعذر الحفظ الدائم في هذا المتصفح');MINE=list;await ornChanged()};
+const _panelO=panel;panel=function(){_panelO();if(sel||tab!=='letters')return;const P=$('panel');
+ const two=el('input',{className:'f',value:ornLetters??letters().join(' '),placeholder:'حرفا الزخرفة، مثال: ع م',ariaLabel:'حرفا الزخرفة',dir:'auto'});two.oninput=()=>ornLetters=two.value;
+ const g=el('div',{className:'thumbs'});for(const m of MINE){const b=btn('',async()=>{await loadImg(m.src);img(m.src);add(I(m.src,540,900,Math.min(420,420/m.ar),{color:'#ffffff'}))});b.append(el('img',{src:m.src,alt:m.key}));
+  const del=btn('حذف',e=>confirmTap(e.target,async()=>{MINE=MINE.filter(k=>k.id!==m.id);await kset('myorn',MINE);panel()}),'x'),cap=el('small',{},m.key?[...m.key].join(' '):'—');
+  const cell=el('div',{},b,cap,del);cell.style.cssText='display:flex;flex-direction:column;gap:3px;text-align:center';g.append(cell)}
+ const box_=el('div',{},H('✨ زخارفي'),el('p',{},'اكتبي الحرفين، ثم ارفعي صورة زخرفتهما. تظهر وحدها في القوالب عندما تبدأ الأسماء بهذين الحرفين.'),two,row(btn('+ ارفعي صورة الزخرفة',()=>ornFile.click(),'p')),g);
+ const first=[...P.children].find(n=>n.tagName==='H3');first?first.before(box_):P.append(box_)};
+kget('myorn').then(v=>{MINE=v||[]});
