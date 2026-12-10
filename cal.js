@@ -1,6 +1,6 @@
 /* التقويم: نفس صفحة تقويمات «لمسة خاصة» داخل صانع الفلترات */
 let calItem=null;
-const calStart={mode:'month',date:'2027-01-03',lang:'fr',col:19,fMon:'Pinyon Script',fDay:'Cinzel',fNum:'Cormorant Garamond',heart:'line'};
+const calStart={mode:'month',date:'2027-01-03',lang:'fr',col:19,fMon:'Pinyon Script',fDay:'Cinzel',fNum:'Cormorant Garamond',heart:'thick'};
 function calSend(){$('cal').contentWindow.postMessage({kind:'kerima-cal-init',bg:'#3a302c',edit:!!calItem,state:calItem?calItem.cal:calStart},location.origin)}
 function openCal(o){calItem=o||null;const f=$('cal');f.style.display='block';if(!f.getAttribute('src'))f.src='calendar.html?v=1';else calSend()}
 addEventListener('message',async e=>{const f=$('cal');if(e.source!==f.contentWindow||e.origin!==location.origin)return;const m=e.data||{};
