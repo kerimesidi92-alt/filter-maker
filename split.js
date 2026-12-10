@@ -1,7 +1,7 @@
 /* الحرف المقطوع: فتحة شفافة في وسط الكتابة بين خطين رفيعين. o.cut = نصف ارتفاع الفتحة نسبةً إلى حجم الخط */
 const CUT=.15;
 /* مركز الحبر الفعلي للحرف، فيبقى ما فوق الفتحة مساوياً لما تحتها في أي خط */
-const inkMid=o=>{x.save();x.font=o.size+'px "'+o.font+'"';x.textBaseline='middle';const m=x.measureText(o.text);x.restore();return(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2};
+const inkMid=o=>{x.save();x.font=o.size+'px "'+o.font+'"';x.textBaseline='middle';const m=x.measureText(/^[A-ZÀ-Ö]{1,2}$/.test(o.text)?'H':o.text);x.restore();return(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2};
 const _one3=one;one=function(g,o){if(!o.cut||o.t!=='text'||o.nh)return _one3(g,o);
  const h=o.cut*o.size,cy=inkMid(o),w=box(o)[0]*.95,a=o.r*Math.PI/180,turn=()=>{g.translate(o.x,o.y);g.rotate(a)};
  g.save();const m=g.getTransform();turn();g.beginPath();g.rect(-4000,-4000,8000,4000+cy-h);g.rect(-4000,cy+h,8000,4000);g.setTransform(m);g.clip();_one3(g,o);g.restore();
@@ -34,3 +34,14 @@ const _panelS=panel;panel=function(){_panelS();const P=$('panel');
   if(m){const bar=row(btn('✂️ حرفا العروسين',initials),btn('🔠 كل الحروف',()=>{abc=!abc;panel()},abc?'on':''),btn('▭ شريط شفاف',addBand));m.parentElement.after(bar);if(abc)bar.after(letterGrid())}return}
  if(sel.t!=='text')return;const o=sel,set=v=>{snap();o.cut=v;done();panel();draw()};
  P.prepend(row(btn(o.cut?'✂️ أغلقي الفتحة':'✂️ افتحي الحرف',()=>set(o.cut?0:CUT),o.cut?'':'p'),...(o.cut?[btn('الفتحة أوسع',()=>set(Math.min(.3,+(o.cut+.02).toFixed(2)))),btn('أضيق',()=>set(Math.max(.04,+(o.cut-.02).toFixed(2))))]:[])))};
+
+/* تصميم «حرفان وورد»: الحرفان والأسماء تتبع ما يُكتب في «الأسماء» */
+(()=>{const C='Cinzel',S=(t,y,size,font,k={})=>T(t,y,size,font,{sh:1,...k}),head=(y,s)=>S('THE WEDDING OF THE YEAR',y,s,C,{ls:3});
+const n='جديد: حرفان وورد';
+TPL[n]=()=>[S('{I1}{I2}',255,290,'Bodoni Moda',{cut:.16}),
+ I('lib/spark/rose-line.webp',292,308,168,{flip:true,r:12,sh:1}),I('lib/spark/rose-line.webp',790,196,158,{r:-8,sh:1}),S('مبروك للعرسان',222,56,'Amiri'),
+ head(445,29),S('{s1}  |  {s2}',494,32,C,{ls:4}),S('03 . 01 . 2027',540,26,C,{ls:5}),
+ S('{K1}',1600,58,'Amiri',{x:775}),S('{K2}',1600,58,'Amiri',{x:305}),S('{F1}',1672,22,C,{x:775,ls:2}),S('{F2}',1672,22,C,{x:305,ls:2}),
+ ...monoPair('{M1}','{M2}',540,1630,.62).map(o=>({...o,mono:[540,1630,148]})),
+ head(1742,27),I('lib/spark/blossom-line.webp',540,1848,200,{sh:1})];
+BUILT['تصاميم جديدة'].push(n)})();
