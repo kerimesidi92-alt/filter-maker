@@ -18,10 +18,15 @@ async function cleanOrn(url){const i=await loadImg(url),k=Math.min(1,1200/Math.m
 async function ornChanged(){items=fresh(items,true);await load();done();panel()}
 let ornLetters=null,ornSaid='';
 async function keepMine(list){MINE=list;if(!await kset('myorn',list))alert('تعذر الحفظ الدائم في هذا المتصفح')}
-const inMine=o=>MINE.some(m=>m.src===o.src);
+const inMine=o=>MINE.some(m=>m.src===o.src||m.from===o.src);
+/* تُحفظ كما ظهرت بعد إزالة الخلفية، مع قصّ الفراغ حولها فقط */
+async function trimmed(src){const i=await loadImg(src),t=el('canvas',{width:i.width,height:i.height}),g=t.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,t.width,t.height).data;
+ let a=t.width,b=t.height,e=0,f=0;for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++)if(d[(y*t.width+x)*4+3]>20){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
+ if(e<=a||f<=b||(a===0&&b===0&&e===t.width-1&&f===t.height-1))return{src,ar:i.height/i.width};
+ const out=el('canvas',{width:e-a+1,height:f-b+1});out.getContext('2d').drawImage(t,-a,-b);return{src:out.toDataURL('image/png'),ar:out.height/out.width,from:src}}
 async function toggleMine(){const o=sel;
- if(inMine(o))await keepMine(MINE.filter(m=>m.src!==o.src));
- else{const two=prompt('ما حرفا هذه الزخرفة؟ مثال: ع م',letters().join(' '));if(two===null)return;const i=await loadImg(o.src);await keepMine([{id:Date.now(),key:pairKey(two),src:o.src,ar:i.height/i.width},...MINE])}
+ if(inMine(o))await keepMine(MINE.filter(m=>m.src!==o.src&&m.from!==o.src));
+ else{const two=prompt('ما حرفا هذه الزخرفة؟ مثال: ع م',letters().join(' '));if(two===null)return;await keepMine([{id:Date.now(),key:pairKey(two),...await trimmed(o.src)},...MINE])}
  panel()}
 const ornFile=el('input',{type:'file',accept:'image/*',hidden:true,id:'forn'});document.body.append(ornFile);
 ornFile.onchange=async()=>{const f=ornFile.files[0];ornFile.value='';if(!f)return;const q=await cleanOrn(await read(f)).catch(()=>null);

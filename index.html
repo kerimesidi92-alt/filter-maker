@@ -311,7 +311,8 @@ function editPanel(P){const o=sel,re=()=>{done();panel()};
  P.append(H('الإطار'),row(shp('بدون إطار',''),shp('دائرة بإطار','circle'),shp('مربع بإطار','square'),shp('مستطيل بإطار','rect'),btn('الظل',()=>{o.sh=o.sh?0:1;re()},o.sh?'on':'')));
  if(o.shape)P.append(slider('سُمك الإطار','bw',0,60,1,12),colors('bcol'));
  P.append(H('على كامل الصفحة'),row(btn('الصورة كاملة',()=>page('contain')),btn('ملء مع قصّ',()=>page('cover')),btn('تمديد',()=>page('stretch')),btn('نسبة الأصل',()=>{o.sx=o.sy=1;o.shape='';re()})),
-  H('الخلفية'),row(btn('إزالة السوداء',()=>cutBg('black')),btn('إزالة البيضاء',()=>cutBg('white')),...(o.orig?[btn('↩ استرجاع الأصلية',async()=>{o.src=o.orig;delete o.orig;await load();re()},'p')]:[])))}
+  H('الخلفية'),row(btn('إزالة السوداء',()=>cutBg('black')),btn('إزالة البيضاء',()=>cutBg('white')),...(o.orig?[btn('↩ استرجاع الأصلية',async()=>{o.src=o.orig;delete o.orig;await load();re()},'p')]:[])),
+  row(btn(inMine(o)?'✓ محفوظة في زخارفي (اضغطي للإزالة)':'★ احفظيها في زخارفي',()=>toggleMine(),inMine(o)?'p':'')))}
 const ORN=[['أبيض','#ffffff'],['ذهبي','foil:ذهبي فاتح'],['ذهبي وردي','foil:ذهبي وردي'],['شمبانيا','foil:شمبانيا'],['أسود','#111111']];
 const ornRow=o=>row(...ORN.map(([n,c])=>btn(n,()=>ornament(c),o.orn===c?'p':'')));
 const isLogo=o=>!!NM.useMono&&NM.mono===o.src;
@@ -419,4 +420,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=6"></script><script src="names.js?v=7"></script><script src="ux.js?v=3"></script><script src="orn.js?v=4"></script></body></html>
+</script><script src="anim.js?v=6"></script><script src="names.js?v=7"></script><script src="ux.js?v=3"></script><script src="orn.js?v=5"></script></body></html>
