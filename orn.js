@@ -2,8 +2,8 @@
 let MINE=[];
 const pairKey=t=>[...String(t).replace(/[\s&+و♥]/g,m=>m==='و'&&String(t).replace(/\s/g,'').length<=2?m:'')].map(c=>c.replace(/[أإآ]/,'ا')).slice(0,2).sort().join('');
 const nameKey=()=>pairKey(letters().join(''));
-function chosenOrn(){if(NM.useMono===false)return null;const m=MINE.find(e=>e.key&&e.key===nameKey());
- return m||(wantMono()?{src:NM.mono,ar:NM.monoAR}:null)}
+function chosenOrn(){if(NM.useMono===false)return null;if(wantMono())return{src:NM.mono,ar:NM.monoAR};
+ const same=MINE.filter(e=>e.key&&e.key===nameKey());return same.find(e=>e.src===NM.mono)||same[0]||null}
 /* إزالة الخلفية (أي لون سادة) وقصّ الفراغ */
 async function cleanOrn(url){const i=await loadImg(url),k=Math.min(1,1200/Math.max(i.width,i.height)),t=el('canvas',{width:Math.round(i.width*k),height:Math.round(i.height*k)}),g=t.getContext('2d');g.drawImage(i,0,0,t.width,t.height);
  const im=g.getImageData(0,0,t.width,t.height),d=im.data,W=t.width,H=t.height;
