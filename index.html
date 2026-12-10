@@ -48,7 +48,7 @@ details{border:1px solid #ead9de;border-radius:14px;margin:6px 0;padding:0 10px}
 <script>
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
-let items=[],sel=null,tab='add',bg=null,guides=[],hist=[];
+let backTab='add',items=[],sel=null,tab='add',bg=null,guides=[],hist=[];
 const cache={};
 function img(src){if(!cache[src]){const i=new Image();i.onload=()=>draw();i.src=src;cache[src]=i}return cache[src]}
 const T=(text,y,size,font,extra={})=>({t:'text',text,x:540,y,size,font,color:'#ffffff',r:0,op:1,sp:1.35,sh:1,...extra});
@@ -231,7 +231,7 @@ const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*1080
 const local=(o,p)=>{const a=-o.r*Math.PI/180,dx=p.x-o.x,dy=p.y-o.y;return[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)]};
 const two=()=>{const[a,b]=[...pts.values()];return[Math.hypot(b.x-a.x,b.y-a.y),Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI]};
 const hitAt=p=>{for(let i=items.length-1;i>=0;i--){const o=items[i],[w,h]=box(o),[lx,ly]=local(o,p);if(Math.abs(lx)<=w/2+15&&Math.abs(ly)<=h/2+15)return o}return null};
-const select=o=>{if(o!==sel){sel=o;tab=o?'edit':'add';panel();fit();draw()}};
+const select=o=>{if(o!==sel){sel=o;tab=o?'edit':backTab;panel();fit();draw()}};
 c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(err){}const p=pos(e);pts.set(e.pointerId,p);
  if(pts.size===2){const[a,b]=[...pts.values()];if(!sel)sel=hitAt({x:(a.x+b.x)/2,y:(a.y+b.y)/2})||hitAt(a)||hitAt(b);if(sel){const[d,an]=two();drag={mode:'pinch',d:d||1,a:an,size:sel.size,r:sel.r,ls:sel.ls||0};draw()}return}
  if(pts.size>2)return;
@@ -345,7 +345,7 @@ async function tplPanel(P){const box_=el('div');P.append(box_);const my=await us
  const f=folder,g=el('div',{className:'des'}),extra=row(btn('→ المجلدات',()=>{folder=null;panel()}),btn('+ احفظي التصميم الحالي هنا',async()=>{if(!items.length)return;const ok=await kset('designs',[...await userDesigns(),{id:Date.now(),folder:f,items:JSON.parse(JSON.stringify(items))}]);if(!ok)alertBox('تعذر الحفظ الدائم في هذا المتصفح');panel()},'p'));
  if(!FOLDERS.includes(f))extra.append(btn('حذف المجلد',e=>confirmTap(e.target,async()=>{await kset('folders',(await userFolders()).filter(k=>k!==f));await kset('designs',(await userDesigns()).filter(d=>d.folder!==f));folder=null;panel()})));
  box_.append(H('📁 '+f),extra,el('p',{},'اضغطي على تصميم لفتحه (يبدل الحالي، وزر تراجع يعيده).'),g);
- const card=async(list,label,del,id)=>{const d=el('div'),hold=el('button',{onclick:()=>{setEditing(id?{id,folder:f}:{folder:f});apply(id?fresh(list,true):list);panel()},ariaLabel:label});hold.style.cssText='padding:0;border-radius:10px';hold.list=list;d.append(hold,el('span',{},label),btn('حذف',e=>confirmTap(e.target,del),'x'));g.append(d);hold.append(await thumb(list))};
+ const card=async(list,label,del,id)=>{const d=el('div'),hold=el('button',{onclick:()=>{setEditing(id?{id,folder:f}:{folder:f});apply(id?fresh(list,true):list);showBar()},ariaLabel:label});hold.style.cssText='padding:0;border-radius:10px;aspect-ratio:9/16';hold.list=list;d.append(hold,el('span',{},label),btn('حذف',e=>confirmTap(e.target,del),'x'));g.append(d);hold.append(await thumb(list))};
  const saved=my.filter(d=>d.folder===f).reverse(),mineCard=d=>card(d.items,'تصميمي',async()=>{await kset('designs',(await userDesigns()).filter(k=>k.id!==d.id));panel()},d.id);
  if(saved.length>12){const by={};for(const d of saved)(by[kind(d.items)]||=[]).push(d);for(const name of[...Object.keys(BUILT),'أخرى'])if(by[name]){const h=H(name+' ('+by[name].length+')');h.style.cssText='grid-column:1/-1;margin:8px 0 0';g.append(h);by[name].forEach(mineCard)}}else saved.forEach(mineCard);
  for(const k of(BUILT[f]||[]).filter(k=>!hid.includes(k)))card(tpl(k),k,async()=>{await kset('hidden',[...await hiddenB(),k]);panel()});
@@ -419,4 +419,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=6"></script><script src="names.js?v=5"></script><script src="ux.js?v=1"></script></body></html>
+</script><script src="anim.js?v=6"></script><script src="names.js?v=5"></script><script src="ux.js?v=2"></script></body></html>
