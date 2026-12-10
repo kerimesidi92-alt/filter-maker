@@ -54,4 +54,3 @@ const _panelN=panel;panel=function(){_panelN();if(sel||tab!=='names')return;cons
  const rest=[];while(card.nextSibling){rest.push(card.nextSibling);card.nextSibling.remove()}
  const link=rest.find(n=>n.tagName==='INPUT'&&n.value==='و');if(link)link.after(el('div',{className:'row'},...['و','&','♥','+'].map(v=>btn(v,()=>link.value=v))));
  P.append(fold('newnames','➕ أضيفي أسماء ككتابة جديدة (اختياري)',...rest))};
-upgradeNames();

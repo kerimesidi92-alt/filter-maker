@@ -417,5 +417,6 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
 (async()=>{if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r));NM=await kget('names')||{};await keepTwo();for(const f of await kget('fonts')||[])await addFont(f.name,f.buf).catch(()=>{});
  let j=await kget('draft');if(!j)try{j=localStorage.getItem('filtr3')}catch(e){}
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
+ if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=6"></script><script src="names.js?v=4"></script><script src="ux.js?v=1"></script></body></html>
+</script><script src="anim.js?v=6"></script><script src="names.js?v=5"></script><script src="ux.js?v=1"></script></body></html>
