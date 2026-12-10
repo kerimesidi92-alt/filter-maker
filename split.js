@@ -7,11 +7,11 @@ const _one3=one;one=function(g,o){if(!o.cut||o.t!=='text'||o.nh)return _one3(g,o
  g.save();const m=g.getTransform();turn();g.beginPath();g.rect(-4000,-4000,8000,4000+cy-h);g.rect(-4000,cy+h,8000,4000);g.setTransform(m);g.clip();_one3(g,o);g.restore();
  g.save();turn();g.globalAlpha=o.op??1;g.fillStyle=paint(g,o.color,w);if(o.sh){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=12;g.shadowOffsetY=2}
  const th=Math.max(2,o.size*.006);g.fillRect(-w/2,cy-h-th,w,th);g.fillRect(-w/2,cy+h,w,th);g.restore()};
-/* الشريط الشفاف: قطعة تُسحب فوق الحروف الفرنسية الكبيرة فيختفي ما تحتها لتكتبي في مكانه */
+/* الشريط الشفاف: يمسح كل ما تحته في الترتيب (حروف، صور، كتابة)، وما تضيفينه بعده يظهر فوقه */
 VEC.cutBand=[1,.25];
 const BAND='v:cutBand',BIG=/^[A-Za-zÀ-ÖØ-öø-ÿ&]{1,2}$/,home=new WeakMap();
 const _thumb=thumb;thumb=async function(list){for(const o of list)home.set(o,list);return _thumb(list)};
-const bandsFor=o=>o.t==='text'&&BIG.test(o.text.trim())?(home.get(o)||(items.includes(o)?items:[])).filter(b=>b.src===BAND):[];
+const bandsFor=o=>{const list=home.get(o)||items,i=list.indexOf(o);return i<0?[]:list.slice(i+1).filter(b=>b.src===BAND)};
 const _one4=one;one=function(g,o){
  if(o.src===BAND){const[w,h]=box(o),th=2.5;g.save();g.translate(o.x,o.y);g.rotate(o.r*Math.PI/180);g.globalAlpha=o.op;g.fillStyle=paint(g,o.color||'#ffffff',w);if(o.sh){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=12;g.shadowOffsetY=2}
   g.fillRect(-w/2,-h/2,w,th);g.fillRect(-w/2,h/2-th,w,th);g.restore();return}
@@ -30,8 +30,10 @@ const initials=()=>{const pair=[['{I1}',385],['{I2}',700]].filter((_,i)=>!i||!he
  const list=fresh(pair.map(([t,x])=>T(t,400,430,'Cormorant Garamond',{x:pair.length>1?x:540,sh:1,cut:CUT,...(own(items)?{nm:own(items)}:{})})),false);
  for(const o of list.slice(0,-1))items.push(o);add(list[list.length-1])};
 const _panelS=panel;panel=function(){_panelS();const P=$('panel');
+ if(sel&&sel.src===BAND){const o=sel;P.prepend(el('p',{},'يمسح ما تحته. للكتابة داخله: أضيفي الكتابة بعده.'),row(btn('امسحي كل ما تحته',()=>{arrange(true);panel()},'p')))}
+ else if(sel&&items.some((b,i)=>b.src===BAND&&i>items.indexOf(sel))){P.prepend(row(btn('⬆️ أظهريه فوق الشريط',()=>{arrange(true);panel()},'p')))}
  if(!sel){const m=[...P.querySelectorAll('button')].find(b=>b.textContent==='📅 تقويم');
-  if(m){const bar=row(btn('✂️ حرفا العروسين',initials),btn('🔠 كل الحروف',()=>{abc=!abc;panel()},abc?'on':''),btn('▭ شريط شفاف',addBand));m.parentElement.after(bar);if(abc)bar.after(letterGrid())}return}
+  if(m){const bar=row(btn('✂️ حرفا العروسين',initials),btn('🔠 كل الحروف',()=>{abc=!abc;panel()},abc?'on':''),btn('▭ شريط شفاف',addBand));bar.classList.add('menu');m.parentElement.after(bar);if(abc)bar.after(letterGrid())}return}
  if(sel.t!=='text')return;const o=sel,set=v=>{snap();o.cut=v;done();panel();draw()};
  P.prepend(row(btn(o.cut?'✂️ أغلقي الفتحة':'✂️ افتحي الحرف',()=>set(o.cut?0:CUT),o.cut?'':'p'),...(o.cut?[btn('الفتحة أوسع',()=>set(Math.min(.3,+(o.cut+.02).toFixed(2)))),btn('أضيق',()=>set(Math.max(.04,+(o.cut-.02).toFixed(2))))]:[])))};
 

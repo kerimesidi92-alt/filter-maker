@@ -54,7 +54,7 @@ const _box2=box;box=function(o){return o.nh?[0,0]:_box2(o)};
 const _panelN=panel;panel=function(){_panelN();if(sel||tab!=='names')return;const P=$('panel');
  const stale=[...P.children].find(n=>n.tagName==='H3'&&n.textContent.startsWith('أسماء القوالب'));if(stale){while(stale.nextSibling)stale.nextSibling.remove();stale.remove()}
  const SAMPLE={a1:'أحمد',s1:'Ahmed',f1:'AHMED SALEM',a2:'مريم',s2:'Mariem',f2:'MARIEM AHMED VALL'};
- const field=(key,label)=>{const i=el('input',{className:'f',value:here()[key]??SAMPLE[key],onfocus:()=>setTimeout(()=>i.select()),placeholder:label,ariaLabel:label,dir:'auto'});i.dataset.key=key;i.oninput=()=>setNames({[key]:i.value.trim()});return i};
+ const field=(key,label)=>{const i=el('input',{className:'f',value:here()[key]||SAMPLE[key],onfocus:()=>setTimeout(()=>i.select()),placeholder:label,ariaLabel:label,dir:'auto'});i.dataset.key=key;i.oninput=()=>setNames({[key]:i.value.trim()});return i};
  const first=el('div',{},el('h3',{},''),field('a1','الاسم بالعربية (مع اللقب)'),field('s1','الاسم بالفرنسية'),field('f1','الاسم الكامل بالفرنسية'));
  const second=el('div',{},el('h3',{},'الاسم الثاني (العروس)'),field('a2','الاسم بالعربية (مع اللقب)'),field('s2','الاسم بالفرنسية'),field('f2','الاسم الكامل بالفرنسية'));
  const b2=el('button',{},'اسمان (زفاف وخطوبة)'),b1=el('button',{},'اسم واحد (تخرج وغيره)'),ml=el('button',{},'بلا زخرفة'),mb=el('button',{},'زخرفة الحرفين (من «زخارفي»)'),mrow=el('div',{className:'row'},el('small',{},'في وسط بعض القوالب مكان للزخرفة، ماذا تضعين فيه؟'),ml,mb);

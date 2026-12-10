@@ -27,15 +27,16 @@ button.on{border-color:#c25b74;background:#fbe9ed}
 textarea,input[type=text]{width:100%;border:1px solid #ead9de;border-radius:12px;padding:9px;font-size:16px;resize:none}
 .sl{display:flex;align-items:center;gap:8px;margin:6px 0}.sl span{width:70px;font-size:13px}.sl button{padding:4px 10px}.sl b{min-width:42px;font-size:12px}
 .grid.folders{grid-template-columns:1fr 1fr}.grid.folders button{font-size:14px;white-space:normal;line-height:1.5}.fg button{height:74px;display:flex;flex-direction:column;justify-content:center;gap:2px}.fg small{font:10px system-ui;color:#9a7a83;overflow:hidden;max-width:100%}.fg span{font-size:22px;line-height:1.5;white-space:nowrap}
-.des{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.des>div{display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px}.des canvas{width:100%;border-radius:10px;background:linear-gradient(#78625c,#41302c)}.des button.x{font-size:12px;padding:3px}.sl input{flex:1;accent-color:#c25b74}
+.des{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.des>div{display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px}.des canvas{width:100%;aspect-ratio:9/16;border-radius:10px;background:linear-gradient(#78625c,#41302c)}.des button.x{font-size:12px;padding:3px}.sl input{flex:1;accent-color:#c25b74}
 .dot{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid #ead9de}
 h3{font-size:13px;margin:10px 0 2px;color:#9a7a83}
-#sheet{display:none;position:fixed;inset:0;background:#fbf7f5;overflow:auto;padding:14px;text-align:center}
+#sheet{display:none;position:fixed;z-index:100;inset:0;background:#fbf7f5;overflow:auto;padding:14px;text-align:center}
 #sheet img{max-height:70vh;max-width:100%;background:#b9a7a4;border-radius:10px}
 html,body,#app,header,#stage{touch-action:none}#panel,#panel *,#sheet,#sheet *{touch-action:pan-y}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}input,textarea{-webkit-user-select:text;user-select:text}
 #panel{overscroll-behavior:contain;min-height:0}header button{touch-action:manipulation}
 details{border:1px solid #ead9de;border-radius:14px;margin:6px 0;padding:0 10px}details[open]{padding-bottom:8px}summary{padding:10px 0;cursor:pointer;font-weight:bold;font-size:14px}
+#stage{position:relative}#bigB{position:absolute;left:6px;bottom:6px;font-size:13px;padding:5px 10px;touch-action:manipulation}@media(max-width:759px){body.big #panel{height:17%}}@media(min-width:760px){#bigB{display:none}}
 </style></head><body>
 <div id="app">
 <header><b>صانع الفلترات</b><button id="undo">تراجع</button><button id="redo">إعادة</button><button id="els">العناصر</button><button id="save" class="p">حفظ</button></header>
@@ -205,7 +206,7 @@ function faded(pic,w,h,shape,f){const k=Math.min(1,1200/Math.max(w,h)),t=el('can
 const HANDLES=[[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[1,0],[0,1],[-1,0]];
 const handles=o=>{const[w,h]=box(o);return HANDLES.map(([a,b])=>[a,b,a*(w/2+12),b*(h/2+12)])};
 /* مقبض التدوير: فوق العنصر، وإن خرج عن الشاشة فتحته */
-function rotAt(o){const h=box(o)[1],d=h/2+110,a=o.r*Math.PI/180,top=[o.x+Math.sin(a)*d,o.y-Math.cos(a)*d],out=top[0]<45||top[0]>1035||top[1]<45||top[1]>1875;return out?d:-d}
+function rotAt(o){const h=box(o)[1],d=Math.max(h/2+110,250),a=o.r*Math.PI/180,top=[o.x+Math.sin(a)*d,o.y-Math.cos(a)*d],out=top[0]<45||top[0]>1035||top[1]<45||top[1]>1875;return out?d:-d}
 function draw(clean){x.clearRect(0,0,1080,1920);
  if(!clean){if(bg){const k=Math.max(1080/bg.width,1920/bg.height);x.drawImage(bg,(1080-bg.width*k)/2,(1920-bg.height*k)/2,bg.width*k,bg.height*k)}else{x.fillStyle='#b9a7a4';x.fillRect(0,0,1080,1920);x.fillStyle='#b19e9b';for(let i=0;i<27;i++)for(let j=0;j<48;j++)if((i+j)%2)x.fillRect(i*40,j*40,40,40)}}
  items.forEach(o=>one(x,o));
@@ -242,7 +243,9 @@ c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(err){}const p=pos
   if(Math.hypot(lx,ly-rotAt(sel))<Math.max(65,26*k)){drag={mode:'rot',r:sel.r,a:Math.atan2(p.y-sel.y,p.x-sel.x)*180/Math.PI};return}
   for(const h of handles(sel)){const d=Math.hypot(lx-h[2],ly-h[3]);if(d<bd){bd=d;best=h}}
   /* السحب من داخل العنصر تحريك دائماً؛ التكبير من النقاط وما حولها خارجه فقط */
-  {const[w,h]=box(sel);if(best&&Math.abs(lx)<w/2-4&&Math.abs(ly)<h/2-4)best=null}
+  {const[w,h]=box(sel);if(best&&Math.abs(lx)<w/2-4&&Math.abs(ly)<h/2-4)best=null;
+   /* عنصر رفيع أو صغير: وسطه بعرض الإصبع للتحريك */
+   const f=22*k;if(best&&(w<2*f||h<2*f)&&Math.abs(lx)<Math.max(w/2-f,f*.8)&&Math.abs(ly)<Math.max(h/2-f,f))best=null}
   if(best){const[a,b]=best,[w,h]=box(sel);drag={mode:'size',a,b,d:Math.hypot(p.x-sel.x,p.y-sel.y)||1,size:sel.size,w,h,sx:sel.sx||1,sy:sel.sy||1,lx:Math.abs(lx)||1,ly:Math.abs(ly)||1};return}}
  let hit=hitAt(p);
  if(sel&&hit!==sel&&(!hit||items.indexOf(hit)<items.indexOf(sel))){const[w,h]=box(sel),[lx,ly]=local(sel,p);if(Math.abs(lx)<=w/2&&Math.abs(ly)<=h/2)hit=sel}
@@ -265,6 +268,11 @@ c.onpointerup=c.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size)return;c
  if(d.mode==='tap'){const p=pos(e);if(Math.hypot(p.x-d.sx,p.y-d.sy)<20)select(null);return}
  if(d.mode==='move'){const o=d.o;sel=o;tab='edit';snap();panel();fit();draw();return}
  snap();draw();if(sel){tab='edit';panel();fit()}};
+/* إصبعان أو السحب خارج الصورة يعملان أيضاً، لأن الصورة صغيرة في الهاتف */
+$('stage').addEventListener('pointerdown',e=>{if(e.target===$('stage')&&sel)c.onpointerdown(e)});
+/* زر تكبير مساحة التصميم */
+const bigB=el('button',{id:'bigB',ariaLabel:'تكبير مساحة التصميم'},'⤢ تكبير');
+bigB.onclick=()=>{const on=document.body.classList.toggle('big');bigB.textContent=on?'⤡ تصغير':'⤢ تكبير';fit();draw()};$('stage').append(bigB);
 /* panel */
 const btn=(label,fn,cls='')=>el('button',{className:cls,onclick:fn},label);
 const done=()=>{snap();draw()};
@@ -391,7 +399,7 @@ function elsPanel(P){P.append(H('كل العناصر (الأمامي أولاً)
   const r=el('div',{},pickIt,btn('✕',()=>{items.splice(items.indexOf(o),1);done();panel()}));r.lastChild.ariaLabel='حذف';r.style.cssText='display:flex;gap:6px;margin:5px 0;align-items:center';P.append(r)})}
 $('els').onclick=()=>{sel=null;tab='els';folder=null;panel();fit();draw()};
 function splitNames(){const o=sel,parts=o.text.split(/\s*(?:\n|&|\s و \s*|\sو\s)\s*/).map(t=>t.trim()).filter(Boolean);if(parts.length<2)return alertBox('اكتبي الاسمين وبينهما و أو &');const ar=/[\u0600-\u06ff]/.test(o.text);items.splice(items.indexOf(o),1);parts.forEach((p,i)=>items.push({...o,text:p,x:540+(ar?-1:1)*(i-(parts.length-1)/2)*480}));sel=null;tab='add';done();load();panel()}
-function openMono(){const f=$('mono');f.style.display='block';if(!f.getAttribute('src'))f.src='monogram.html';else f.contentWindow.postMessage({kind:'kerima-mono-init'},location.origin)}
+function openMono(){const f=$('mono');f.style.display='block';if(!f.getAttribute('src'))f.src='monogram.html?v=3';else f.contentWindow.postMessage({kind:'kerima-mono-init'},location.origin)}
 addEventListener('message',async e=>{const f=$('mono');if(e.source!==f.contentWindow||e.origin!==location.origin)return;const m=e.data||{};
  if(m.kind==='kerima-mono-ready')f.contentWindow.postMessage({kind:'kerima-mono-init'},location.origin);
  else if(m.kind==='kerima-mono-need'){const rc=['14','16','18','20','22','23','34','35','36'].includes(m.cat);Promise.all((HER[m.cat]||[]).map(([nm,d])=>loadImg(d).then(i=>({nm,d,w:i.naturalWidth,h:i.naturalHeight,rc}),()=>null))).then(a=>f.contentWindow.postMessage({kind:'kerima-mono-items',cat:m.cat,items:a.filter(Boolean)},location.origin))}
@@ -430,4 +438,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
 </script><script src="spark.js?v=2"></script><script src="new.js?v=7"></script>
-<script src="anim.js?v=6"></script><script src="names.js?v=14"></script><script src="ux.js?v=5"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=5"></script></body></html>
+<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script></body></html>
