@@ -352,15 +352,17 @@ async function tplPanel(P){const box_=el('div');P.append(box_);const my=await us
  if((BUILT[f]||[]).some(k=>hid.includes(k)))box_.append(row(btn('استرجاع التصاميم المحذوفة',async()=>{await kset('hidden',(await hiddenB()).filter(k=>!BUILT[f].includes(k)));panel()})))}
 function confirmTap(b,fn){if(b.dataset.sure)return fn();b.dataset.sure=1;b.textContent='متأكدة؟ اضغطي ثانية';setTimeout(()=>{delete b.dataset.sure;b.textContent='حذف'},3000)}
 async function giveFile(blob,name,type){const d=await dl;if(d){await d.save({filename:name,data:blob});return}const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]});el('a',{href:URL.createObjectURL(blob),download:name}).click()}
-async function backup(){const data={app:'filter-maker',designs:await userDesigns(),folders:await userFolders()};giveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'filter-designs.json','application/json').catch(()=>{})}
-$('fback').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='filter-maker')throw 0;const have=await userDesigns(),ids=new Set(have.map(k=>k.id));await kset('designs',[...have,...d.designs.filter(k=>!ids.has(k.id)&&Array.isArray(k.items))]);await kset('folders',[...new Set([...await userFolders(),...d.folders])]);panel()}catch(err){alertBox('هذا ليس ملف نسخة احتياطية')}};
+async function backup(){const data={app:'filter-maker',designs:await userDesigns(),folders:await userFolders(),ornaments:await kget('myorn')||[],names:NM};giveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'filter-designs.json','application/json').catch(()=>{})}
+$('fback').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='filter-maker')throw 0;const have=await userDesigns(),ids=new Set(have.map(k=>k.id));await kset('designs',[...have,...d.designs.filter(k=>!ids.has(k.id)&&Array.isArray(k.items))]);await kset('folders',[...new Set([...await userFolders(),...d.folders])]);
+ if(Array.isArray(d.ornaments)){const old=await kget('myorn')||[],got=new Set(old.map(m=>m.id));MINE=[...old,...d.ornaments.filter(m=>!got.has(m.id))];await kset('myorn',MINE)}
+ if(d.names&&!NM.a1){NM=d.names;await kset('names',NM)}panel()}catch(err){alertBox('هذا ليس ملف نسخة احتياطية')}};
 const VNAME={rings:'خواتم',heart:'قلب',divider:'فاصل',frame:'إطار',arch:'قوس',cap:'قبعة',leaf:'غصن',sparkle:'نجمة',circle:'دائرة',line:'خط'};
 function shapes(keys){const v=el('div',{className:'grid'});for(const n of keys){const cv=el('canvas',{width:120,height:60}),q=cv.getContext('2d');q.translate(60,30);const w=n.startsWith('ln')?(/S$/.test(n)?50:110):Math.min(100,52/VEC[n][1]);vec(q,n,w,'#c25b74',n.startsWith('ln')?(n[2]==='K'?6:2):0);
  const b=btn('',()=>add(I('v:'+n,540,960,n==='frame'||n==='arch'?900:LINEW[n]||(n.startsWith('ln')?640:360),{color:'#ffffff'})));b.append(cv);b.setAttribute('aria-label',VNAME[n]||n);v.append(b)}return v}
 function panel(){const P=$('panel'),top=P.dataset.k===(sel?'e':tab+folder)?P.scrollTop:0;P.dataset.k=sel?'e':tab+folder;P.textContent='';
  if(sel){editPanel(P);P.scrollTop=top;return}
  const go_=(l,t)=>btn(l,()=>{tab=t;folder=null;panel();draw()},tab===t?'on':'');
- P.append(row(go_('+ إضافة','add'),go_('📁 تصاميمي والقوالب','tpl'),go_('الأسماء','names'),go_('حرفان متداخلان','letters'),go_('زهور وزخارف','lib'),go_('خطوط فاصلة','lines'),btn('المونوغرام',openMono),btn('جرّبي على صورة',()=>$('fbg').click())));
+ P.append(row(go_('+ إضافة','add'),go_('📁 تصاميمي والقوالب','tpl'),go_('الأسماء','names'),go_('✨ زخارفي','letters'),go_('زهور وزخارف','lib'),go_('خطوط فاصلة','lines'),btn('المونوغرام',openMono),btn('جرّبي على صورة',()=>$('fbg').click())));
  if(tab==='tpl')return tplPanel(P);
  if(tab==='els'){elsPanel(P);P.scrollTop=top;return}
  if(tab==='lines'){P.append(H('خط قصير وطويل، رفيع وغليظ'),shapes(['lnTS','lnTL','lnKS','lnKL']),H('فواصل'),shapes(Object.keys(VEC).filter(n=>n.startsWith('ln')&&!LINEW[n])),el('p',{},'اسحبي النقطة الجانبية لتطويل الخط. وللمزيد: زهور وزخارف ← الفواصل.'));return}
@@ -419,4 +421,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=6"></script><script src="names.js?v=6"></script><script src="ux.js?v=2"></script><script src="orn.js?v=1"></script></body></html>
+</script><script src="anim.js?v=6"></script><script src="names.js?v=7"></script><script src="ux.js?v=3"></script><script src="orn.js?v=2"></script></body></html>

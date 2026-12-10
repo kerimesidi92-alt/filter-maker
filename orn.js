@@ -26,5 +26,6 @@ const _panelO=panel;panel=function(){_panelO();if(sel||tab!=='letters')return;co
   const del=btn('حذف',e=>confirmTap(e.target,async()=>{MINE=MINE.filter(k=>k.id!==m.id);await kset('myorn',MINE);panel()}),'x'),cap=el('small',{},m.key?[...m.key].join(' '):'—');
   const cell=el('div',{},b,cap,del);cell.style.cssText='display:flex;flex-direction:column;gap:3px;text-align:center';g.append(cell)}
  const box_=el('div',{},H('✨ زخارفي'),el('p',{},'اكتبي الحرفين، ثم ارفعي صورة زخرفتهما. تظهر وحدها في القوالب عندما تبدأ الأسماء بهذين الحرفين.'),two,row(btn('+ ارفعي صورة الزخرفة',()=>ornFile.click(),'p')),g);
- const first=[...P.children].find(n=>n.tagName==='H3');first?first.before(box_):P.append(box_)};
+ box_.append(el('p',{},'لتنتقل معك إلى هاتف أو متصفح آخر: احفظي نسخة هنا، ثم استرجعيها هناك مرة واحدة.'),row(btn('نسخة احتياطية',backup),btn('استرجاع نسخة',()=>$('fback').click())));
+ P.append(box_)};
 kget('myorn').then(v=>{MINE=v||[]});

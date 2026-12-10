@@ -13,10 +13,11 @@ function single(list){const only=(o,a,b)=>o.t==='text'&&a.test(o.text)&&!b.test(
   else if(pair&&/^\s*(&|و|♥)\s*$/.test(t))return{...o,nh:1};
   return pair&&R1.test(t)?{...o,text:t,ox:o.x,x:540}:{...o,text:t}})}
 /* خانة الزخرفة: حرفا الاسمين، أو زخرفتي إن اخترتها (وتبقى في تصاميمي المحفوظة ما دامت الأسماء نفسها) */
-function slot(o,saved){const mine=chosenOrn();if(saved&&o.t==='img'&&!mine&&monoKey()===NM.monoFor)return o;
+function slot(o,saved){const mine=chosenOrn();if(saved&&o.t==='img'&&!mine&&NM.useMono!==false&&monoKey()===NM.monoFor)return o;
  const[,,h]=o.mono,keep={r:o.r||0,op:o.op??1,...(o.an?{an:o.an,ad:o.ad,as:o.as}:{}),mono:o.mono};
  if(mine)return I(mine.src,o.x,o.y,Math.min(h/mine.ar,h*1.3),{...keep,color:o.color});
- const m=monoPair('{M1}','{M2}',o.x,o.y,h/200)[0];return{...tokens([{...m,mono:undefined}])[0],y:o.t==='text'?o.y:m.y,...keep,color:o.color||'#ffffff'}}
+ const m=monoPair('{M1}','{M2}',o.x,o.y,h/200)[0];/* لا زخرفة لهذين الحرفين: يبقى المكان فارغاً بدل حروف مركبة */
+ return{...tokens([{...m,mono:undefined}])[0],y:o.t==='text'?o.y:m.y,...keep,color:o.color||'#ffffff',nh:1}}
 function fresh(list,saved){
  const back=list.map(o=>{const q={...o};if(q.nh)delete q.nh;if(q.ox!=null){q.x=q.ox;delete q.ox}
   if(q.tk&&!q.mono){q.text=q.tk;q.font=q.of||q.font;if(q.tk==='{M1}'&&q.sub!=null)q.sub='{M2}'}return q});
@@ -45,9 +46,9 @@ const _panelN=panel;panel=function(){_panelN();if(sel||tab!=='names')return;cons
  const field=(key,label)=>{const i=el('input',{className:'f',value:NM[key]||'',placeholder:label,ariaLabel:label,dir:'auto'});i.dataset.key=key;i.oninput=()=>setNames({[key]:i.value.trim()});return i};
  const first=el('div',{},el('h3',{},''),field('a1','الاسم بالعربية (مع اللقب)'),field('s1','الاسم بالفرنسية'),field('f1','الاسم الكامل بالفرنسية'));
  const second=el('div',{},el('h3',{},'الاسم الثاني (العروس)'),field('a2','الاسم بالعربية (مع اللقب)'),field('s2','الاسم بالفرنسية'),field('f2','الاسم الكامل بالفرنسية'));
- const b2=el('button',{},'اسمان (زفاف وخطوبة)'),b1=el('button',{},'اسم واحد (تخرج وغيره)'),ml=el('button',{},'حرفا الاسمين (يتغيران وحدهما)'),mb=el('button',{},'زخرفتي المرسومة'),mrow=el('div',{className:'row'},el('small',{},'في وسط بعض القوالب مكان للزخرفة، ماذا تضعين فيه؟'),ml,mb);
- const show=()=>{b1.className=NM.one?'p':'';b2.className=NM.one?'':'p';second.style.display=NM.one?'none':'';first.firstChild.textContent=NM.one?'الاسم':'الاسم الأول (العريس)';ml.className=wantMono()?'':'p';mb.className=wantMono()?'p':'';mrow.style.display=NM.mono&&!NM.one?'':'none'};
- b1.onclick=()=>{setNames({one:true});show()};b2.onclick=()=>{setNames({one:false});show()};ml.onclick=()=>{setNames({useMono:false});show()};mb.onclick=()=>{setNames({useMono:true});show()};
+ const b2=el('button',{},'اسمان (زفاف وخطوبة)'),b1=el('button',{},'اسم واحد (تخرج وغيره)'),ml=el('button',{},'بلا زخرفة'),mb=el('button',{},'زخرفة الحرفين (من «زخارفي»)'),mrow=el('div',{className:'row'},el('small',{},'في وسط بعض القوالب مكان للزخرفة، ماذا تضعين فيه؟'),ml,mb);
+ const show=()=>{b1.className=NM.one?'p':'';b2.className=NM.one?'':'p';second.style.display=NM.one?'none':'';first.firstChild.textContent=NM.one?'الاسم':'الاسم الأول (العريس)';ml.className=NM.useMono===false?'p':'';mb.className=NM.useMono===false?'':'p';mrow.style.display=NM.one?'none':''};
+ b1.onclick=()=>{setNames({one:true});show()};b2.onclick=()=>{setNames({one:false});show()};ml.onclick=()=>{setNames({useMono:false});show()};mb.onclick=()=>{setNames({useMono:undefined});show()};
  const pick=(key,list,label)=>{const s=el('select',{className:'f',ariaLabel:label},el('option',{value:''},label+': كما في القالب'),...list.map(f=>el('option',{value:f},f)));s.value=NM[key]||'';s.dataset.key=key;s.onchange=()=>setNames({[key]:s.value});return s};
  const card=el('div',{},el('h3',{},'👰 أسماء كل التصاميم'),el('p',{},'تتغير وأنت تكتبين، وأي تصميم تفتحينه يأخذ هذه الأسماء.'),el('div',{className:'row'},b2,b1),first,second,el('h3',{},'الخط، ومكان الحرفين'),pick('fa',AR,'خط الأسماء العربية'),pick('fl',LA,'خط الأسماء الفرنسية'),mrow);
  show();P.firstElementChild.after(card);

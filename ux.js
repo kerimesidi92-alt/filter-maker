@@ -1,4 +1,4 @@
-/* تسهيلات: قوائم تُطوى، أزرار − و +، حفظ على نفس التصميم، إزالة صورة المعاينة، حرفان متداخلان في مكانهما */
+/* تسهيلات: قوائم تُطوى، أزرار − و +، حفظ على نفس التصميم، إزالة صورة المعاينة،  */
 const opened=new Set();
 function fold(key,title,...kids){const d=el('details',{open:opened.has(key)},el('summary',{},title),...kids);d.dataset.fold=key;d.ontoggle=()=>d.open?opened.add(key):opened.delete(key);return d}
 function ranger(label,value,min,max,step,set,show,end){
@@ -16,7 +16,6 @@ async function saveEdit(){const list=await userDesigns(),copy=JSON.parse(JSON.st
  if(editing.id&&list.some(d=>d.id===editing.id)){if(!await kset('designs',list.map(d=>d.id===editing.id?{...d,items:copy}:d)))return false}
  else{const id=Date.now();if(!await kset('designs',[...list,{id,folder:editing.folder,items:copy}]))return false;setEditing({id,folder:editing.folder})}
  return true}
-let monoA='',monoB='';
 /* شريط الحفظ يبقى ظاهراً أعلى القائمة مهما نزلتِ */
 function showBar(){const P=$('panel'),y=P.scrollTop,h=P.scrollHeight;$('saveBar')?.remove();
  const bar=el('div',{id:'saveBar'});bar.style.cssText='position:sticky;top:-10px;z-index:3;background:#fff';
@@ -30,9 +29,7 @@ const _tplU=tplPanel;tplPanel=async function(P){const k=place();await _tplU(P);i
 const _panelU=panel;panel=function(){const P=$('panel'),keep=P.scrollTop,same=shown===place();shown='';
  if(!sel&&tab!=='edit')backTab=tab;
  _panelU();
- if(!sel&&tab==='letters'){while(P.children.length>1)P.lastChild.remove();
-  const f=(v,label,set)=>{const i=el('input',{className:'f',value:v,placeholder:label,ariaLabel:label,dir:'auto',maxLength:2});i.oninput=()=>set(i.value.trim());return i};
-  P.append(H('🔤 حرفان متداخلان'),f(monoA,'الحرف الكبير',v=>monoA=v),f(monoB,'الحرف الصغير الداخلي',v=>monoB=v),row(btn('أضيفيهما إلى التصميم',()=>{if(!monoA||!monoB)return;add(monoPair(monoA,monoB,540,960,2)[0])},'p')))}
+ if(!sel&&tab==='letters')while(P.children.length>1)P.lastChild.remove();
  shown=place();showBar();
  if(!sel&&tab!=='tpl')P.scrollTop=places[shown]||0;else if(same)P.scrollTop=keep};
 $('fbg').addEventListener('change',()=>setTimeout(()=>panel(),600));
