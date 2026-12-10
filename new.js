@@ -50,3 +50,34 @@ const names=['ستارة الكريستال','أزهار متدلية','إطار
 names.forEach((n,i)=>TPL[n]=()=>L()[i]);
 BUILT['تصاميم جديدة'].push(...names);
 })();
+(()=>{const C='Cinzel',Im='Imperial Script',Th='Tholoth',Am='Amiri';
+const S=(t,y,size,font,k={})=>T(t,y,size,font,{sh:1,...k});
+const P=(src,y,w,k={})=>I(src,540,y,w,{sh:1,...k});
+const W={color:'#ffffff'};
+const line=(x,y,len)=>I('v:lnTS',x,y,len,{color:'#ffffff',th:2});
+const amp=(y,s=70,x=540)=>S('&',y,s,Im,{x});
+/* ثريا نازلة من حافة السقف: السلسلة تبدأ من أعلى الشاشة */
+const R_s=1.4111111111111112,R_l=1.8555555555555556;
+const hang=(n,w,x=540,up=0)=>{const R={'chand-gold':690/640,'chand-silver':706/640,'chand-small':R_s,'chand-long':R_l};return I('lib/spark/'+n+'.webp',x,w*R[n]/2-up,w)};
+const curtain=(n,w,r,cut,x=540)=>I('lib/32/p1/'+n+'.webp',x,w*r/2-w*r*cut,w);
+const side=y=>[S('{A1}',y,58,Am,{x:810}),amp(y+4,86),S('{A2}',y,58,Am,{x:270})];
+const stack=(y,x=540,sz=64)=>[S('{A1}',y,sz,Am,{x}),amp(y+85,72,x),S('{A2}',y+170,sz,Am,{x})];
+const full=(y,x=540)=>[S('{F1}',y,28,C,{x}),S('{F2}',y+45,28,C,{x})];
+const date=(y,x=540)=>S('03 . 01 . 2027',y,27,C,{x,ls:6});
+const candle=y=>[P('lib/spark/candles.webp',y,260,{x:110}),P('lib/spark/candles.webp',y,260,{x:970,flip:true}),P('cert/lib/flowers/white-flowers.webp',y+110,230,{x:90,r:-20}),P('cert/lib/flowers/white-flowers.webp',y+110,230,{x:990,r:20,flip:true})];
+const L=()=>[
+/* 1 */[hang('chand-gold',660,540,75),P('lib/14/p2/cal_s01.webp',665,360,W),...side(1510),line(540,1595,460),...full(1645),date(1760)],
+/* 2 */[hang('chand-gold',560,60,50),hang('chand-gold',560,1020,50),hang('chand-small',300,540),S('The Wedding of',525,96,Im),...side(1590),...full(1700),date(1820)],
+/* 3 */[hang('chand-small',420,170),hang('chand-small',420,910),hang('chand-long',300,540),S('{s1} & {s2}',680,92,Im),...stack(1450),...full(1730),...candle(1700)],
+/* 4 */[hang('chand-silver',680,540,80),P('lib/14/p2/cal_line_mawadda.webp',670,720,W),...stack(1390),...full(1655),date(1765)],
+/* 5 */[hang('chand-small',330,150,70),hang('chand-long',400,540),hang('chand-small',330,930,70),P('lib/14/p1/cal_heartmb.webp',760,260,W),S('Celebrating the wedding of',930,30,C),...side(1590),line(540,1675,460),...full(1725),date(1840)],
+/* 6 */[P('lib/03/p1/001.webp',130,1080),S('Save the Date',400,116,Im),date(490),...stack(1440),...full(1720),...candle(1700)],
+/* 7 */[curtain('005',1120,1,.33),S('The Wedding of',650,100,Im),...side(1590),line(540,1675,460),...full(1725),date(1840)],
+/* 8 */[curtain('002',340,1464/736,.035,165),{...curtain('002',340,1464/736,.035,915),flip:true},P('lib/14/p2/cal_s01.webp',300,370,W),S('The Wedding of',455,66,Im),S('03 . 01 . 2027',525,26,C,{ls:5}),...stack(1480),...full(1750)]
+];
+const names=['ثريا ذهبية','ثلاث ثريات','ثريات وشموع','ثريا فضية','ثريات وألف مبروك','أزهار وشموع','ستارة الثريا','شلالان'].map(n=>'جديد: '+n);
+names.forEach((n,i)=>TPL[n]=()=>L()[i]);
+BUILT['تصاميم جديدة'].push(...names);
+})();
+/* الثريات في «زهور وزخارف» */
+ASSETS.unshift(['ثريات',[...['chand-gold','chand-silver','chand-small','chand-long'].map(n=>['lib/spark/'+n+'.webp','lib/spark/t/'+n+'.webp']),...['001','002','003','004','005'].map(n=>['lib/32/p1/'+n+'.webp','lib/32/p1/t/'+n+'.webp']),...['candles','lights'].map(n=>['lib/spark/'+n+'.webp','lib/spark/t/'+n+'.webp'])]]);
