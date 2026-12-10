@@ -9,3 +9,5 @@ addEventListener('message',async e=>{const f=$('cal');if(e.source!==f.contentWin
  else if(m.kind==='kerima-cal'&&String(m.png).startsWith('data:image/png')){await loadImg(m.png);img(m.png);f.style.display='none';
   if(calItem&&items.includes(calItem)){snap();calItem.src=m.png;calItem.cal=m.state;done();panel()}else add(I(m.png,540,1500,500,{cal:m.state}))}});
 const _panelC=panel;panel=function(){_panelC();if(sel?.cal)$('panel').prepend(row(btn('🗓 عدّلي التقويم (التاريخ، اللغة، الخلفية)',()=>openCal(sel),'p')))};
+/* لمسة على التقويم (بدون سحب) تفتحه مباشرة لتغيير التاريخ؛ المكان والحجم يبقيان */
+const _upC=c.onpointerup;c.onpointerup=e=>{const d=drag,o=d&&d.mode==='move'&&!d.go&&d.o.cal&&pts.size===1?d.o:null;_upC(e);if(o)openCal(o)};
