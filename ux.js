@@ -33,3 +33,10 @@ const _panelU=panel;panel=function(){const P=$('panel'),keep=P.scrollTop,same=sh
  shown=place();showBar();
  if(!sel&&tab!=='tpl')P.scrollTop=places[shown]||0;else if(same)P.scrollTop=keep};
 $('fbg').addEventListener('change',()=>setTimeout(()=>panel(),600));
+/* المجلد يفتح على الشاشة كاملة لتظهر كل تصاميمه؛ الضغط على تصميم يفتحه ويغلقها */
+document.head.append(el('style',{textContent:'#panel.all{position:fixed;inset:0;width:auto;height:auto;z-index:50;border-radius:0}#panel.all .des{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}#closeAll{position:sticky;top:0;z-index:5;width:100%;margin-bottom:6px}'}));
+let seenAll=null;
+const _panelA=panel;panel=function(){_panelA();const P=$('panel'),open=!sel&&tab==='tpl'&&!!folder;
+ if(!open)seenAll=null;const on=open&&seenAll!==folder;P.classList.toggle('all',on);
+ if(on){const b=btn('✕ رجوع إلى التصميم',()=>{seenAll=folder;panel()},'p');b.id='closeAll';P.prepend(b)}};
+$('panel').addEventListener('click',e=>{const b=e.target.closest('.des button');if(b&&!b.classList.contains('x')){seenAll=folder;$('panel').classList.remove('all');$('closeAll')?.remove()}},true);
