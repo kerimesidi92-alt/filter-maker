@@ -106,3 +106,7 @@ BUILT['تصاميم جديدة'].push(...names);
 })();
 /* الثريات في «زهور وزخارف» */
 ASSETS.unshift(['ثريات',[...['chand-gold','chand-silver','chand-small','chand-long'].map(n=>['lib/spark/'+n+'.webp','lib/spark/t/'+n+'.webp']),...['001','002','003','004','005'].map(n=>['lib/32/p1/'+n+'.webp','lib/32/p1/t/'+n+'.webp']),...['candles','lights'].map(n=>['lib/spark/'+n+'.webp','lib/spark/t/'+n+'.webp'])]]);
+
+/* «صوري»: صور تأتي من ملف تستورده صاحبة التطبيق، وتبقى في جهازها فقط */
+async function showPics(){const list=await kget('mypics')||[];if(ASSETS[0]?.[0]==='صوري')ASSETS.shift();if(list.length)ASSETS.unshift(['صوري',list.map(p=>[p.src,p.src])])}
+showPics();
