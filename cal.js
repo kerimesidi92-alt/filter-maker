@@ -1,0 +1,11 @@
+/* التقويم: نفس صفحة تقويمات «لمسة خاصة» داخل صانع الفلترات */
+let calItem=null;
+const calStart={mode:'month',date:'2027-01-03',lang:'fr',col:19,fMon:'Pinyon Script',fDay:'Cinzel',fNum:'Cormorant Garamond',heart:'line'};
+function calSend(){$('cal').contentWindow.postMessage({kind:'kerima-cal-init',bg:'#3a302c',edit:!!calItem,state:calItem?calItem.cal:calStart},location.origin)}
+function openCal(o){calItem=o||null;const f=$('cal');f.style.display='block';if(!f.getAttribute('src'))f.src='calendar.html?v=1';else calSend()}
+addEventListener('message',async e=>{const f=$('cal');if(e.source!==f.contentWindow||e.origin!==location.origin)return;const m=e.data||{};
+ if(m.kind==='kerima-cal-ready')calSend();
+ else if(m.kind==='kerima-cal-close')f.style.display='none';
+ else if(m.kind==='kerima-cal'&&String(m.png).startsWith('data:image/png')){await loadImg(m.png);img(m.png);f.style.display='none';
+  if(calItem&&items.includes(calItem)){snap();calItem.src=m.png;calItem.cal=m.state;done();panel()}else add(I(m.png,540,1500,500,{cal:m.state}))}});
+const _panelC=panel;panel=function(){_panelC();if(sel?.cal)$('panel').prepend(row(btn('🗓 عدّلي التقويم (التاريخ، اللغة، الخلفية)',()=>openCal(sel),'p')))};

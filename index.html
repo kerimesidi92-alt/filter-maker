@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>صانع الفلترات</title><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="fonts.css">
 <style>
-#mono{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:5}
+#cal,#mono{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:5}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:6px}.thumbs button{height:76px;border-radius:12px;padding:3px;background:#b9a7a4}.thumbs img{max-width:100%;max-height:100%}
 .f{width:100%;border:1px solid #ead9de;border-radius:12px;padding:9px;margin:4px 0;font-size:16px}
 *{box-sizing:border-box}
@@ -41,7 +41,7 @@ details{border:1px solid #ead9de;border-radius:14px;margin:6px 0;padding:0 10px}
 <header><b>صانع الفلترات</b><button id="undo">تراجع</button><button id="redo">إعادة</button><button id="els">العناصر</button><button id="save" class="p">حفظ</button></header>
 <div id="main"><div id="stage"><canvas id="c" width="1080" height="1920" aria-label="التصميم"></canvas></div><div id="panel"></div></div>
 </div>
-<iframe id="mono" title="المونوغرام"></iframe>
+<iframe id="mono" title="المونوغرام"></iframe><iframe id="cal" title="التقويم"></iframe>
 <div id="sheet"><p id="msg" role="status"></p><div id="prev"></div><p><button id="close">رجوع</button></p></div>
 <input type="file" id="fimg" accept="image/*" hidden><input type="file" id="fbg" accept="image/*" hidden><input type="file" id="ffont" accept=".ttf,.otf,.woff,.woff2" hidden><input type="file" id="fback" accept=".json,application/json" hidden>
 <script src="bgui.js"></script><script src="assets.js"></script>
@@ -373,7 +373,7 @@ function panel(){const P=$('panel'),top=P.dataset.k===(sel?'e':tab+folder)?P.scr
   P.append(H('أسماء القوالب: تظهر في كل القوالب (محفوظة في هذا الجهاز فقط)'),...inp.map(q=>q[1]),row(btn('احفظي الأسماء',async()=>{NM={...NM,...Object.fromEntries(inp.map(([key,i])=>[key,i.value.trim()]))};await kset('names',NM);ok.textContent='✓ حُفظت. افتحي أي قالب وستجدينها فيه.'},'p')),ok);return}
  if(tab==='lib'){const pick=el('select',{className:'f'}),g=el('div',{className:'thumbs'});ASSETS.forEach((c,i)=>pick.append(el('option',{value:i},c[0]+' ('+c[1].length+')')));pick.value=cat;
   const fill=()=>{cat=+pick.value;g.textContent='';for(const[full,th]of ASSETS[cat][1]){const b=btn('',async()=>{await loadImg(full);img(full);add(I(full,540,900,520))});b.append(el('img',{src:th,loading:'lazy',alt:''}));g.append(b)}};pick.onchange=fill;P.append(pick,g);fill();P.scrollTop=top;return}
- P.append(row(btn('+ كتابة عربية',()=>add(T('اكتبي هنا',960,110,'Aref Ruqaa'))),btn('+ Français',()=>add(T('Your text',960,110,'Great Vibes'))),btn('+ صورة من هاتفك',()=>$('fimg').click(),'p')),H('أشكال بسيطة'),shapes(Object.keys(VEC).filter(n=>!n.startsWith('ln'))))}
+ P.append(row(btn('+ كتابة عربية',()=>add(T('اكتبي هنا',960,110,'Aref Ruqaa'))),btn('+ Français',()=>add(T('Your text',960,110,'Great Vibes'))),btn('🗓 تقويم',()=>openCal()),btn('+ صورة من هاتفك',()=>$('fimg').click(),'p')),H('أشكال بسيطة'),shapes(Object.keys(VEC).filter(n=>!n.startsWith('ln'))))}
 let cat=0;
 function elsPanel(P){P.append(H('كل العناصر (الأمامي أولاً): اضغطي على عنصر لاختياره'));if(!items.length)P.append(el('p',{},'لا توجد عناصر بعد.'));
  [...items].reverse().forEach(o=>{const t=el('canvas',{width:96,height:56}),g=t.getContext('2d'),[w,h]=box(o),k=Math.min(88/w,50/h);g.fillStyle='#8d7a78';g.fillRect(0,0,96,56);g.translate(48,28);g.scale(k,k);one(g,{...o,x:0,y:0,r:o.r||0,op:1});
@@ -420,4 +420,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="spark.js?v=2"></script><script src="anim.js?v=6"></script><script src="names.js?v=10"></script><script src="ux.js?v=3"></script><script src="orn.js?v=6"></script></body></html>
+</script><script src="spark.js?v=2"></script><script src="anim.js?v=6"></script><script src="names.js?v=10"></script><script src="ux.js?v=3"></script><script src="orn.js?v=6"></script><script src="cal.js?v=1"></script></body></html>
