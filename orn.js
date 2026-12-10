@@ -36,7 +36,8 @@ ornFile.onchange=async()=>{const f=ornFile.files[0];ornFile.value='';if(!f)retur
  if(!await kset('myorn',list))alert('تعذر الحفظ الدائم في هذا المتصفح');MINE=list;ornSaid='✓ حُفظت في «زخارفي» بالحرفين: '+[...key].join(' ');await ornChanged()};
 const _panelO=panel;panel=function(){_panelO();if(sel||tab!=='letters')return;const P=$('panel');
  const two=el('input',{className:'f',value:ornLetters??letters().join(' '),placeholder:'حرفا الزخرفة، مثال: ع م',ariaLabel:'حرفا الزخرفة',dir:'auto'});two.oninput=()=>ornLetters=two.value;
- const g=el('div',{className:'thumbs'});for(const m of MINE){const b=btn('',async()=>{await loadImg(m.src);img(m.src);add(I(m.src,540,900,Math.min(420,420/m.ar),{color:'#ffffff'}))});b.append(el('img',{src:m.src,alt:m.key}));
+ const g=el('div',{className:'thumbs'});for(const m of MINE){const b=btn('',async()=>{await loadImg(m.src);img(m.src);const s=items.find(o=>o.slot)?.slot;if(!s)return add(I(m.src,540,900,Math.min(420,420/m.ar),{color:'#ffffff'}));
+   items=items.filter(o=>!o.mono&&!MINE.some(k=>k.src===o.src&&Math.abs(o.y-s[1])<2));add(I(m.src,s[0],s[1],Math.min(s[2]/m.ar,s[2]*1.3),{color:'#ffffff'}))});b.append(el('img',{src:m.src,alt:m.key}));
   const del=btn('حذف',e=>confirmTap(e.target,async()=>{MINE=MINE.filter(k=>k.id!==m.id);await kset('myorn',MINE);panel()}),'x'),cap=el('input',{className:'f',value:[...m.key].join(' '),placeholder:'الحرفان',ariaLabel:'حرفا هذه الزخرفة',dir:'auto'});cap.style.cssText='padding:4px;text-align:center;margin:0';
   cap.onchange=async()=>{await keepMine(MINE.map(k=>k.id===m.id?{...k,key:pairKey(cap.value)}:k));ornSaid='✓ حُفظ الحرفان';await ornChanged()};
   const cell=el('div',{},b,cap,del);cell.style.cssText='display:flex;flex-direction:column;gap:3px;text-align:center';g.append(cell)}

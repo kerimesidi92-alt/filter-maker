@@ -17,7 +17,9 @@ function slot(o,saved){const mine=chosenOrn();if(saved&&o.t==='img'&&!mine&&NM.u
  const[,,h]=o.mono,keep={r:o.r||0,op:o.op??1,...(o.an?{an:o.an,ad:o.ad,as:o.as}:{}),mono:o.mono};
  if(mine)return I(mine.src,o.x,o.y,Math.min(h/mine.ar,h*1.3),{...keep,color:o.color});
  const m=monoPair('{M1}','{M2}',o.x,o.y,h/200)[0];/* لا زخرفة لهذين الحرفين: يبقى المكان فارغاً بدل حروف مركبة */
- return{...tokens([{...m,mono:undefined}])[0],y:o.t==='text'?o.y:m.y,...keep,color:o.color||'#ffffff',nh:1}}
+ /* خانة فيها نموذج (mono[3]): تأتي مملوءة بآخر زخرفة في «زخارفي» لتحذفيها أو تبدليها */
+ const demo=o.mono[3]&&NM.useMono!==false;if(demo&&MINE[0])return I(MINE[0].src,o.x,o.y,Math.min(h/MINE[0].ar,h*1.3),{...keep,color:o.color});
+ return{...tokens([{...m,mono:undefined}])[0],y:o.t==='text'?o.y:m.y,...keep,color:o.color||'#ffffff',...(demo?{}:{nh:1})}}
 /* keep: ما يبقى كما حُفظ — orn الزخرفة، font خطوط الأسماء */
 function fresh(list,saved,keep={}){
  const back=list.map(o=>{const q={...o};if(q.nh)delete q.nh;if(q.ox!=null){q.x=q.ox;delete q.ox}
@@ -51,7 +53,8 @@ const _one2=one;one=function(g,o){if(!o.nh)_one2(g,o)};
 const _box2=box;box=function(o){return o.nh?[0,0]:_box2(o)};
 const _panelN=panel;panel=function(){_panelN();if(sel||tab!=='names')return;const P=$('panel');
  const stale=[...P.children].find(n=>n.tagName==='H3'&&n.textContent.startsWith('أسماء القوالب'));if(stale){while(stale.nextSibling)stale.nextSibling.remove();stale.remove()}
- const field=(key,label)=>{const i=el('input',{className:'f',value:here()[key]||'',placeholder:label,ariaLabel:label,dir:'auto'});i.dataset.key=key;i.oninput=()=>setNames({[key]:i.value.trim()});return i};
+ const SAMPLE={a1:'أحمد',s1:'Ahmed',f1:'AHMED SALEM',a2:'مريم',s2:'Mariem',f2:'MARIEM AHMED VALL'};
+ const field=(key,label)=>{const i=el('input',{className:'f',value:here()[key]??SAMPLE[key],onfocus:()=>setTimeout(()=>i.select()),placeholder:label,ariaLabel:label,dir:'auto'});i.dataset.key=key;i.oninput=()=>setNames({[key]:i.value.trim()});return i};
  const first=el('div',{},el('h3',{},''),field('a1','الاسم بالعربية (مع اللقب)'),field('s1','الاسم بالفرنسية'),field('f1','الاسم الكامل بالفرنسية'));
  const second=el('div',{},el('h3',{},'الاسم الثاني (العروس)'),field('a2','الاسم بالعربية (مع اللقب)'),field('s2','الاسم بالفرنسية'),field('f2','الاسم الكامل بالفرنسية'));
  const b2=el('button',{},'اسمان (زفاف وخطوبة)'),b1=el('button',{},'اسم واحد (تخرج وغيره)'),ml=el('button',{},'بلا زخرفة'),mb=el('button',{},'زخرفة الحرفين (من «زخارفي»)'),mrow=el('div',{className:'row'},el('small',{},'في وسط بعض القوالب مكان للزخرفة، ماذا تضعين فيه؟'),ml,mb);
