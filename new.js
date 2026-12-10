@@ -79,5 +79,30 @@ const names=['ثريا ذهبية','ثلاث ثريات','ثريات وشموع'
 names.forEach((n,i)=>TPL[n]=()=>L()[i]);
 BUILT['تصاميم جديدة'].push(...names);
 })();
+/* فراشات */
+(()=>{const C='Cinzel',Im='Imperial Script',Th='Tholoth',Am='Amiri';
+const S=(t,y,size,font,k={})=>T(t,y,size,font,{sh:1,...k});
+const P=(src,y,w,k={})=>I(src,540,y,w,{sh:1,...k});
+const W={color:'#ffffff'};
+const line=(x,y,len,k={})=>I('v:lnTS',x,y,len,{color:'#ffffff',th:2,...k});
+const B=(x,y,w,k={})=>I('lib/spark/butterflies-white.webp',x,y,w,k);
+const L=()=>[
+/* 27 فراشات على الجانبين */[P('lib/14/p2/cal_line_mawadda.webp',200,820,W),S('The Wedding of',335,70,Im),B(150,760,260),B(930,1180,260,{flip:true}),
+ S('{A1}',1580,60,Am,{x:805}),S('&',1585,80,Im),S('{A2}',1580,60,Am,{x:275}),line(540,1680,420),S('{F1}',1730,29,C),S('{F2}',1778,29,C),S('03 . 01 . 2027',1845,28,C,{ls:6})],
+/* 28 فراشات من فوق */[B(890,330,330),S('Save the Date',230,96,Im,{x:410}),S('03 . 01 . 2027',305,30,C,{x:410,ls:6}),
+ S('{s1}',1500,120,Im,{x:430}),S('&',1585,70,Im),S('{s2}',1675,120,Im,{x:650}),S('{A1}',1800,46,Am,{x:760}),S('و',1805,34,Am),S('{A2}',1800,46,Am,{x:320})],
+/* 29 فراشات حول الزخرفة */[S('ألف مبروك',210,92,Th),S('Celebrating the wedding of',330,32,C),
+ ...monoPair('{M1}','{M2}',540,1440).map(o=>({...o,mono:[540,1440,230]})),B(200,1420,190),B(880,1420,190,{flip:true}),S('{s1} & {s2}',1650,84,Im),line(540,1718,220),S('{F1}',1765,28,C),S('{F2}',1812,28,C)],
+/* 30 فراشات والتقويم */[P('lib/14/p1/cal_allahumma.webp',215,540,W),S('For the Wedding of',435,32,C),B(930,760,230),
+ S('{s1} & {s2}',1270,86,Im),I('lib/spark/cal-month.png',540,1535,580,{cal:{...calStart,mode:'month'}}),S('{A1}',1800,48,Am,{x:790}),I('v:heart',540,1802,38,W),S('{A2}',1800,48,Am,{x:290})],
+/* 31 ركنان متقابلان */[B(920,300,270),B(160,1560,270,{flip:true,flipV:true}),S('عقد قران',220,104,Th,{x:430}),S('03 . 01 . 2027',310,30,C,{x:430,ls:6}),
+ S('{A1}',1540,66,Am,{x:640}),S('&',1625,70,Im,{x:640}),S('{A2}',1710,66,Am,{x:640}),S('{F1}',1800,27,C,{x:640}),S('{F2}',1845,27,C,{x:640})],
+/* 32 فراشة وخط طويل */[S('The Wedding of',240,110,Im),B(140,640,230),B(940,1000,230,{flip:true}),
+ S('{A1}',1520,72,Am),S('&',1605,64,Im),S('{A2}',1690,72,Am),line(540,1760,200),S('{F1}',1805,28,C),S('{F2}',1850,28,C)]
+];
+const names=['فراشات على الجانبين', 'فراشات من فوق', 'فراشات والزخرفة', 'فراشات والتقويم', 'فراشات ركنين', 'فراشات متفرقة'].map(n=>'جديد: '+n);
+names.forEach((n,i)=>TPL[n]=()=>L()[i]);
+BUILT['تصاميم جديدة'].push(...names);
+})();
 /* الثريات في «زهور وزخارف» */
 ASSETS.unshift(['ثريات',[...['chand-gold','chand-silver','chand-small','chand-long'].map(n=>['lib/spark/'+n+'.webp','lib/spark/t/'+n+'.webp']),...['001','002','003','004','005'].map(n=>['lib/32/p1/'+n+'.webp','lib/32/p1/t/'+n+'.webp']),...['candles','lights'].map(n=>['lib/spark/'+n+'.webp','lib/spark/t/'+n+'.webp'])]]);
