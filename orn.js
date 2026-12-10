@@ -7,8 +7,10 @@ function chosenOrn(){if(NM.useMono===false)return null;const m=MINE.find(e=>e.ke
 /* إزالة الخلفية (أي لون سادة) وقصّ الفراغ */
 async function cleanOrn(url){const i=await loadImg(url),k=Math.min(1,1200/Math.max(i.width,i.height)),t=el('canvas',{width:Math.round(i.width*k),height:Math.round(i.height*k)}),g=t.getContext('2d');g.drawImage(i,0,0,t.width,t.height);
  const im=g.getImageData(0,0,t.width,t.height),d=im.data,W=t.width,H=t.height;
- if(d[3]>20){const at=[0,(W-1)*4,(H-1)*W*4,(H*W-1)*4],mid=n=>at.map(p=>d[p+n]).sort((a,b)=>a-b)[1],bgc=[mid(0),mid(1),mid(2)];
-  for(let p=0;p<d.length;p+=4){const dist=Math.hypot(d[p]-bgc[0],d[p+1]-bgc[1],d[p+2]-bgc[2]);d[p+3]=Math.max(0,Math.min(255,(dist-40)*3.2))}g.putImageData(im,0,0)}
+ if(d[3]>20){/* لون الخلفية يُقدَّر من الأركان الأربعة، فيشمل الخلفيات الملونة والمتدرجة */
+  const n=Math.max(2,Math.round(Math.min(W,H)*.03)),corner=(x0,y0)=>[0,1,2].map(c=>{const v=[];for(let y=y0;y<y0+n;y++)for(let x=x0;x<x0+n;x++)v.push(d[(y*W+x)*4+c]);return v.sort((p,q)=>p-q)[v.length>>1]}),
+   C=[corner(0,0),corner(W-n,0),corner(0,H-n),corner(W-n,H-n)];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=(y*W+x)*4,u=x/(W-1),v=y/(H-1),at=c=>(C[0][c]*(1-u)+C[1][c]*u)*(1-v)+(C[2][c]*(1-u)+C[3][c]*u)*v,dist=Math.hypot(d[p]-at(0),d[p+1]-at(1),d[p+2]-at(2));d[p+3]=Math.max(0,Math.min(255,(dist-45)*3.2))}g.putImageData(im,0,0)}
  let a=W,b=H,e=0,f=0,solid=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>60){solid++;if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
  if(e<=a||f<=b||solid>W*H*.7)return null;
  const out=el('canvas',{width:e-a+1,height:f-b+1});out.getContext('2d').drawImage(t,-a,-b);return{src:out.toDataURL('image/png'),ar:out.height/out.width}}

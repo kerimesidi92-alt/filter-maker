@@ -317,13 +317,9 @@ async function ornament(col){const o=sel;
  if(o.orn===col){if(o.orig){o.src=o.orig;delete o.orig}Object.assign(o,o.before||{color:''});delete o.orn;delete o.before;await load();done();panel();return}
  if(o.orn){o.color=o.orn=col;done();panel();return}
  o.before={color:o.color||'',size:o.size,sx:o.sx||1,sy:o.sy||1,shape:o.shape||''};
- const i=img(o.src),t=el('canvas',{width:i.width,height:i.height}),g=t.getContext('2d');g.drawImage(i,0,0);const p=g.getImageData(0,0,1,1).data,clear=p[3]<20;
- if(!clear)await cutBg(p[0]+p[1]+p[2]>384?'white':'black');
- const j=await loadImg(o.src),c2=el('canvas',{width:j.width,height:j.height}),h=c2.getContext('2d');h.drawImage(j,0,0);const d=h.getImageData(0,0,c2.width,c2.height).data;
- let solid=0;for(let k=3;k<d.length;k+=4)if(d[k]>40)solid++;
- if(solid>d.length/4*.9){if(o.orig){o.src=o.orig;delete o.orig}delete o.before;await load();panel();alert('هذه الصورة خلفيتها ليست بيضاء ولا سوداء، فستصير مربعاً. اختاري صورة زخرفة على خلفية بيضاء أو سوداء أو شفافة.');return}
- let a=c2.width,b=c2.height,e=0,f=0;for(let y=0;y<c2.height;y++)for(let x=0;x<c2.width;x++)if(d[(y*c2.width+x)*4+3]>40){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
- if(e>a&&f>b){const k=el('canvas',{width:e-a+1,height:f-b+1});k.getContext('2d').drawImage(c2,-a,-b);if(!o.orig)o.orig=o.src;o.src=k.toDataURL('image/png');await loadImg(o.src);img(o.src)}
+ const q=await cleanOrn(o.src).catch(()=>null);
+ if(!q){delete o.before;panel();alert('خلفية هذه الصورة فيها رسوم أو نقوش، فلا أستطيع فصل الزخرفة عنها. جرّبي صورة خلفيتها لون واحد.');return}
+ if(!o.orig)o.orig=o.src;o.src=q.src;await loadImg(o.src);img(o.src);
  Object.assign(o,{color:col,orn:col,size:Math.min(o.size,360),sx:1,sy:1,shape:''});done();panel()}
 async function setMono(){const o=sel;
  if(isLogo(o)){NM={...NM,...NM.prevMono};delete NM.prevMono;delete NM.useMono;await kset('names',NM);panel();return}
@@ -421,4 +417,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=6"></script><script src="names.js?v=7"></script><script src="ux.js?v=3"></script><script src="orn.js?v=2"></script></body></html>
+</script><script src="anim.js?v=6"></script><script src="names.js?v=7"></script><script src="ux.js?v=3"></script><script src="orn.js?v=3"></script></body></html>
