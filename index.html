@@ -326,7 +326,7 @@ async function ornament(col){const o=sel;
  if(e>a&&f>b){const k=el('canvas',{width:e-a+1,height:f-b+1});k.getContext('2d').drawImage(c2,-a,-b);if(!o.orig)o.orig=o.src;o.src=k.toDataURL('image/png');await loadImg(o.src);img(o.src)}
  Object.assign(o,{color:col,orn:col,size:Math.min(o.size,360),sx:1,sy:1,shape:''});done();panel()}
 async function setMono(){const o=sel;
- if(isLogo(o)){NM={...NM,...NM.prevMono,useMono:false};delete NM.prevMono;await kset('names',NM);panel();return}
+ if(isLogo(o)){NM={...NM,...NM.prevMono};delete NM.prevMono;delete NM.useMono;await kset('names',NM);panel();return}
  const i=await loadImg(o.src);NM={...NM,prevMono:NM.prevMono||(NM.mono?{mono:NM.mono,monoAR:NM.monoAR,monoFor:NM.monoFor}:null),mono:o.src,monoAR:i.height/i.width,monoFor:monoKey(),useMono:true};await kset('names',NM);panel();
  alert('ستظهر مكان الحرفين في القوالب التي تفتحينها فقط. تصاميمك المحفوظة لا تتغير. اضغطي الزر ثانية للإلغاء.')}
 async function thumb(list){await prepare(list);const t=el('canvas',{width:216,height:384}),g=t.getContext('2d');g.scale(.2,.2);list.forEach(o=>one(g,o));return t}
@@ -418,4 +418,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  let j=await kget('draft');if(!j)try{j=localStorage.getItem('filtr3')}catch(e){}
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
-</script><script src="anim.js?v=6"></script><script src="names.js?v=3"></script><script src="ux.js?v=1"></script></body></html>
+</script><script src="anim.js?v=6"></script><script src="names.js?v=4"></script><script src="ux.js?v=1"></script></body></html>

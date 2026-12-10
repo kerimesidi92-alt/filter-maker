@@ -2,7 +2,8 @@
 const HAS=/\{[sSAFMrL][12]\}|\{mr\}|\{fam\w*\}|\{afrah\w*\}|أحمد|مريم|Ahmed|Mariem|AHMED|MARIEM/;
 const R1=/\{(s1|A1|F1|r1|L1|M1)\}|أحمد|Ahmed|AHMED/,R2=/\{(s2|A2|F2|r2|L2|M2)\}|مريم|Mariem|MARIEM/;
 const isAr=t=>/[؀-ۿ]/.test(t),tokens=named;
-const wantMono=()=>!!NM.mono&&NM.useMono===true;
+/* زخرفتها هي الأصل لأسماء أصحابها؛ لأسماء أخرى الحرفان العاديان ما لم تختر غير ذلك */
+const wantMono=()=>!!NM.mono&&(NM.useMono===true||NM.useMono!==false&&monoKey()===NM.monoFor);
 const monoKey=()=>(NM.a1||'')+'|'+(NM.a2||'');
 /* اسم واحد: نخفي ما يخص الاسم الثاني (دون حذفه) ليعود عند اختيار اسمين */
 function single(list){const only=(o,a,b)=>o.t==='text'&&a.test(o.text)&&!b.test(o.text),pair=list.some(o=>only(o,R1,R2))&&list.some(o=>only(o,R2,R1));
@@ -29,9 +30,11 @@ named=list=>fresh(list,false);
 function oldMap(){const map={};for(const one of[false,true])for(const k in TPL){const raw=one?single(TPL[k]()):TPL[k]();for(const o of raw)if(o.t==='text'&&!o.mono&&!o.nh&&HAS.test(o.text)){const shown=tokens([o])[0].text;if(shown!==o.text)map[shown]={tk:o.text,of:o.font}}}return map}
 function tag(list,map){return list.map(o=>{if(o.mono||o.tk)return o;if(o.t==='text'&&map[o.text])return{...o,...map[o.text]};if(NM.mono&&o.src===NM.mono)return{...o,mono:[o.x,o.y,o.size*NM.monoAR]};return o})}
 /* مرة واحدة: علّمي الأسماء داخل المحفوظات دون تغيير شكلها */
-async function upgradeNames(){NM=await kget('names')||NM;if(NM.v3)return;const map=oldMap(),list=await userDesigns();
+async function upgradeNames(){NM=await kget('names')||NM;
+ if(NM.v3&&!NM.v4){delete NM.useMono;NM.v4=1;await kset('names',NM);if(items.some(o=>o.mono)){items=fresh(items,true);done();await load()}panel();return}
+ if(NM.v3)return;const map=oldMap(),list=await userDesigns();
  if(list.length&&!await kset('designs',list.map(d=>({...d,items:tag(d.items,map)}))))return;
- items=tag(items,map);NM={...NM,v3:1,useMono:false,monoFor:monoKey()};await kset('names',NM);panel()}
+ items=tag(items,map);NM={...NM,v3:1,v4:1,monoFor:monoKey()};delete NM.useMono;await kset('names',NM);panel()}
 let saving=0;
 function setNames(next){NM={...NM,...next};clearTimeout(saving);saving=setTimeout(()=>{kset('names',NM);done()},400);
  items=fresh(items,true);if(sel)sel=null;load()}
