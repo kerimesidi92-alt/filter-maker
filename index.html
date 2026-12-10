@@ -63,7 +63,7 @@ const TPL={
 'الأولى: تخرج':()=>[I('lib/old/a_red_top.png',870,260,420),I('lib/old/b_red_bottom.png',200,1680,390),I('v:cap',540,1330,220,{color:'#ffffff'}),T('مبروك التخرج',330,120,'Lalezar',{x:430}),T('مريم',1540,170,'Aref Ruqaa'),T('Promotion 2027',1700,66,'Great Vibes')],
 'زنبق أبيض':()=>[I('lib/01/p2/058.webp',955,140,330,{r:8,flip:true}),T('مبــروكـــــ الخطوبة',170,77,'Amiri',{x:275,sh:0}),T('Ahmed',1252,70,'Great Vibes',{x:200,sh:0}),T('AHMED SALEM',1326,40,'Tinos',{x:176,sh:0}),T('&',1388,80,'Ms Madi',{x:265,sh:0,bold:true}),T('MARIEM AHMED VALL',1455,40,'Tinos',{x:409,sh:0}),T('Mariem',1524,70,'Great Vibes',{x:452,sh:0}),T('30',1634,66,'Tinos',{x:87,sh:0}),I('v:lnTS',142,1639,60,{r:90,color:'#ffffff',th:3}),T('AVRIL',1608,34,'Tinos',{x:222,sh:0}),T('2027',1664,34,'Tinos',{x:211,sh:0}),I('lib/old/d_rose_line.png',985,1835,200)],
 'حفل الزفاف':()=>[T('Celebrating the wedding of',179,41,'Cinzel',{x:559}),T('Save the Date',255,66,'Pinyon Script',{x:557}),T('03',315,35,'Cinzel',{x:556}),T('Janvier',362,37,'Cinzel',{x:559}),T('2027',406,35,'Cinzel',{x:563}),T('The wedding of',1417,37,'Cinzel',{x:556}),T('{A1}',1490,60,'Amiri',{x:314}),T('{A2}',1488,58,'Amiri',{x:800}),I('v:lnTS',551,1488,36,{r:90,color:'#ffffff',th:2}),I('v:lnTS',563,1488,36,{r:90,color:'#ffffff',th:2}),T('{s1}',1551,38,'Cinzel',{x:306}),T('{r1}',1601,37,'Cinzel',{x:283}),T('&',1548,38,'Cinzel',{x:561}),I('v:lnTS',551,1605,36,{r:90,color:'#ffffff',th:2}),I('v:lnTS',563,1605,36,{r:90,color:'#ffffff',th:2}),T('{s2}',1553,38,'Cinzel',{x:804}),T('{r2}',1607,37,'Cinzel',{x:804})],
-'عمر واحد':()=>[T('عمر واحـــد واخترته معك',205,46,'Amiri',{x:578}),I('v:swashHeart',350,190,115,{color:'#ffffff'}),T('The wedding of the year of',256,29,'Cinzel',{x:539}),I('v:lnTS',539,300,36,{r:90,color:'#ffffff',th:2}),T('01',346,35,'Cinzel',{x:538}),T('October',387,35,'Cinzel',{x:541}),T('2026',424,33,'Cinzel',{x:535}),I('v:lnTS',539,468,30,{r:90,color:'#ffffff',th:2}),T('Mr ♥ Mrs',1332,31,'Cinzel',{x:559}),T('{fam}',1372,50,'Italianno',{x:552}),...monoPair('{M1}','{M2}',546,1478).map(o=>({...o,mono:[546,1480,175]})),T('{s1}',1456,78,'Italianno',{x:322}),T('{fam}',1510,34,'Cinzel',{x:312}),T('{s2}',1456,78,'Italianno',{x:748}),T('{r2}',1510,32,'Cinzel',{x:785})],
+'عمر واحد':()=>[T('عمر واحـــد واخترته معك',205,48,'Amiri',{x:574,heart:1}),T('The wedding of the year of',256,29,'Cinzel',{x:539}),I('v:lnTS',539,300,36,{r:90,color:'#ffffff',th:2}),T('01',346,35,'Cinzel',{x:538}),T('October',387,35,'Cinzel',{x:541}),T('2026',424,33,'Cinzel',{x:535}),I('v:lnTS',539,468,30,{r:90,color:'#ffffff',th:2}),T('Mr ♥ Mrs',1332,31,'Cinzel',{x:559}),T('{fam}',1372,50,'Italianno',{x:552}),...monoPair('{M1}','{M2}',546,1478).map(o=>({...o,mono:[546,1480,175]})),T('{s1}',1456,78,'Italianno',{x:322}),T('{fam}',1510,34,'Cinzel',{x:312}),T('{s2}',1456,78,'Italianno',{x:748}),T('{r2}',1510,32,'Cinzel',{x:785})],
 'عقد قران خطي':()=>[I('lib/14/p2/cal_s01.webp',539,104,262,{color:'#ffffff'}),T('{mr}',207,50,'Tinos',{x:539}),T('{A1}',1652,52,'Amiri',{x:772}),T('{A2}',1652,52,'Amiri',{x:272}),...monoPair('{M1}','{M2}',522,1672).map(o=>({...o,mono:[522,1672,200]})),T('{F1}',1752,33,'Cinzel',{x:772}),T('{F2}',1752,27,'Cinzel',{x:262}),T('07 | 07 | 26',1833,36,'Tinos',{x:524})],
 'فارغ':()=>[]};
 let NM={};
@@ -119,11 +119,16 @@ function box(o){if(o.t==='text'){x.save();x.font=o.size+'px "'+o.font+'"';x.lett
  if(o.shape==='circle'||o.shape==='square')return[o.size*sx,o.size*sy];
  const i=img(o.src);return[o.size*sx,(i.width?o.size*i.height/i.width:o.size)*sy]}
 function shapePath(g,shape,w,h){g.beginPath();if(shape==='circle')g.ellipse(0,0,w/2,h/2,0,0,7);else g.rect(-w/2,-h/2,w,h)}
+/* قلب يبدأ من طرف الكاف الأخيرة (قياسات بالنسبة لحجم خط Amiri) */
+function kafHeart(g,left,size){const X=left+.135*size,Y=-.14*size,Q=[[[0,0],[0,-.12],[.06,-.34],[-.04,-.49],.03,.07],[[-.04,-.49],[-.14,-.64],[-.42,-.56],[-.46,-.30],.07,.025],[[-.46,-.30],[-.50,-.58],[-.84,-.68],[-.95,-.43],.025,.075],[[-.95,-.43],[-1.04,-.19],[-.82,.01],[-.52,.17],.075,.012]],A=[],B=[];
+ for(const q of Q)for(let i=0;i<=40;i++){const t=i/40,m=1-t,c=[m*m*m,3*m*m*t,3*m*t*t,t*t*t],d=[m*m,2*m*t,t*t],at=k=>c.reduce((v,f,n)=>v+f*q[n][k],0),dv=k=>d.reduce((v,f,n)=>v+f*(q[n+1][k]-q[n][k]),0),l=Math.hypot(dv(0),dv(1))||1,h=(q[4]+(q[5]-q[4])*t)/2,nx=-dv(1)/l*h,ny=dv(0)/l*h;A.push([at(0)+nx,at(1)+ny]);B.push([at(0)-nx,at(1)-ny])}
+ g.beginPath();[...A,...B.reverse()].forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](X+x*size,Y+y*size));g.closePath();g.fill('nonzero')}
 function one(g,o){g.save();g.translate(o.x,o.y);g.rotate(o.r*Math.PI/180);g.globalAlpha=o.op;const[w,h]=box(o);
  if(o.t==='text'){
   if(o.nfr){g.strokeStyle=paint(g,o.fcol||o.color,w);g.lineWidth=4;g.beginPath();g.roundRect(-w/2-36,-h/2-8,w+72,h+16,28);g.stroke();g.lineWidth=2;g.beginPath();g.roundRect(-w/2-24,-h/2+4,w+48,h-8,20);g.stroke()}
   g.font=o.size+'px "'+o.font+'"';g.letterSpacing=(o.ls||0)+'px';g.textAlign='center';g.textBaseline='middle';g.direction=/[؀-ۿ]/.test(o.text)?'rtl':'ltr';g.fillStyle=paint(g,o.color,w);if(o.bold){g.strokeStyle=g.fillStyle;g.lineWidth=o.size*.025;g.lineJoin='round'}if(o.sh){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=12;g.shadowOffsetY=2}
   const ls=o.text.split('\n'),dx=(o.subX||0)*o.size;ls.forEach((l,i)=>{const y=(i-(ls.length-1)/2)*o.size*o.sp;if(o.bold)g.strokeText(l,-dx/2,y);g.fillText(l,-dx/2,y)});
+  if(o.heart){const W=g.measureText(ls[0]).width;kafHeart(g,-W/2,o.size)}
   if(o.sub){g.font=o.size*o.subS+'px "'+o.font+'"';const Y=o.subY*o.size;if(o.bold)g.strokeText(o.sub,dx/2,Y);g.fillText(o.sub,dx/2,Y)}}
  else if(isV(o)){g.scale(o.flip?-1:1,o.flipV?-1:1);const n=o.src.slice(2),col=paint(g,o.color||'#ffffff',w);
   if(n.startsWith('ln'))vec(g,n,w,col,o.th);else{g.scale(o.sx||1,o.sy||1);vec(g,n,o.size,col)}}
@@ -330,7 +335,9 @@ $('save').onclick=async()=>{keepExport();draw(true);const url=c.toDataURL('image
  catch(e){$('msg').textContent=hold}};
 async function prepare(list){await Promise.all(list.map(o=>o.t==='text'?document.fonts.load('60px "'+o.font+'"',o.text):isV(o)?document.fonts.load('60px "Aref Ruqaa"','و'):(img(o.src),loadImg(o.src))).map(p=>p&&p.catch(()=>{})))}
 async function load(){await prepare(items);draw()}
-(async()=>{NM=await kget('names')||{};for(const f of await kget('fonts')||[])await addFont(f.name,f.buf).catch(()=>{});
+/* مرة واحدة: احفظي التصميمين بزخرفتها في المصدَّرة */
+async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=await userDesigns(),add=['عمر واحد','عقد قران خطي'].map((k,i)=>({id:Date.now()+i,folder:'المصدَّرة',items:tpl(k)}));if(await kset('designs',[...list,...add]))await kset('kept2',1)}
+(async()=>{NM=await kget('names')||{};await keepTwo();for(const f of await kget('fonts')||[])await addFont(f.name,f.buf).catch(()=>{});
  let j=await kget('draft');if(!j)try{j=localStorage.getItem('filtr3')}catch(e){}
  try{items=JSON.parse(j).items}catch(e){items=tpl('خطوبة ورود')}
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
