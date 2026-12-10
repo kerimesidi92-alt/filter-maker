@@ -1,6 +1,6 @@
 /* أسماء الخانة تخص التصميم المفتوح فقط وتُحفظ معه (o.nm). الزخرفة مكان الحرفين باختيارك فقط */
-const HAS=/\{[sSAFMrLw][12]\}|\{mr\}|\{fam\w*\}|\{afrah\w*\}|أحمد|مريم|Ahmed|Mariem|AHMED|MARIEM/;
-const R1=/\{(s1|A1|F1|r1|L1|M1|w1)\}|أحمد|Ahmed|AHMED/,R2=/\{(s2|A2|F2|r2|L2|M2|w2)\}|مريم|Mariem|MARIEM/;
+const HAS=/\{[sSAFMrLwI][12]\}|\{mr\}|\{fam\w*\}|\{afrah\w*\}|أحمد|مريم|Ahmed|Mariem|AHMED|MARIEM/;
+const R1=/\{(s1|A1|F1|r1|L1|M1|w1|I1)\}|أحمد|Ahmed|AHMED/,R2=/\{(s2|A2|F2|r2|L2|M2|w2|I2)\}|مريم|Mariem|MARIEM/;
 const isAr=t=>/[؀-ۿ]/.test(t),tokens=named;
 /* زخرفتها هي الأصل لأسماء أصحابها؛ لأسماء أخرى الحرفان العاديان ما لم تختر غير ذلك */
 const wantMono=()=>!!NM.mono&&(NM.useMono===true||NM.useMono!==false&&monoKey()===NM.monoFor);
@@ -9,7 +9,7 @@ const monoKey=()=>(NM.a1||'')+'|'+(NM.a2||'');
 function single(list){const only=(o,a,b)=>o.t==='text'&&a.test(o.text)&&!b.test(o.text),pair=list.some(o=>only(o,R1,R2))&&list.some(o=>only(o,R2,R1));
  return list.map(o=>{if(o.mono)return{...o,nh:1};if(o.t!=='text')return o;let t=o.text;
   if(R1.test(t)&&R2.test(t))t=t.replace(/\{[sw]2\}\s*(&|و)\s*(?=\{[sw]1\})/g,'').replace(/\s*(&|♥|\sو\s)\s*(\{s2\}|\{A2\}|MARIEM AHMED VALL|مريم|Mariem|MARIEM)/g,'');
-  else if(R2.test(t)){if(pair)return{...o,nh:1};t=t.replace(/\{(s|A|F|r|L|M|w)2\}/g,'{$11}').replace('MARIEM AHMED VALL','AHMED SALEM').replace(/مريم/g,'أحمد').replace(/Mariem/g,'Ahmed').replace(/MARIEM/g,'AHMED')}
+  else if(R2.test(t)){if(pair)return{...o,nh:1};t=t.replace(/\{(s|A|F|r|L|M|w|I)2\}/g,'{$11}').replace('MARIEM AHMED VALL','AHMED SALEM').replace(/مريم/g,'أحمد').replace(/Mariem/g,'Ahmed').replace(/MARIEM/g,'AHMED')}
   else if(pair&&/^\s*(&|و|♥)\s*$/.test(t))return{...o,nh:1};
   return pair&&R1.test(t)?{...o,text:t,ox:o.x,x:540}:{...o,text:t}})}
 /* خانة الزخرفة: حرفا الاسمين، أو زخرفتي إن اخترتها (وتبقى في تصاميمي المحفوظة ما دامت الأسماء نفسها) */
@@ -26,7 +26,7 @@ function fresh(list,saved,keep={}){
   if(o.mono){if(keep.orn){const q={...list[i]};if(q.t==='img')delete q.nh;return{...q,...(o.nh?{nh:1}:{})}}return{...slot(raw,saved),...(o.nh?{nh:1}:{})}}
   if(o.t!=='text')return o;
   const q=tokens([{...o}])[0];if(!HAS.test(raw.text))return q;
-  const f=isAr(q.text)?NM.fa:NM.fl;return{...q,tk:raw.text,of:raw.font,font:keep.font?list[i].font:f||raw.font}})}
+  const f=/\{I[12]\}/.test(raw.text)?null:isAr(q.text)?NM.fa:NM.fl;return{...q,tk:raw.text,of:raw.font,font:keep.font?list[i].font:f||raw.font}})}
 named=list=>fresh(list,false);
 /* تصاميم قديمة بلا علامة: نتعرف على الأسماء بمقارنتها بما تنتجه القوالب */
 function oldMap(){const map={};for(const one of[false,true])for(const k in TPL){const raw=one?single(TPL[k]()):TPL[k]();for(const o of raw)if(o.t==='text'&&!o.mono&&!o.nh&&HAS.test(o.text)){const shown=tokens([o])[0].text;if(shown!==o.text)map[shown]={tk:o.text,of:o.font}}}return map}
