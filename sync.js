@@ -16,6 +16,8 @@ async function pack(value){const blobs=new Map();
   if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))if(v[k]!==undefined)o[k]=await walk(v[k]);return o}return v};
  const j=JSON.stringify(await walk(value));return{j,h:await hex(j),blobs,value}}
 
+const look=d=>JSON.stringify([d.folder,d.title||'',(d.items||[]).map(o=>Object.keys(o).filter(k=>!['tk','of','mono'].includes(k)).sort().map(k=>[k,o[k]]))]);
+const tags=d=>(d.items||[]).filter(o=>o.tk||o.mono).length;
 const hasNames=n=>!!n&&['a1','a2','s1','s2','f1','f2','mono'].some(k=>n[k]);
 async function readLocal(){const raw={};for(const k of KEYS)raw[k]=await kget(k);const map=new Map();
  for(const[p,[key,id]]of Object.entries(LISTS))for(const item of raw[key]||[]){const value=p==='t'?{name:item.name,data:b64(item.buf)}:item;map.set(p+':'+id(item),await pack(value))}
@@ -49,7 +51,10 @@ async function syncOnce(){const mark=touched,local=await readLocal(),cloud=await
   else if(!r)up.push([key,mine]);
   else if(key==='n'){const theirs=await unpack(doc.j,cache),both={...theirs};for(const[k,v]of Object.entries(mine.value))if(v||!(k in both))both[k]=v;
    const q=await pack(both);down.push([key,{j:q.j,h:q.h}]);up.push([key,q])}
-  else if(key.startsWith('d:')){/* عُدّل في جهازين: نُبقي النسختين */const copy={...mine.value,id:Date.now()+Math.floor(Math.random()*1000)};
+  else if(key.startsWith('d:')){const theirs=await unpack(doc.j,cache);
+   /* نفس الشكل والفرق في وسوم الأسماء المخفية فقط: لا نكرره، ونُبقي النسخة ذات الوسوم الأكثر */
+   if(look(theirs)===look(mine.value)){if(tags(mine.value)>tags(theirs))up.push([key,mine]);else down.push([key,doc]);continue}
+   /* عُدّل في جهازين: نُبقي النسختين */const copy={...mine.value,id:Date.now()+Math.floor(Math.random()*1000)};
    const q=await pack(copy);down.push([key,doc]);down.push(['d:'+copy.id,{j:q.j,h:q.h}]);up.push(['d:'+copy.id,q])}
   else up.push([key,mine])}
  /* أولاً ننزّل كل ما نحتاجه، ثم نكتب دفعة واحدة */
