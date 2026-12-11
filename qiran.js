@@ -103,3 +103,27 @@ return [
 const N=['قِران: كريستال فضي', 'قِران: الإطار الناعم', 'قِران: الخاتم والزهور', 'قِران: العروسان وسط', 'قِران: إكليل كبير', 'قِران: التاريخ'];
 N.forEach((n,i)=>{TPL[n]=()=>L()[i]});
 BUILT['عقد قران'].unshift(...N)})();
+;(()=>{const L=()=>(()=>{const S=(t,y,size,font,k={})=>T(t,y,size,font,{sh:1,...k}),C='Cinzel',Co='Cormorant Garamond',Am='Amiri',Rq='Aref Ruqaa',P='Pinyon Script',G='Great Vibes',IM=(src,x,y,w,e={})=>I(src,x,y,w,{sh:1,...e}),W={color:'#ffffff'},date='03 . 01 . 2027',names=(y,sz,k={})=>S('أحمد  و  مريم',y,sz,Am,k),CAL='lib/14/p2/cal_s03.webp';
+const inRing=(x,y,z)=>[S('{I1}',y-z*.52,z,P,{x:x-z*.52}),S('♥',y+2,z*.42,Co,{x}),S('{I2}',y+z*.56,z,P,{x:x+z*.52})];
+const AQ='lib/14/p2/cal_s01.webp';
+const Q=(k,y,w,e={})=>IM(k,540,y,w,{color:'#ffffff',...e});
+const It='Italianno';
+return [
+/*1 FR cadre*/[I('lib/inline/09_vframe_notch.svg',540,960,1010,{sy:1.232,color:'#ffffff'}),S('Alhamdulillah',200,100,P),S('MARIAGE BÉNI',330,66,C,{ls:6}),S("Qu'Allah bénisse votre union",430,50,Co),S('et vous réunisse dans le bien',495,50,Co),
+ IM('lib/11/p1/u169_rr.webp',540,1330,280),S('{s1}  &  {s2}',1500,100,P),S('Deux cœurs, une seule promesse',1630,46,Co),S(date,1730,30,C,{ls:8})],
+/*2 EN floral*/[I('lib/19/p4/fl_rect_w.webp',540,960,1060,{sy:1.23}),S('Our',330,90,P,{x:640}),S('NIKAH',445,88,C,{x:640,ls:8}),S('He placed between you',570,42,Co,{x:630}),S('love and mercy',625,42,Co,{x:630}),
+ S('{s1}',1200,90,P,{x:410}),S('&',1290,44,Co,{x:410}),S('{s2}',1380,90,P,{x:410}),S('FOREVER BEGINS TODAY',1490,28,C,{x:410,ls:3}),S(date,1575,24,C,{x:410,ls:6})],
+/*3 FR cristal*/[IM('lib/19/p4/chand_v_w.webp',540,170,960),S('Félicitations',500,140,G),S('AUX MARIÉS',620,52,C,{ls:14}),S('Que votre foyer soit rempli',715,46,Co),S('de joie et de paix',775,46,Co),
+ IM('lib/11/p1/ring_s4.webp',540,1330,170),S('{s1}  &  {s2}',1510,100,P),S('Unis par la grâce de Dieu',1640,48,Co),S(date,1740,30,C,{ls:8})],
+/*4 EN wreath*/[IM('lib/19/p4/ring_fl_w.webp',540,420,760),...inRing(540,420,100),S('Just Married',870,130,It),S('by the grace of Allah',960,44,Co),
+ IM('lib/11/p1/ring_pave2.webp',540,1350,170),S('{s1}  &  {s2}',1520,100,P),S('Two souls, one home,',1645,46,Co),S('one beautiful journey',1705,46,Co),S(date,1800,30,C,{ls:8})],
+/*5 FR fil*/[I('lib/19/p4/n2_12w.webp',770,1000,600),...inRing(973,996,46),S('Le plus beau',210,100,P,{x:450}),S('OUI',350,130,C,{x:450,ls:14}),S('Pour le meilleur',470,46,Co,{x:450}),S('et pour toujours',530,46,Co,{x:450}),
+ S('{s1}',1460,100,P,{x:430}),S('&',1550,44,Co,{x:430}),S('{s2}',1635,100,P,{x:430}),S('MARIAGE RELIGIEUX',1750,30,C,{x:430,ls:5}),S(date,1830,24,C,{x:430,ls:6})],
+/*6 EN couple*/[IM('lib/19/p4/bow_w.webp',540,190,260),S('We said',420,100,P),S('I DO',545,110,C,{ls:14}),S('And We created you in pairs',650,46,Co),S('QURAN  78 : 8',715,24,C,{ls:6}),
+ IM('lib/10/p1/couple_mr3.webp',250,1430,385),S('{s1}',1370,90,P,{x:760}),S('&',1460,44,Co,{x:760}),S('{s2}',1550,90,P,{x:760}),S(date,1660,26,C,{x:760,ls:6}),S('May your love grow every single day',1815,46,Co)],
+]})();
+const N=['Nikah: mariage béni','Nikah: our nikah','Nikah: félicitations','Nikah: just married','Nikah: le plus beau oui','Nikah: we said I do'];
+N.forEach((n,i)=>{TPL[n]=()=>L()[i]});
+const EN='عقد قران - إنجليزي',FR='عقد قران - فرنسي';
+BUILT[EN]=[N[1],N[3],N[5]];BUILT[FR]=[N[0],N[2],N[4]];
+FOLDERS.splice(FOLDERS.indexOf('عقد قران')+1,0,EN,FR)})();
