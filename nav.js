@@ -3,7 +3,7 @@
  let holds=[],idx=-1,fol=null;
  const hdr=document.querySelector('header'),anchor=$('els');
  const mk=(id,t,fn)=>{const b=el('button',{id,textContent:t,onclick:fn});b.style.display='none';anchor.before(b);return b};
- const prev=mk('navPrev','‹ السابق',()=>go(-1)),cnt=el('span',{id:'navCnt'}),next=mk('navNext','التالي ›',()=>go(1)),back=mk('navBack','📁 المجلد',()=>{tab='tpl';sel=null;panel();fit&&fit()});
+ const prev=mk('navPrev','› السابق',()=>go(-1)),cnt=el('span',{id:'navCnt'}),next=mk('navNext','التالي ‹',()=>go(1)),back=mk('navBack','📁 المجلد',()=>{tab='tpl';sel=null;panel();fit&&fit()});
  cnt.style.cssText='display:none;font-size:13px;white-space:nowrap';next.before(cnt);
  function show(){const on=holds.length>1&&idx>=0;for(const b of[prev,next,cnt])b.style.display=on?'':'none';back.style.display=holds.length&&idx>=0?'':'none';
   if(!on)return;cnt.textContent=(idx+1)+'/'+holds.length;prev.style.opacity=idx>0?1:.4;next.style.opacity=idx<holds.length-1?1:.4}
