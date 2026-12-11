@@ -150,3 +150,7 @@ const N=['Mix: marriage contract','Mix: all praise','Mix: our nikah day','Mix: c
 N.forEach((n,i)=>{TPL[n]=()=>L()[i]});
 const F='عقد قران - عربي وإنجليزي';BUILT[F]=N;
 FOLDERS.splice(FOLDERS.indexOf('عقد قران')+1,0,F)})();
+;(()=>{const F='عقد قران - عربي وإنجليزي',base=TPL['Mix: marriage contract'];
+TPL['Mix: oval frame']=()=>[...base(),I('v:circle',540,955,400,{sy:1.26,color:'#ffffff'}),I('v:circle',540,955,430,{sy:1.25,color:'#ffffff'})];
+TPL['Mix: floral circle']=()=>[...base(),I('lib/19/p4/ring_fl_w.webp',540,955,580,{sh:1})];
+BUILT[F].push('Mix: oval frame','Mix: floral circle')})();
