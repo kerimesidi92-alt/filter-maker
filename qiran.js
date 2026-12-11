@@ -154,3 +154,26 @@ FOLDERS.splice(FOLDERS.indexOf('عقد قران')+1,0,F)})();
 TPL['Mix: oval frame']=()=>[...base(),I('v:circle',540,955,400,{sy:1.26,color:'#ffffff'}),I('v:circle',540,955,430,{sy:1.25,color:'#ffffff'})];
 TPL['Mix: floral circle']=()=>[...base(),I('lib/19/p4/ring_fl_w.webp',540,955,580,{sh:1})];
 BUILT[F].push('Mix: oval frame','Mix: floral circle')})();
+/* وسط واسع: الكتابة تقترب من الأعلى والأسفل، والإطارات الكاملة تبقى مكانها */
+;(()=>{const k=.78,full=/vframe|n2_|fl_rect|fl_arch|fr_x_/,
+open=l=>l.map(o=>{const q={...o},s=o.src||'';
+ if(full.test(s)||(o.x>860&&o.y>850&&o.y<1100))return q;
+ const top=o.y<1030;q.y=Math.round(top?55+(o.y-55)*k:1885-(1885-o.y)*k);
+ q.size=o.size*(/garland|chand|wreath|ring_fl|lib\/32\//.test(s)?k:.86);
+ if(!top&&/lib\/11\//.test(s))q.y-=30;return q});
+const own=n=>/^(قِران|Mix|Nikah):/.test(n),extra=['Mix: oval frame','Mix: floral circle'];
+const names=['عقد قران','عقد قران - عربي وإنجليزي','عقد قران - إنجليزي','عقد قران - فرنسي'].flatMap(f=>BUILT[f]).filter(n=>own(n)&&!extra.includes(n));
+names.forEach(n=>{const f=TPL[n];TPL[n]=()=>open(f())});
+const base=TPL['Mix: marriage contract'];
+TPL['Mix: oval frame']=()=>[...base(),I('v:circle',540,955,400,{sy:1.26,color:'#ffffff'}),I('v:circle',540,955,430,{sy:1.25,color:'#ffffff'})];
+TPL['Mix: floral circle']=()=>[...base(),I('lib/19/p4/ring_fl_w.webp',540,955,580,{sh:1})]})();
+/* تعديلات صغيرة بعد توسيع الوسط حتى لا تتداخل العناصر */
+;(()=>{const lift=(n,dy,pick=o=>true)=>{const f=TPL[n];TPL[n]=()=>f().map(o=>o.y>1030&&pick(o)?{...o,y:o.y-dy}:o)},
+frame=o=>!/vframe|fl_rect|fl_arch|u169_rb/.test(o.src||'');
+lift('قِران: العروسان وسط',80,o=>/couple/.test(o.src||''));
+lift('قِران: الملحفة والدراعة',60,o=>o.text!=='03 . 01 . 2027');
+lift('قِران: إطار الورد',130,frame);
+lift('Nikah: our nikah',130,frame);
+lift('قِران: قوس الحرير',130,frame);
+lift('قِران: شرائط الحرير',60,frame);
+lift('قِران: الإطار الأبيض',30,frame)})();
