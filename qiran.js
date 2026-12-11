@@ -61,3 +61,24 @@ return [
 const N=['قِران: إكليل الآية', 'قِران: إطار الورد', 'قِران: ستارة الكريستال', 'قِران: الملحفة والدراعة', 'قِران: رسم العروسين', 'قِران: قوس الحرير'];
 N.forEach((n,i)=>{TPL[n]=()=>L()[i]});
 BUILT['عقد قران'].unshift(...N)})();
+;(()=>{const L=()=>(()=>{const S=(t,y,size,font,k={})=>T(t,y,size,font,{sh:1,...k}),C='Cinzel',Co='Cormorant Garamond',Am='Amiri',Rq='Aref Ruqaa',P='Pinyon Script',G='Great Vibes',IM=(src,x,y,w,e={})=>I(src,x,y,w,{sh:1,...e}),W={color:'#ffffff'},date='03 . 01 . 2027',names=(y,sz,k={})=>S('أحمد  و  مريم',y,sz,Am,k),CAL='lib/14/p2/cal_s03.webp';
+const inRing=(x,y,z)=>[S('{I1}',y-z*.52,z,P,{x:x-z*.52}),S('♥',y+2,z*.42,Co,{x}),S('{I2}',y+z*.56,z,P,{x:x+z*.52})];
+const AQ='lib/14/p2/cal_s01.webp';
+const Q=(k,y,w,e={})=>IM(k,540,y,w,{color:'#ffffff',...e});
+return [
+/*1 فيونكة*/[IM('lib/19/p4/bow_w.webp',540,215,300),Q(AQ,540,380),S('اللَّهُمَّ بَارِكْ لَهُمَا وَبَارِكْ عَلَيْهِمَا',690,46,Am),
+ IM('lib/11/p1/ring_s4.webp',540,1340,170),names(1505,66),Q('lib/14/p2/cal_s05.webp',1630,580),S('{s1}  &  {s2}',1740,54,P),S(date,1830,24,C,{ls:6})],
+/*2 شريطا ورد*/[IM('lib/19/p4/garland_w.webp',540,150,1000),Q('lib/14/p1/cal_hamd.webp',360,700),Q(AQ,530,340),
+ names(1420,68),Q('lib/14/p1/cal_g2.webp',1540,600),S('{s1}  &  {s2}',1645,52,P),IM('lib/19/p4/garland_w.webp',540,1790,1000,{flip:true})],
+/*3 ثريات متدلية*/[IM('lib/32/p1/003.webp',140,380,520),IM('lib/32/p1/003.webp',940,380,520,{flip:true}),Q('lib/14/p1/cal_heart.webp',260,290),S('عَقْدُ قِرَان',480,72,Rq),S('أَلْفُ مَبْرُوك',580,46,Am),
+ IM('lib/11/p1/r30_n.webp',540,1340,200),names(1495,66),Q('lib/14/p1/cal_g3.webp',1610,580),Q('lib/14/p1/cal_g4.webp',1720,580),S(date,1835,24,C,{ls:6})],
+/*4 إكليل فضي*/[IM('lib/19/p4/wreath_w.webp',540,350,520),...inRing(540,350,96),Q(AQ,730,320),
+ IM('lib/11/p1/ring_pave2.webp',540,1340,170),names(1500,66),Q('lib/14/p2/cal_s04.webp',1620,620),S('{s1}  &  {s2}',1735,54,P),S(date,1825,24,C,{ls:6})],
+/*5 فراشات*/[IM('lib/19/p4/bfly_w.webp',135,520,250),IM('lib/19/p4/bfly_w.webp',945,1280,250,{flip:true}),Q('lib/14/p2/cal_mawadda3.webp',250,300),S('عَقْدُ قِرَان',475,72,Rq),Q('lib/14/p1/cal_bark.webp',600,600),
+ names(1500,68),Q('lib/14/p1/cal_enqad.webp',1620,520),S('{s1}  &  {s2}',1730,54,P),S(date,1825,24,C,{ls:6})],
+/*6 خيط الخاتم والعروسان*/[I('lib/19/p4/n2_16w.webp',945,1122,500),...inRing(944,985,44),Q(AQ,200,380,{x:460}),Q('lib/14/p1/cal_afadat.webp',370,560,{x:450}),Q('lib/14/p2/cal_rooh.webp',480,560,{x:450}),
+ IM('lib/10/p1/couple_mr1.webp',240,1420,370),names(1450,56,{x:610}),S('{s1}  &  {s2}',1545,46,P,{x:610}),Q('lib/14/p2/cal_s05.webp',1760,600,{x:440}),S(date,1855,22,C,{x:440,ls:5})],
+]})();
+const N=['قِران: الفيونكة', 'قِران: شريطا الورد', 'قِران: ثريات الزهور', 'قِران: الإكليل الفضي', 'قِران: الفراشات', 'قِران: الخاتم والعروسان'];
+N.forEach((n,i)=>{TPL[n]=()=>L()[i]});
+BUILT['عقد قران'].unshift(...N)})();
