@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;background:#fbf7f5;color:#3b2a30;font:15px system-ui,sans-serif}
 #app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1000px;margin:auto}
 header{display:flex;gap:6px;padding:8px;align-items:center}
-header b{flex:1;font-size:16px}
+header b{flex:1;font-size:16px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header button{white-space:nowrap}@media(max-width:430px){header{gap:4px;padding:8px 6px}header b{font-size:13px}header button{padding-left:9px;padding-right:9px;font-size:13px}}
 button,select,input,textarea{font:inherit;color:inherit}
 button{border:1px solid #ead9de;background:#fff;border-radius:20px;padding:7px 13px;white-space:nowrap}
 button.p{background:#c25b74;border-color:#c25b74;color:#fff}
@@ -351,7 +351,7 @@ let SIGS=null;function kind(list){SIGS||=Object.entries(BUILT).flatMap(([f,l])=>
 async function tplPanel(P){const box_=el('div');P.append(box_);const my=await userDesigns(),fol=[...FOLDERS,...await userFolders()],hid=await hiddenB();if(!box_.isConnected)return;
  if(!folder){const g=el('div');const WED=['الخطوبة','تصاميم جديدة','متلألئة','من صورك','زفاف أنيق','زفاف خط عربي','زفاف','خطوبة','عقد قران','عقد قران - عربي وإنجليزي','عقد قران - إنجليزي','عقد قران - فرنسي','حناء وذكرى'],OTHER=['تخرج','ديني وأعياد','مولود وعيد ميلاد','تهاني العائلة','عام'];for(const[head,list]of[['⭐ محفوظاتي والمتحركة',fol.filter(f=>!WED.includes(f)&&!OTHER.includes(f))],['💍 الأعراس',WED],['🎉 مناسبات أخرى',OTHER]]){const q=el('div',{className:'grid folders'});for(const f of list){const count=(x,src=my)=>(BUILT[x]||[]).filter(k=>!hid.includes(k)).length+src.filter(d=>d.folder===x).length,n=count(f)+(f===ALL?alsoIn(my).reduce((t,x)=>t+count(x,my.filter(d=>!d.copy)),0):0);q.append(btn('📁 '+f+' ('+n+')',()=>{folder=f;panel()}))}g.append(H(head),q)}
   const name=el('input',{className:'f',placeholder:'اسم مجلد جديد',dir:'auto'});
-  box_.append(g,name,row(btn('+ مجلد',async()=>{const v=name.value.trim();if(!v||fol.includes(v))return name.focus();await kset('folders',[...await userFolders(),v]);panel()}),btn('نسخة احتياطية',backup),btn('استرجاع نسخة',()=>$('fback').click())),el('p',{},'تصاميمك محفوظة في هذا الهاتف فقط، فاحفظي نسخة احتياطية من وقت لآخر.'));return}
+  box_.append(g,name,row(btn('+ مجلد',async()=>{const v=name.value.trim();if(!v||fol.includes(v))return name.focus();await kset('folders',[...await userFolders(),v]);panel()}),btn('نسخة احتياطية',backup),btn('استرجاع نسخة',()=>$('fback').click())),el('p',{},'اضغطي «☁» في الأعلى لتُحفظ تصاميمك في حسابك وتظهر في كل أجهزتك.'));return}
  const f=folder,g=el('div',{className:'des'}),extra=row(btn('→ المجلدات',()=>{folder=null;panel()}),btn('+ احفظي التصميم الحالي هنا',async()=>{if(!items.length)return;const ok=await kset('designs',[...await userDesigns(),{id:Date.now(),folder:f,items:JSON.parse(JSON.stringify(items))}]);if(!ok)alertBox('تعذر الحفظ الدائم في هذا المتصفح');panel()},'p'));
  if(!FOLDERS.includes(f))extra.append(btn('حذف المجلد',e=>confirmTap(e.target,async()=>{await kset('folders',(await userFolders()).filter(k=>k!==f));await kset('designs',(await userDesigns()).filter(d=>d.folder!==f));folder=null;panel()})));
  box_.append(H('📁 '+f),extra,el('p',{},'اضغطي على تصميم لفتحه (يبدل الحالي، وزر تراجع يعيده).'),g);
@@ -390,7 +390,7 @@ function panel(){const P=$('panel'),top=P.dataset.k===(sel?'e':tab+folder)?P.scr
   P.append(a,b,H('الرابط بينهما (و أو &)'),k,row(btn('كل اسم على حدة',()=>go(true),'p'),btn('معاً في سطر',()=>go(false))));
   const F=[['a1','العريس بالعربية'],['a2','العروس بالعربية'],['s1','العريس: الاسم القصير بالفرنسية'],['f1','العريس: الاسم الكامل (حروف كبيرة)'],['s2','العروس: الاسم القصير بالفرنسية'],['f2','العروس: الاسم الكامل (حروف كبيرة)']];
   const inp=F.map(([key,label])=>[key,el('input',{className:'f',placeholder:label,ariaLabel:label,value:NM[key]||'',dir:'auto'})]),ok=el('p',{role:'status'});
-  P.append(H('أسماء القوالب: تظهر في كل القوالب (محفوظة في هذا الجهاز فقط)'),...inp.map(q=>q[1]),row(btn('احفظي الأسماء',async()=>{NM={...NM,...Object.fromEntries(inp.map(([key,i])=>[key,i.value.trim()]))};await kset('names',NM);ok.textContent='✓ حُفظت. افتحي أي قالب وستجدينها فيه.'},'p')),ok);return}
+  P.append(H('أسماء القوالب: تظهر في كل القوالب (تُحفظ في هذا الجهاز وفي حسابك إن دخلتِ)'),...inp.map(q=>q[1]),row(btn('احفظي الأسماء',async()=>{NM={...NM,...Object.fromEntries(inp.map(([key,i])=>[key,i.value.trim()]))};await kset('names',NM);ok.textContent='✓ حُفظت. افتحي أي قالب وستجدينها فيه.'},'p')),ok);return}
  if(tab==='lib'){const pick=el('select',{className:'f'}),g=el('div',{className:'thumbs'});ASSETS.forEach((c,i)=>pick.append(el('option',{value:i},c[0]+' ('+c[1].length+')')));pick.value=cat;
   const fill=()=>{cat=+pick.value;g.textContent='';for(const[full,th]of ASSETS[cat][1]){const b=btn('',async()=>{await loadImg(full);img(full);add(I(full,540,900,520))});b.append(el('img',{src:th,loading:'lazy',alt:''}));g.append(b)}};pick.onchange=fill;P.append(pick,g);fill();P.scrollTop=top;return}
  P.append(row(btn('+ كتابة عربية',()=>add(T('اكتبي هنا',960,110,'Aref Ruqaa'))),btn('+ Français',()=>add(T('Your text',960,110,'Great Vibes'))),btn('🗓 تقويم',()=>openCal()),btn('+ صورة من هاتفك',()=>$('fimg').click(),'p')),H('أشكال بسيطة'),shapes(Object.keys(VEC).filter(n=>!n.startsWith('ln'))))}
@@ -441,4 +441,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
 </script><script src="spark.js?v=2"></script><script src="new.js?v=7"></script>
-<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script></body></html>
+<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="sync.js?v=1"></script></body></html>
