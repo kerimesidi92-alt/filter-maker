@@ -127,3 +127,26 @@ N.forEach((n,i)=>{TPL[n]=()=>L()[i]});
 const EN='عقد قران - إنجليزي',FR='عقد قران - فرنسي';
 BUILT[EN]=[N[1],N[3],N[5]];BUILT[FR]=[N[0],N[2],N[4]];
 FOLDERS.splice(FOLDERS.indexOf('عقد قران')+1,0,EN,FR)})();
+;(()=>{const L=()=>(()=>{const S=(t,y,size,font,k={})=>T(t,y,size,font,{sh:1,...k}),C='Cinzel',Co='Cormorant Garamond',Am='Amiri',Rq='Aref Ruqaa',P='Pinyon Script',G='Great Vibes',IM=(src,x,y,w,e={})=>I(src,x,y,w,{sh:1,...e}),W={color:'#ffffff'},date='03 . 01 . 2027',names=(y,sz,k={})=>S('أحمد  و  مريم',y,sz,Am,k),CAL='lib/14/p2/cal_s03.webp';
+const inRing=(x,y,z)=>[S('{I1}',y-z*.52,z,P,{x:x-z*.52}),S('♥',y+2,z*.42,Co,{x}),S('{I2}',y+z*.56,z,P,{x:x+z*.52})];
+const AQ='lib/14/p2/cal_s01.webp';
+const Q=(k,y,w,e={})=>IM(k,540,y,w,{color:'#ffffff',...e});
+const It='Italianno';
+return [
+/*1 notch*/[I('lib/inline/09_vframe_notch.svg',540,960,1010,{sy:1.232,color:'#ffffff'}),Q(AQ,225,400),S('MARRIAGE  CONTRACT',400,40,C,{ls:6}),Q('lib/14/p2/cal_s04.webp',520,640),S('May this bond bring you happiness',625,44,Co),
+ IM('lib/11/p1/u169_rr.webp',540,1330,280),S('{s1}  &  {s2}',1500,96,P),Q('lib/14/p2/cal_s05.webp',1630,560),S(date,1760,28,C,{ls:8})],
+/*2 fil*/[I('lib/19/p4/n2_16w.webp',945,1122,500),...inRing(944,985,44),Q(AQ,210,380,{x:450}),Q('lib/14/p1/cal_hamd.webp',390,580,{x:450}),S('All praise is due to Allah',495,44,Co,{x:450}),
+ S('{s1}',1380,96,P,{x:430}),S('&',1470,44,Co,{x:430}),S('{s2}',1555,96,P,{x:430}),Q('lib/14/p1/cal_enqad.webp',1700,500,{x:430}),S('TWO HEARTS, ONE PROMISE',1795,28,C,{x:430,ls:3}),S(date,1855,22,C,{x:430,ls:6})],
+/*3 garlands*/[IM('lib/19/p4/garland_w.webp',540,150,1000),S('Our Nikah Day',350,140,It),Q('lib/14/p2/cal_mawadda.webp',500,400),S('love and mercy between you',630,44,Co),
+ S('{s1}  &  {s2}',1370,96,P),Q('lib/14/p1/cal_g2.webp',1500,600),S('May your days be filled with joy',1600,44,Co),IM('lib/19/p4/garland_w.webp',540,1790,1000,{flip:true})],
+/*4 crystal*/[IM('lib/19/p4/chand_v_w.webp',540,170,960),Q('lib/14/p1/cal_heartmb.webp',555,240),S('CONGRATULATIONS',745,56,C,{ls:8}),
+ IM('lib/11/p1/ring_s4.webp',540,1300,170),S('{s1}  &  {s2}',1460,96,P),Q('lib/14/p1/cal_bark.webp',1590,640),S('May Allah bless your union',1695,46,Co),S(date,1795,28,C,{ls:8})],
+/*5 wreath*/[IM('lib/19/p4/ring_fl_w.webp',540,420,760),...inRing(540,420,100),Q(AQ,880,330),S('Alhamdulillah, we are married',1010,44,Co),
+ IM('lib/11/p1/ring_pave2.webp',540,1330,170),S('{s1}  &  {s2}',1490,96,P),Q('lib/14/p2/cal_s05.webp',1620,560),S('A story of pure joy',1725,46,Co),S(date,1815,28,C,{ls:8})],
+/*6 couple*/[Q('lib/14/p2/cal_mawadda3.webp',250,300),S('Just Married',475,130,It),Q('lib/14/p1/cal_afadat.webp',600,580),
+ IM('lib/10/p1/couple_mr3.webp',250,1430,385),S('{s1}',1370,90,P,{x:760}),S('&',1460,44,Co,{x:760}),S('{s2}',1550,90,P,{x:760}),S(date,1660,26,C,{x:760,ls:6}),Q('lib/14/p1/cal_enqad.webp',1790,500),S('FOREVER STARTS NOW',1875,28,C,{ls:6})],
+]})();
+const N=['Mix: marriage contract','Mix: all praise','Mix: our nikah day','Mix: congratulations','Mix: we are married','Mix: just married'];
+N.forEach((n,i)=>{TPL[n]=()=>L()[i]});
+const F='عقد قران - عربي وإنجليزي';BUILT[F]=N;
+FOLDERS.splice(FOLDERS.indexOf('عقد قران')+1,0,F)})();
