@@ -1,0 +1,9 @@
+/* مجلد «الخطوبة»: التصاميم التي اختارتها صاحبة التطبيق فقط */
+(()=>{const S=(t,y,size,font,k={})=>T(t,y,size,font,{sh:1,...k}),IM=(src,x,y,w,e={})=>I(src,x,y,w,{sh:1,...e}),date='03 . 01 . 2027',names=(y,sz,k={})=>S('أحمد  و  مريم',y,sz,'Amiri',k),W={color:'#ffffff'};
+Object.assign(TPL,{
+'خطوبة: خاتما الحرير':()=>[IM('lib/14/p2/cal_s03.webp',540,225,720,W),S('{s1} & {s2}',430,76,'Great Vibes'),IM('lib/11/p1/u169_rr.webp',540,1480,600),names(1765,62),S(date,1848,26,'Cinzel',{ls:6})],
+'خطوبة: قلب مبروك':()=>[IM('lib/14/p1/cal_heartmb.webp',540,260,380,W),S('Engagement',510,76,'Pinyon Script'),IM('lib/11/p1/u169_rr.webp',540,1500,580),names(1765,60),S(date,1845,26,'Cinzel',{ls:6})],
+'خطوبة: الدعاء والعروسان':()=>[IM('lib/14/p1/cal_bark.webp',540,210,940,W),S('مبروك الخطوبة',345,80,'Aref Ruqaa'),S(date,455,28,'Cinzel',{ls:6}),
+ IM('lib/10/p1/s1_01_n.webp',920,1480,230),IM('lib/10/p1/s1_16_n.webp',165,1490,235),S('{K1}',1815,60,'Amiri',{x:895}),S('{K2}',1815,60,'Amiri',{x:180}),IM('lib/11/p1/r16_n.webp',540,1815,210)]});
+const F='الخطوبة';BUILT[F]=['خطوبة: خاتما الحرير','خطوبة: قلب مبروك','خطوبة: الدعاء والعروسان','أنيق: خطوبة','متحرك: خطوبة','متحرك: ثلج'];
+FOLDERS.splice(FOLDERS.indexOf('خطوبة'),0,F)})();
