@@ -16,7 +16,7 @@ function lazyThumb(hold,list){hold.list=list;const url=thumbCache.get(JSON.strin
  if(url){const im=new Image();im.src=url;im.style.cssText='width:100%;height:100%;display:block;border-radius:10px';hold.append(im)}else thumbIO.observe(hold)}
 /* زر الخلفية السوداء بجانب «تكبير»: يبدّل الخلفية الأصلية والسوداء؛ وصور المجلدات دائماً على خلفية سوداء */
 window.DARKBG=false;try{window.DARKBG=localStorage.getItem('darkbg')==='1'}catch(e){}
-document.head.append(el('style',{textContent:'@media(min-width:760px){#darkB{left:6px!important}}#darkB{position:absolute;left:104px;bottom:6px;font-size:13px;padding:5px 10px;touch-action:manipulation;z-index:2}#darkB.on{background:#222;color:#fff;border-color:#222}.des button:not(.x){background:#000!important;border-color:#000!important}'}));
+document.head.append(el('style',{textContent:'@media(min-width:760px){#darkB{left:6px!important}}#darkB{position:absolute;left:78px;bottom:6px;font-size:11px;padding:4px 8px;touch-action:manipulation;z-index:2}#darkB.on{background:#222;color:#fff;border-color:#222}.des button:not(.x){background:#000!important;border-color:#000!important}'}));
 function setDark(v){window.DARKBG=v;try{localStorage.setItem('darkbg',v?'1':'0')}catch(e){}const b=$('darkB');if(b){b.textContent=v?'◑ الخلفية الأصلية':'◐ خلفية سوداء';b.classList.toggle('on',v)}draw()}
 const darkB=el('button',{id:'darkB',ariaLabel:'خلفية سوداء'},'◐ خلفية سوداء');darkB.onclick=()=>setDark(!window.DARKBG);$('stage').append(darkB);
 setDark(window.DARKBG);
