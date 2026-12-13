@@ -208,7 +208,7 @@ const handles=o=>{const[w,h]=box(o);return HANDLES.map(([a,b])=>[a,b,a*(w/2+12),
 /* مقبض التدوير: فوق العنصر، وإن خرج عن الشاشة فتحته */
 function rotAt(o){const h=box(o)[1],d=Math.max(h/2+110,250),a=o.r*Math.PI/180,top=[o.x+Math.sin(a)*d,o.y-Math.cos(a)*d],out=top[0]<45||top[0]>1035||top[1]<45||top[1]>1875;return out?d:-d}
 function draw(clean){x.clearRect(0,0,1080,1920);
- if(!clean){if(bg){const k=Math.max(1080/bg.width,1920/bg.height);x.drawImage(bg,(1080-bg.width*k)/2,(1920-bg.height*k)/2,bg.width*k,bg.height*k)}else{x.fillStyle='#b9a7a4';x.fillRect(0,0,1080,1920);x.fillStyle='#b19e9b';for(let i=0;i<27;i++)for(let j=0;j<48;j++)if((i+j)%2)x.fillRect(i*40,j*40,40,40)}}
+ if(!clean){if(bg){const k=Math.max(1080/bg.width,1920/bg.height);x.drawImage(bg,(1080-bg.width*k)/2,(1920-bg.height*k)/2,bg.width*k,bg.height*k)}else if(window.DARKBG){x.fillStyle='#000';x.fillRect(0,0,1080,1920)}else{x.fillStyle='#b9a7a4';x.fillRect(0,0,1080,1920);x.fillStyle='#b19e9b';for(let i=0;i<27;i++)for(let j=0;j<48;j++)if((i+j)%2)x.fillRect(i*40,j*40,40,40)}}
  items.forEach(o=>one(x,o));
  if(clean)return;
  x.save();x.strokeStyle='#ff1f3d';x.lineWidth=3;for(const[a,v]of guides){x.beginPath();if(a==='x'){x.moveTo(v,0);x.lineTo(v,1920)}else{x.moveTo(0,v);x.lineTo(1080,v)}x.stroke()}
@@ -443,4 +443,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
 </script><script src="spark.js?v=2"></script><script src="new.js?v=7"></script>
-<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="nav.js?v=2"></script><script src="sync.js?v=2"></script><script src="fixes.js?v=1"></script><script src="icons.js?v=1"></script></body></html>
+<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="nav.js?v=2"></script><script src="sync.js?v=2"></script><script src="fixes.js?v=2"></script><script src="icons.js?v=1"></script></body></html>
