@@ -3,10 +3,10 @@ const CUT=.15;
 /* مركز الحبر الفعلي للحرف، فيبقى ما فوق الفتحة مساوياً لما تحتها في أي خط */
 const inkMid=o=>{x.save();x.font=o.size+'px "'+o.font+'"';x.textBaseline='middle';const m=x.measureText(/^[A-ZÀ-Ö]{1,2}$/.test(o.text)?'H':o.text);x.restore();return(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2};
 const _one3=one;one=function(g,o){if(!o.cut||o.t!=='text'||o.nh)return _one3(g,o);
- const h=o.cut*o.size,cy=inkMid(o),w=box(o)[0]*.95,a=o.r*Math.PI/180,turn=()=>{g.translate(o.x,o.y);g.rotate(a)};
+ const h=o.cut*o.size,cy=inkMid(o)+(o.cdy||0)*o.size,w=box(o)[0]*.95,a=o.r*Math.PI/180,turn=()=>{g.translate(o.x,o.y);g.rotate(a)};
  g.save();const m=g.getTransform();turn();g.beginPath();g.rect(-4000,-4000,8000,4000+cy-h);g.rect(-4000,cy+h,8000,4000);g.setTransform(m);g.clip();_one3(g,o);g.restore();
  g.save();turn();g.globalAlpha=o.op??1;g.fillStyle=paint(g,o.color,w);if(o.sh){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=12;g.shadowOffsetY=2}
- const th=Math.max(2,o.size*.006);g.fillRect(-w/2,cy-h-th,w,th);g.fillRect(-w/2,cy+h,w,th);g.restore()};
+ const th=Math.max(2,o.size*.006);if(!o.nl){g.fillRect(-w/2,cy-h-th,w,th);g.fillRect(-w/2,cy+h,w,th)}g.restore()};
 /* الشريط الشفاف: يمسح كل ما تحته في الترتيب (حروف، صور، كتابة)، وما تضيفينه بعده يظهر فوقه */
 VEC.cutBand=[1,.25];
 const BAND='v:cutBand',BIG=/^[A-Za-zÀ-ÖØ-öø-ÿ&]{1,2}$/,home=new WeakMap();
@@ -47,3 +47,9 @@ TPL[n]=()=>[S('{I1}{I2}',255,290,'Bodoni Moda',{cut:.16,slot:[540,1630,148]}),
  ...monoPair('{M1}','{M2}',540,1630,.62).map(o=>({...o,mono:[540,1630,148,1]})),
  head(1742,27),I('lib/spark/blossom-line.webp',540,1848,200,{sh:1})];
 BUILT['تصاميم جديدة'].push(n)})();
+/* حدود فقط: o.ol = سماكة الخط بالبكسل، فيظهر النص خطًا فارغًا من الداخل ويتغير مع الاسم */
+const _one5=one;one=function(g,o){if(!o.ol||o.t!=='text'||o.nh)return _one5(g,o);
+ const w=box(o)[0];g.save();g.translate(o.x,o.y);g.rotate(o.r*Math.PI/180);g.globalAlpha=o.op??1;
+ g.font=o.size+'px "'+o.font+'"';g.letterSpacing=(o.ls||0)+'px';g.textAlign='center';g.textBaseline='middle';g.direction=/[؀-ۿ]/.test(o.text)?'rtl':'ltr';
+ g.strokeStyle=paint(g,o.color,w);g.lineWidth=o.ol;g.lineJoin='miter';
+ const ls=o.text.split('\n');ls.forEach((l,i)=>g.strokeText(l,0,(i-(ls.length-1)/2)*o.size*o.sp));g.restore()};
