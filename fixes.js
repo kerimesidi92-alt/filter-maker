@@ -20,3 +20,7 @@ document.head.append(el('style',{textContent:'@media(min-width:760px){#darkB{lef
 function setDark(v){window.DARKBG=v;try{localStorage.setItem('darkbg',v?'1':'0')}catch(e){}const b=$('darkB');if(b){b.textContent=v?'◑ الخلفية الأصلية':'◐ خلفية سوداء';b.classList.toggle('on',v)}draw()}
 const darkB=el('button',{id:'darkB',ariaLabel:'خلفية سوداء'},'◐ خلفية سوداء');darkB.onclick=()=>setDark(!window.DARKBG);$('stage').append(darkB);
 setDark(window.DARKBG);
+/* الأزرار (تكبير / خلفية سوداء) في شريط تحت التصميم، فلا تغطّي التصميم أبداً */
+document.head.append(el('style',{textContent:'#stage{padding-bottom:44px!important}'}));
+window.fit=function(){const s=$('stage').getBoundingClientRect(),k=Math.min((s.width-8)/1080,(s.height-8-44)/1920);c.style.width=1080*k+'px';c.style.height=1920*k+'px'};
+setTimeout(()=>{try{fit()}catch(e){}},0);
