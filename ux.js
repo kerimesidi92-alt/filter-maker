@@ -17,14 +17,14 @@ async function saveEdit(){const list=await userDesigns(),copy=JSON.parse(JSON.st
  else{const id=Date.now();if(!await kset('designs',[...list,{id,folder:editing.folder,items:copy}]))return false;setEditing({id,folder:editing.folder})}
  return true}
 /* شريط الحفظ يبقى ظاهراً أعلى القائمة مهما نزلتِ */
-function placeBar(){const P=$('panel'),bar=$('saveBar');if(!bar){P.style.paddingTop='';return}const r=P.getBoundingClientRect();
- bar.style.top=(r.top+1)+'px';bar.style.left=r.left+'px';bar.style.width=r.width+'px';P.style.paddingTop=(bar.offsetHeight+12)+'px'}
-addEventListener('resize',()=>placeBar());
-function showBar(){const P=$('panel');$('saveBar')?.remove();
- const bar=el('div',{id:'saveBar'});bar.style.cssText='position:fixed;z-index:30;background:#fff;box-sizing:border-box;padding:6px 10px;border-radius:14px 14px 0 0;box-shadow:0 4px 8px #0000001a';
+function placeBar(){}
+function showBar(){const P=$('panel');$('saveBar')?.remove();P.style.paddingTop='';
+ const bar=el('div',{id:'saveBar'}),wide=matchMedia('(min-width:760px)').matches;
+ bar.style.cssText=wide?'position:sticky;top:-10px;z-index:3;background:#fff':'flex:none;background:#fff;padding:6px 10px;border-top:1px solid #eee0e4';
  if(editing&&items.length){const say=el('span',{role:'status'});bar.append(row(btn('💾 احفظي التعديل على نفس التصميم',async()=>{say.textContent=await saveEdit()?'✓ حُفظ':'تعذر الحفظ'},'p'),say))}
  if(bg)bar.append(row(btn('✕ أزيلي صورة المعاينة',()=>{bg=null;draw();panel()},'p')));
- if(bar.childNodes.length){document.body.append(bar);placeBar()}else P.style.paddingTop=''}
+ if(!bar.childNodes.length){if(!wide)try{fit();draw()}catch(e){}return}
+ if(wide)P.prepend(bar);else{P.parentNode.insertBefore(bar,P);try{fit();draw()}catch(e){}}}
 /* كل قائمة تتذكر أين وصلتِ فيها */
 const places={},place=()=>sel?'e':tab+folder;let shown='';
 $('panel').addEventListener('scroll',()=>{const P=$('panel');if(!sel&&shown===place()&&(tab!=='tpl'||!folder||P.querySelector('.des')))places[shown]=P.scrollTop},{passive:true});
