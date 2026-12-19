@@ -44,6 +44,19 @@ const _panelA=panel;panel=function(){_panelA();const P=$('panel'),on=!sel&&tab==
  const b=btn('✕ رجوع إلى التصميم',leaveFolder,'p');b.id='closeAll';P.prepend(b)};
 $('panel').addEventListener('click',e=>{const b=e.target.closest('.des button');if(b&&!b.classList.contains('x'))setTimeout(leaveFolder)});
 
+/* نقل تصميم محفوظ إلى مجلد آخر (يغادر مكانه الأصلي) */
+async function moveTo(id,title,from){
+ const shade=el('div',{id:'moveBox'}),box=el('div');shade.style.cssText='position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px';
+ box.style.cssText='background:#fff;border-radius:16px;padding:14px;width:min(420px,100%);max-height:85%;overflow:auto';shade.append(box);document.body.append(shade);
+ const close=()=>{shade.remove();panel()};
+ async function go(x){const my=await userDesigns(),there=my.filter(d=>d.folder===x&&d.id!==id),numbered=!BUILT[x]&&there.length&&there.every(d=>d.n);
+  const ok=await kset('designs',my.map(d=>{if(d.id!==id)return d;const{n,...rest}=d;return{...rest,folder:x,...(numbered?{n:Math.max(0,...there.map(k=>k.n))+1}:{})}}));
+  if(!ok)alertBox('تعذر الحفظ الدائم في هذا المتصفح');close()}
+ const own=await userFolders(),all=[...new Set([...own,...FOLDERS])].filter(x=>x!==ALL&&x!=='المصدَّرة'&&x!==from&&!x.endsWith(' › الكل'));
+ const name=el('input',{className:'f',placeholder:'اسم مجلد جديد',dir:'auto'}),grid=el('div',{className:'grid folders'});
+ for(const x of all)grid.append(btn('📁 '+x,()=>go(x)));
+ box.append(el('h3',{},'انقلي «'+title+'» إلى:'),el('p',{},'اضغطي على المجلد. التصميم ينتقل ولا يبقى في المجلد الحالي.'),btn('إلغاء',()=>shade.remove(),'p'),name,
+  row(btn('+ مجلد جديد وانقلي إليه',async()=>{const v=name.value.trim();if(!v||v===ALL||v==='المصدَّرة')return name.focus();if(!all.includes(v))await kset('folders',[...await userFolders(),v]);go(v)})),grid)}
 /* نسخ تصميم إلى مجلد آخر (أو أكثر)؛ الأصل يبقى مكانه */
 async function copyTo(list,title,from){const items_=JSON.parse(JSON.stringify(list)),str=JSON.stringify(items_);
  const shade=el('div',{id:'copyBox'}),box=el('div');shade.style.cssText='position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px';
