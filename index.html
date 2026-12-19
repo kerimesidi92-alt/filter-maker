@@ -236,7 +236,7 @@ const local=(o,p)=>{const a=-o.r*Math.PI/180,dx=p.x-o.x,dy=p.y-o.y;return[dx*Mat
 const two=()=>{const[a,b]=[...pts.values()];return[Math.hypot(b.x-a.x,b.y-a.y),Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI]};
 const hitAt=p=>{for(let i=items.length-1;i>=0;i--){const o=items[i],[w,h]=box(o),[lx,ly]=local(o,p);if(Math.abs(lx)<=w/2+15&&Math.abs(ly)<=h/2+15)return o}return null};
 const select=o=>{if(o!==sel){sel=o;tab=o?'edit':backTab;panel();fit();draw()}};
-c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(err){}const p=pos(e);pts.set(e.pointerId,p);
+c.onpointerdown=e=>{if(e.isPrimary){pts.clear();drag=null}try{c.setPointerCapture(e.pointerId)}catch(err){}const p=pos(e);pts.set(e.pointerId,p);
  if(pts.size===2){const[a,b]=[...pts.values()];if(!sel)sel=hitAt({x:(a.x+b.x)/2,y:(a.y+b.y)/2})||hitAt(a)||hitAt(b);if(sel){const[d,an]=two();drag={mode:'pinch',d:d||1,a:an,size:sel.size,r:sel.r,ls:sel.ls||0};draw()}return}
  if(pts.size>2)return;
  if(sel){const[lx,ly]=local(sel,p),k=1080/c.getBoundingClientRect().width;let best=null,bd=Math.max(50,22*k);
@@ -270,6 +270,9 @@ c.onpointerup=c.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size)return;c
  snap();draw();if(sel){tab='edit';panel();fit()}};
 /* إصبعان أو السحب خارج الصورة يعملان أيضاً، لأن الصورة صغيرة في الهاتف */
 $('stage').addEventListener('pointerdown',e=>{if(e.target===$('stage')&&sel)c.onpointerdown(e)});
+/* أي إصبع يُرفع أو يُلغى في أي مكان يُنسى فوراً، حتى لا يبقى إصبع عالق يمنع التحريك */
+['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{if(pts.has(e.pointerId)){pts.delete(e.pointerId);if(!pts.size)drag=null}}));
+c.addEventListener('lostpointercapture',e=>{pts.delete(e.pointerId);if(!pts.size)drag=null});
 /* زر تكبير مساحة التصميم */
 const bigB=el('button',{id:'bigB',ariaLabel:'تكبير مساحة التصميم'},'⤢ تكبير');
 bigB.onclick=()=>{const on=document.body.classList.toggle('big');bigB.textContent=on?'⤡ تصغير':'⤢ تكبير';fit();draw()};$('stage').append(bigB);
@@ -423,15 +426,15 @@ async function addFont(name,buf){const ff=new FontFace(name,buf.slice(0));await 
 function alertBox(t){$('msg').textContent=t;$('prev').textContent='';$('sheet').style.display='block'}
 $('close').onclick=()=>$('sheet').style.display='none';
 const dl=window.claude?window.claude.use('downloads'):Promise.resolve(null);
-async function keepExport(){if(!items.length)return;const list=await userDesigns(),j=JSON.stringify(items);if(list.some(d=>d.folder==='المصدَّرة'&&JSON.stringify(d.items)===j))return;await kset('designs',[...list,{id:Date.now(),folder:'المصدَّرة',items:JSON.parse(j)}])}
-$('save').onclick=async()=>{keepExport();draw(true);const url=c.toDataURL('image/png');const blob=await new Promise(r=>c.toBlob(r,'image/png'));draw();
+async function keepExport(nm){if(!items.length)return;const list=await userDesigns(),j=JSON.stringify(items);if(list.some(d=>d.folder==='المصدَّرة'&&JSON.stringify(d.items)===j))return;await kset('designs',[...list,{id:Date.now(),folder:'المصدَّرة',n:nm||'',items:JSON.parse(j)}])}
+$('save').onclick=async()=>{let fn='';try{fn=prompt('ما اسم هذا الفلتر؟',localStorage.getItem('fnm')||'')}catch(e){fn=''}if(fn===null)return;fn=(fn||'').replace(/[\\/:*?"<>|#&]/g,' ').trim().slice(0,60)||'filter';try{localStorage.setItem('fnm',fn)}catch(e){}keepExport(fn);draw(true);const url=c.toDataURL('image/png');const blob=await new Promise(r=>c.toBlob(r,'image/png'));draw();
  alertBox('جار الحفظ…');$('prev').append(el('img',{src:url,alt:'التصميم'}));
  const hold='اضغطي مطولاً على الصورة ثم احفظيها';
  try{const d=await dl;
-  if(d){await d.save({filename:'filter.png',data:blob});$('msg').textContent='تم تجهيز الملف';return}
-  const file=new File([blob],'filter.png',{type:'image/png'});
+  if(d){await d.save({filename:fn+'.png',data:blob});$('msg').textContent='تم تجهيز الملف';return}
+  const file=new File([blob],fn+'.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){$('msg').textContent=hold;await navigator.share({files:[file]});return}
-  el('a',{href:url,download:'filter.png'}).click();$('msg').textContent=hold}
+  el('a',{href:url,download:fn+'.png'}).click();$('msg').textContent=hold}
  catch(e){$('msg').textContent=hold}};
 async function prepare(list){await Promise.all(list.map(o=>o.t==='fx'?Promise.all(sources(o).map(loadImg)):o.t==='text'?document.fonts.load('60px "'+o.font+'"',o.text):isV(o)?document.fonts.load('60px "Aref Ruqaa"','و'):(img(o.src),loadImg(o.src))).map(p=>p&&p.catch(()=>{})))}
 async function load(){await prepare(items);draw()}
