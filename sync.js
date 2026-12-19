@@ -26,6 +26,8 @@ async function readLocal(){const raw={};for(const k of KEYS)raw[k]=await kget(k)
 /* السحابة */
 const col=n=>F.fs.collection(F.db,'users',user.uid,n),ref=(n,id)=>F.fs.doc(F.db,'users',user.uid,n,id);
 async function listCloud(){const out=new Map();(await F.fs.getDocs(col('rec'))).forEach(s=>out.set(decodeURIComponent(s.id),s.data()));return out}
+async function listSince(t){const out=new Map();(await F.fs.getDocs(F.fs.query(col('rec'),F.fs.where('t','>',t)))).forEach(s=>out.set(decodeURIComponent(s.id),s.data()));return out}
+let forceFull=false;
 const put=(key,data)=>F.fs.setDoc(ref('rec',encodeURIComponent(key)),data);
 async function putBlob(h,text){const n=Math.ceil(text.length/PART);for(let i=n-1;i>=0;i--)await F.fs.setDoc(ref('blobs',i?h+'_'+i:h),{n,s:text.slice(i*PART,(i+1)*PART)})}
 async function getBlob(h){const first=await F.fs.getDoc(ref('blobs',h));if(!first.exists())throw new Error('missing blob');let{n,s}=first.data();
@@ -35,15 +37,20 @@ async function unpack(j,cache){const walk=async v=>{if(typeof v==='string'){if(!
   if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))o[k]=await walk(v[k]);return o}return v};
  return walk(JSON.parse(j))}
 
-async function syncOnce(){const mark=touched,local=await readLocal(),cloud=await listCloud();
- let meta=await kget('sync');if(!meta||meta.uid!==user.uid){meta={uid:user.uid,base:{},blobs:[]};
-  if(!await kget('presync'))await rawSet('presync',local.raw)}
+async function syncOnce(){const mark=touched,local=await readLocal();
+ let meta=await kget('sync');const fresh=!meta||meta.uid!==user.uid;
+ if(fresh){meta={uid:user.uid,base:{},blobs:[]};if(!await kget('presync'))await rawSet('presync',local.raw)}
+ /* قراءة كاملة للسحابة نادرة (حصة Firebase المجانية محدودة)؛ الباقي نقرأ فيه الجديد فقط */
+ const full=fresh||forceFull||!meta.pull||Date.now()-meta.pull>6048e5;forceFull=false;const started=Date.now();
+ const cloud=full?await listCloud():await listSince(meta.pull-300000);
  const base={...meta.base},sent=new Set(meta.blobs),cache=new Map();
  for(const q of local.map.values())for(const[h,s]of q.blobs)cache.set(h,s);
  const down=[],up=[];
- for(const key of new Set([...local.map.keys(),...cloud.keys()])){
+ const keys=full?new Set([...local.map.keys(),...cloud.keys()]):new Set([...cloud.keys(),...[...local.map].filter(([k,q])=>q.h!==(base[k]??null)).map(([k])=>k),...Object.keys(base).filter(k=>!local.map.has(k))]);
+ for(const key of keys){
   const mine=local.map.get(key),doc=cloud.get(key),l=mine?mine.h:null,r=doc&&!doc.del?doc.h:null,b=base[key]??null;
-  if(!doc){if(mine)up.push([key,mine]);else delete base[key]}
+  if(!doc&&!full){if(mine)up.push([key,mine]);else{const s=await F.fs.getDoc(ref('rec',encodeURIComponent(key)));if(s.exists()&&!s.data().del)up.push([key,null,s.data()]);else delete base[key]}}
+  else if(!doc){if(mine)up.push([key,mine]);else delete base[key]}
   else if(l===r){if(l)base[key]=l;else delete base[key]}
   else if(l===b)down.push([key,doc.del?null:doc]);
   else if(r===b)up.push([key,mine||null,doc]);
@@ -62,13 +69,13 @@ async function syncOnce(){const mark=touched,local=await readLocal(),cloud=await
  if(mark!==touched){again=true;return}
  if(got.length)await applyLocal(local.raw,got);
  for(const[key,,h]of got){if(h)base[key]=h;else delete base[key]}
- const save=()=>rawSet('sync',{uid:user.uid,base,blobs:[...sent]});await save();
+ let pull=meta.pull||0;const save=()=>rawSet('sync',{uid:user.uid,base,blobs:[...sent],pull});await save();
  let n=0;for(const[key,q,old]of up){say('busy',++n+' / '+up.length);
   if(q){for(const[h,s]of q.blobs)if(!sent.has(h)){await putBlob(h,s);sent.add(h)}
    await put(key,{h:q.h,j:q.j,del:false,t:Date.now()});base[key]=q.h}
   else{await put(key,{h:old.h,j:old.j,del:true,t:Date.now()});delete base[key]}
   if(n%10===0)await save()}
- await save()}
+ pull=started;await save()}
 
 async function applyLocal(raw,got){const changed=new Set();
  for(const[p,[key,id]]of Object.entries(LISTS)){const mine=got.filter(([k])=>k.startsWith(p+':'));if(!mine.length)continue;
@@ -105,7 +112,7 @@ function say(s,text=''){state=s;why=text;button.textContent=s==='out'?'☁ دخ�
  const note=$('cloudNote');if(note)note.textContent=words()}
 const words=()=>state==='ok'?'✓ كل تصاميمك محفوظة في حسابك. افتحي التطبيق في أي جهاز وادخلي بنفس الحساب.':state==='busy'?'جار الحفظ… '+why+' — أبقي التطبيق مفتوحاً.':why||'ادخلي بحساب Google لتُحفظ تصاميمك وتظهر في كل أجهزتك.';
 function sheet(){$('msg').textContent='';const note=el('p',{id:'cloudNote',role:'status'},words());$('prev').textContent='';$('prev').append(note);
- if(user)$('prev').append(el('p',{dir:'ltr'},user.email||''),row(btn('زامني الآن',()=>run(),'p'),btn('خروج',async()=>{await F.auth.signOut(F.a);sheet()})));
+ if(user)$('prev').append(el('p',{dir:'ltr'},user.email||''),row(btn('زامني الآن',()=>{forceFull=true;run()},'p'),btn('خروج',async()=>{await F.auth.signOut(F.a);sheet()})));
  $('sheet').style.display='block'}
 button.onclick=()=>{
  if(user)return sheet();
