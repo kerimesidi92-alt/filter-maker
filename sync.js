@@ -9,18 +9,20 @@ const LISTS={d:['designs',v=>v.id],f:['folders',v=>v],h:['hidden',v=>v],o:['myor
 const rawSet=kset;let touched=0,running=false,again=false,timer=0,last=0,user=null,F=null,state='out',why='';
 
 const hex=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const seen=new Map();
+const seen=new Map(),jh=new Map(),f64=new Map();
+/* نحفظ ترميز الخطوط حتى لا نعيده في كل مزامنة (كان يبطئ التطبيق) */
+const fontData=f=>{const k=f.name+':'+(f.buf&&f.buf.byteLength);let v=f64.get(k);if(v===undefined){v=b64(f.buf);f64.set(k,v)}return v};
 async function pack(value){const blobs=new Map();
  const walk=async v=>{if(typeof v==='string'){if(v.length<LONG)return v;let h=seen.get(v);if(!h){h=await hex(v);seen.set(v,h)}blobs.set(h,v);return MARK+h}
   if(Array.isArray(v)){const a=[];for(const x of v)a.push(await walk(x));return a}
   if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))if(v[k]!==undefined)o[k]=await walk(v[k]);return o}return v};
- const j=JSON.stringify(await walk(value));return{j,h:await hex(j),blobs,value}}
+ const j=JSON.stringify(await walk(value));let h=jh.get(j);if(!h){h=await hex(j);if(jh.size>3000)jh.clear();jh.set(j,h)}return{j,h,blobs,value}}
 
 const look=d=>JSON.stringify([d.folder,d.title||'',(d.items||[]).map(o=>Object.keys(o).filter(k=>!['tk','of','mono'].includes(k)).sort().map(k=>[k,o[k]]))]);
 const tags=d=>(d.items||[]).filter(o=>o.tk||o.mono).length;
 const hasNames=n=>!!n&&['a1','a2','s1','s2','f1','f2','mono'].some(k=>n[k]);
 async function readLocal(){const raw={};for(const k of KEYS)raw[k]=await kget(k);const map=new Map();
- for(const[p,[key,id]]of Object.entries(LISTS))for(const item of raw[key]||[]){const value=p==='t'?{name:item.name,data:b64(item.buf)}:item;map.set(p+':'+id(item),await pack(value))}
+ for(const[p,[key,id]]of Object.entries(LISTS))for(const item of raw[key]||[]){const value=p==='t'?{name:item.name,data:fontData(item)}:item;map.set(p+':'+id(item),await pack(value))}
  if(hasNames(raw.names))map.set('n',await pack(raw.names));return{map,raw}}
 
 /* السحابة */

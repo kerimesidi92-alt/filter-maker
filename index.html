@@ -44,7 +44,7 @@ details{border:1px solid #ead9de;border-radius:14px;margin:6px 0;padding:0 10px}
 </div>
 <iframe id="mono" title="المونوغرام"></iframe><iframe id="cal" title="التقويم"></iframe>
 <div id="sheet"><p id="msg" role="status"></p><div id="prev"></div><p><button id="close">رجوع</button></p></div>
-<input type="file" id="fimg" accept="image/*" hidden><input type="file" id="fbg" accept="image/*" hidden><input type="file" id="ffont" accept=".ttf,.otf,.woff,.woff2" hidden><input type="file" id="fback" accept=".json,application/json" hidden>
+<input type="file" id="fimg" accept="image/*" hidden><input type="file" id="fbg" accept="image/*" hidden><input type="file" id="ffont" accept=".ttf,.otf,.woff,.woff2" hidden><input type="file" id="fback" hidden>
 <script src="bgui.js"></script><script src="assets.js"></script>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
@@ -373,13 +373,33 @@ async function tplPanel(P){const box_=el('div');P.append(box_);const my=await us
 function confirmTap(b,fn){if(b.dataset.sure)return fn();b.dataset.sure=1;b.textContent='متأكدة؟ اضغطي ثانية';setTimeout(()=>{delete b.dataset.sure;b.textContent='حذف'},3000)}
 async function giveFile(blob,name,type){const d=await dl;if(d){await d.save({filename:name,data:blob});return}const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]});el('a',{href:URL.createObjectURL(blob),download:name}).click()}
 const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-async function backup(){const data={app:'filter-maker',fonts:(await kget('fonts')||[]).map(f=>({name:f.name,data:b64(f.buf)})),hidden:await hiddenB(),designs:await userDesigns(),folders:await userFolders(),ornaments:await kget('myorn')||[],pics:await kget('mypics')||[],names:NM};giveFile(new Blob([JSON.stringify(data)],{type:'application/json'}),'filter-designs.json','application/json').catch(()=>{})}
-$('fback').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='filter-maker')throw 0;const have=await userDesigns(),ids=new Set(have.map(k=>k.id));await kset('designs',[...have,...d.designs.filter(k=>!ids.has(k.id)&&Array.isArray(k.items))]);await kset('folders',[...new Set([...await userFolders(),...d.folders])]);
- if(Array.isArray(d.ornaments)){const old=await kget('myorn')||[],got=new Set(old.map(m=>m.id));MINE=[...old,...d.ornaments.filter(m=>!got.has(m.id))];await kset('myorn',MINE)}
-  if(Array.isArray(d.pics)){const old=await kget('mypics')||[],got=new Set(old.map(m=>m.id));await kset('mypics',[...old,...d.pics.filter(m=>!got.has(m.id))]);await showPics()}
+async function backup(){alertBox('جار تجهيز النسخة الاحتياطية…');
+ try{const fonts=[];for(const f of(await kget('fonts')||[]))try{if(f&&f.buf)fonts.push({name:f.name,data:b64(f.buf)})}catch(err){}
+  const data={app:'filter-maker',made:new Date().toISOString(),fonts,hidden:await hiddenB(),designs:await userDesigns(),folders:await userFolders(),ornaments:await kget('myorn')||[],pics:await kget('mypics')||[],names:NM};
+  const name='filter-designs-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),n=data.designs.length;
+  $('msg').textContent='النسخة جاهزة: '+n+' تصميم. اضغطي «تنزيل الملف».';$('prev').textContent='';
+  const get=el('a',{href:url,download:name,className:'p',style:'display:inline-block;padding:10px 18px;border-radius:999px;text-decoration:none'},'تنزيل الملف');
+  const r=row(get);
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))r.append(btn('مشاركة الملف',()=>navigator.share({files:[file]}).catch(e=>{if(e&&e.name!=='AbortError')$('msg').textContent='تعذرت المشاركة. استعملي «تنزيل الملف».'})));
+  $('prev').append(r);
+  const d=await dl;if(d)try{await d.save({filename:name,data:blob});$('msg').textContent='تم حفظ النسخة الاحتياطية: '+n+' تصميم.'}catch(err){}
+ }catch(err){console.warn('backup',err);$('msg').textContent='تعذر تجهيز النسخة الاحتياطية. أغلقي التطبيق وافتحيه ثم جربي مرة ثانية.'}}
+$('fback').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
+ try{d=JSON.parse(await f.text());if(!d||d.app!=='filter-maker')throw 0}catch(err){alertBox('هذا ليس ملف نسخة احتياطية');return}
+ alertBox('جار الاسترجاع…');
+ try{const arr=v=>Array.isArray(v)?v:[];const have=await userDesigns(),ids=new Set(have.map(k=>k.id));
+ const add=arr(d.designs).filter(k=>k&&!ids.has(k.id)&&Array.isArray(k.items));
+ if(add.length)await kset('designs',[...have,...add]);
+ await kset('folders',[...new Set([...await userFolders(),...arr(d.folders)])]);
+ if(Array.isArray(d.ornaments)){const old=await kget('myorn')||[],got=new Set(old.map(m=>m.id));MINE=[...old,...d.ornaments.filter(m=>m&&!got.has(m.id))];await kset('myorn',MINE)}
+ if(Array.isArray(d.pics)){const old=await kget('mypics')||[],got=new Set(old.map(m=>m.id));await kset('mypics',[...old,...d.pics.filter(m=>m&&!got.has(m.id))]);await showPics()}
  if(Array.isArray(d.hidden))await kset('hidden',[...new Set([...await hiddenB(),...d.hidden])]);
- if(Array.isArray(d.fonts)){const old=await kget('fonts')||[],got=new Set(old.map(f=>f.name));for(const f of d.fonts)if(!got.has(f.name))try{const buf=unb64(f.data);await addFont(f.name,buf);old.push({name:f.name,buf})}catch(err){}await kset('fonts',old)}
- if(d.names&&!NM.a1){NM=d.names;await kset('names',NM)}panel()}catch(err){alertBox('هذا ليس ملف نسخة احتياطية')}};
+ if(Array.isArray(d.fonts)){const old=await kget('fonts')||[],got=new Set(old.map(f=>f.name));for(const f of d.fonts)if(f&&!got.has(f.name))try{const buf=unb64(f.data);await addFont(f.name,buf);old.push({name:f.name,buf})}catch(err){}await kset('fonts',old)}
+ if(d.names&&!NM.a1){NM=d.names;await kset('names',NM)}panel();
+ alertBox(add.length?'تم الاسترجاع: أُضيف '+add.length+' تصميم. تصاميمك القديمة باقية كما هي.':'تم الاسترجاع. كل تصاميم هذا الملف موجودة عندك من قبل.')}
+ catch(err){console.warn('restore',err);alertBox('تعذر إكمال الاسترجاع. تصاميمك القديمة باقية. جربي مرة ثانية.')}};
 const VNAME={rings:'خواتم',heart:'قلب',divider:'فاصل',frame:'إطار',arch:'قوس',cap:'قبعة',leaf:'غصن',sparkle:'نجمة',circle:'دائرة',line:'خط'};
 function shapes(keys){const v=el('div',{className:'grid'});for(const n of keys){const cv=el('canvas',{width:120,height:60}),q=cv.getContext('2d');q.translate(60,30);const w=n.startsWith('ln')?(/S$/.test(n)?50:110):Math.min(100,52/VEC[n][1]);vec(q,n,w,'#c25b74',n.startsWith('ln')?(n[2]==='K'?6:2):0);
  const b=btn('',()=>add(I('v:'+n,540,960,n==='frame'||n==='arch'?900:LINEW[n]||(n.startsWith('ln')?640:360),{color:'#ffffff'})));b.append(cv);b.setAttribute('aria-label',VNAME[n]||n);v.append(b)}return v}
@@ -446,4 +466,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
 </script><script src="spark.js?v=2"></script><script src="new.js?v=7"></script>
-<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="nav.js?v=2"></script><script src="sync.js?v=2"></script><script src="fixes.js?v=3"></script><script src="icons.js?v=1"></script></body></html>
+<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="nav.js?v=2"></script><script src="sync.js?v=3"></script><script src="fixes.js?v=3"></script><script src="icons.js?v=1"></script></body></html>
