@@ -379,7 +379,7 @@ async function backup(){alertBox('جار تجهيز النسخة الاحتيا�
   const name='filter-designs-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   const url=URL.createObjectURL(blob),n=data.designs.length;
   $('msg').textContent='النسخة جاهزة: '+n+' تصميم. اضغطي «تنزيل الملف».';$('prev').textContent='';
-  const get=el('a',{href:url,download:name,className:'p',style:'display:inline-block;padding:10px 18px;border-radius:999px;text-decoration:none'},'تنزيل الملف');
+  const get=btn('تنزيل الملف',()=>{const a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove();$('msg').textContent='تم التنزيل: ابحثي عن الملف '+name+' في مجلد التنزيلات.'},'p');
   const r=row(get);
   const file=new File([blob],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))r.append(btn('مشاركة الملف',()=>navigator.share({files:[file]}).catch(e=>{if(e&&e.name!=='AbortError')$('msg').textContent='تعذرت المشاركة. استعملي «تنزيل الملف».'})));
