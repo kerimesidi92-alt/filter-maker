@@ -13,7 +13,7 @@ const me=async()=>{try{const f=await fb();if(f.auth.authStateReady)await f.auth.
 
 /* الإعدادات: اسم المتجر ورقما واتساب */
 const getSet=async()=>({brand:'',waApp:'',waMe:'',...(await kget('catset')||{})});
-const digits=v=>{let d=String(v||'').replace(/[^\d]/g,'').replace(/^00/,'');if(d.length===8)d='222'+d;return d};
+const digits=v=>{let d=String(v||'').replace(/[^\d]/g,'');if(d.length===8)return'222'+d;return d.replace(/^00/,'')};
 
 /* النافذة */
 const css=`#catS{display:none;position:fixed;inset:0;z-index:120;background:#fbf7f5;overflow:auto;padding:14px 14px 40px;color:#3b2a30;touch-action:pan-y}
