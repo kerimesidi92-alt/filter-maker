@@ -45,7 +45,7 @@ details{border:1px solid #ead9de;border-radius:14px;margin:6px 0;padding:0 10px}
 <iframe id="mono" title="المونوغرام"></iframe><iframe id="cal" title="التقويم"></iframe>
 <div id="sheet"><p id="msg" role="status"></p><div id="prev"></div><p><button id="close">رجوع</button></p></div>
 <input type="file" id="fimg" accept="image/*" hidden><input type="file" id="fbg" accept="image/*" hidden><input type="file" id="ffont" accept=".ttf,.otf,.woff,.woff2" hidden><input type="file" id="fback" accept=".json,application/json" hidden>
-<script>window.CAT_BASE='./catalog-demo/firebase-'</script><script src="bgui.js"></script><script src="assets.js"></script>
+<script>window.CAT_BASE='./catalog-demo/v3/firebase-'</script><script src="bgui.js"></script><script src="assets.js"></script>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
@@ -446,4 +446,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
 </script><script src="spark.js?v=2"></script><script src="new.js?v=7"></script>
-<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="nav.js?v=2"></script><script src="fixes.js?v=3"></script><script src="icons.js?v=1"></script><script src="catalog.js?v=1"></script></body></html>
+<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=6"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="nav.js?v=2"></script><script src="fixes.js?v=3"></script><script src="icons.js?v=1"></script><script src="catalog.js?v=3"></script></body></html>

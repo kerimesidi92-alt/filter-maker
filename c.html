@@ -73,7 +73,7 @@ const closeBig=()=>{$('big').style.display='none';bigN=0};
 $('bigX').onclick=closeBig;$('big').onclick=e=>{if(e.target===$('big'))closeBig()};$('bigW').onclick=()=>wa(bigN);
 async function start(){langBar();$('state').textContent=T[L].loading;
  if(!id){$('state').textContent=T[L].off;return}
- try{const[app,fs]=await Promise.all(['app','firestore-lite'].map(n=>import((/demo/.test(location.search)?'./catalog-demo/firebase-':'https://www.gstatic.com/firebasejs/13.5.0/firebase-')+n+'.js')));
+ try{const[app,fs]=await Promise.all(['app','firestore-lite'].map(n=>import((/demo/.test(location.search)?'./catalog-demo/v3/firebase-':'https://www.gstatic.com/firebasejs/13.5.0/firebase-')+n+'.js')));
   const a=app.initializeApp({apiKey:'AIzaSyDR8TjrKONGnyepjkNjsiJCZXjdvaFgibE',authDomain:'filter-maker-9e1b9.firebaseapp.com',projectId:'filter-maker-9e1b9',appId:'1:458394373254:web:e486dad0dfc72c70ad1507'}),db=fs.getFirestore(a);
   let s;try{s=await fs.getDoc(fs.doc(db,'catalogs',id))}catch(e){s=null}
   if(!s||!s.exists()||!s.data().on||(s.data().once&&s.data().used)){$('state').textContent=T[L].off;return}
