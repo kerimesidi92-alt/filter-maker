@@ -6,55 +6,71 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:#fbf7f5;color:#3b2a30;font:15px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-header{position:sticky;top:0;z-index:5;background:#fbf7f5ee;backdrop-filter:blur(6px);border-bottom:1px solid #eee0e4}
-.top{max-width:980px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 14px}
-.top b{flex:1;font-size:15px;letter-spacing:.3px}
+header{position:sticky;top:0;z-index:5;background:#fbf7f5f2;backdrop-filter:blur(6px);border-bottom:1px solid #eee0e4}
+.top{max-width:980px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
+.top b{flex:1;font-size:15px}
 .lang{display:flex;gap:4px}.lang button{border:1px solid #ead9de;background:#fff;border-radius:16px;padding:5px 10px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
 .lang button.on{background:#c25b74;border-color:#c25b74;color:#fff}
+.secs{max-width:980px;margin:auto;display:flex;gap:8px;overflow-x:auto;padding:6px 14px 10px;scrollbar-width:none}.secs::-webkit-scrollbar{display:none}
+.secs button{flex:none;border:1px solid #ead9de;background:#fff;border-radius:22px;padding:9px 16px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+.secs button span{color:#a08a92;font-size:13px;margin-inline-start:6px}
+.secs button.on{background:#c25b74;border-color:#c25b74;color:#fff}.secs button.on span{color:#fbe3e9}
 main{max-width:980px;margin:auto;padding:14px}
-h1{font-size:22px;margin:10px 0 4px;text-align:center}
+h1{font-size:23px;margin:8px 0 4px;text-align:center}
 .lead{text-align:center;color:#7a6570;line-height:1.7;margin:0 auto 16px;max-width:520px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
-.d{background:#fff;border:1px solid #ead9de;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.d{background:#fff;border:1px solid #ead9de;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
 .d .n{font-weight:700;font-size:17px;text-align:center;padding:7px 0;border-bottom:1px solid #f3e7ea}
-.d canvas{width:100%;aspect-ratio:9/16;display:block;background:#3a3034;cursor:zoom-in}
-.d button.want{margin:9px;border:0;border-radius:22px;padding:10px 6px;background:#c25b74;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.d canvas{width:100%;aspect-ratio:9/16;display:block;background:#3a3034}
+.d .pickB{margin:9px;border:0;border-radius:22px;padding:10px 6px;background:#c25b74;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .msg{text-align:center;color:#7a6570;padding:60px 10px;line-height:1.8}
 .foot{text-align:center;color:#a08a92;font-size:12px;margin:22px 0 10px}
-#big{display:none;position:fixed;inset:0;z-index:20;background:#fbf7f5f5;padding:14px;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-#big canvas{max-height:78vh;max-width:100%;border-radius:14px;box-shadow:0 4px 20px #0002}
-#big .row{display:flex;gap:8px}#big button{border:1px solid #ead9de;background:#fff;border-radius:22px;padding:10px 18px;font:inherit;color:inherit;cursor:pointer}
-#big button.want{background:#c25b74;border-color:#c25b74;color:#fff;font-weight:600}
+#big{display:none;position:fixed;inset:0;z-index:20;background:#3b2a30b8;padding:14px;align-items:center;justify-content:center}
+#big .box{background:#fbf7f5;border-radius:20px;padding:14px;max-width:420px;width:100%;max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+#big h2{margin:2px 0 0;font-size:19px}#big p{margin:0;color:#7a6570;font-size:14px;text-align:center}
+#big canvas{max-height:58vh;max-width:100%;border-radius:12px;box-shadow:0 4px 18px #0002}
+#big .row{display:flex;gap:8px;width:100%}#big button{flex:1;border:1px solid #ead9de;background:#fff;border-radius:22px;padding:12px 10px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+#big button.yes{background:#c25b74;border-color:#c25b74;color:#fff;font-weight:600}
 </style></head><body>
-<header><div class="top"><b id="brand"></b><div class="lang" id="lang"></div></div></header>
+<header><div class="top"><b id="brand"></b><div class="lang" id="lang"></div></div><div class="secs" id="secs"></div></header>
 <main><h1 id="title"></h1><p class="lead" id="lead"></p><div class="grid" id="grid"></div><p class="msg" id="state"></p><p class="foot" id="foot"></p></main>
-<div id="big"><canvas id="bigC"></canvas><div class="row"><button class="want" id="bigW"></button><button id="bigX"></button></div></div>
+<div id="big" role="dialog" aria-modal="true"><div class="box"><h2 id="bigH"></h2><canvas id="bigC"></canvas><p id="bigP"></p><div class="row"><button class="yes" id="bigW"></button><button id="bigX"></button></div></div></div>
 <script type="module">
 const T={
- ar:{dir:'rtl',name:'العربية',lead:'اختاروا التصميم الذي يعجبكم واضغطوا «أريد هذا التصميم»، فتصلنا رسالتكم على واتساب.',want:'أريد هذا التصميم',close:'رجوع',
-  no:'تصميم',loading:'جار تحميل التصاميم...',off:'هذا الرابط غير متاح الآن. تواصلوا معنا على واتساب.',err:'تعذر التحميل. تأكدوا من الإنترنت ثم أعيدوا فتح الرابط.',
-  foot:'التصاميم للعرض فقط، ونسخها غير مسموح.',once:'هذا الرابط يُفتح مرة واحدة فقط. إذا خرجتم منه لن يعمل مرة أخرى.',title:t=>'تصاميم '+t,msg:(n,t,k)=>`السلام عليكم، أريد التصميم رقم ${n} من كتالوج «${t}». (رمز الكتالوج: ${k})`},
- fr:{dir:'ltr',name:'Français',lead:'Choisissez le modèle qui vous plaît et appuyez sur « Je veux ce modèle » : votre message nous arrive sur WhatsApp.',want:'Je veux ce modèle',close:'Retour',
-  no:'Modèle',loading:'Chargement des modèles...',off:"Ce lien n'est plus disponible. Contactez-nous sur WhatsApp.",err:'Chargement impossible. Vérifiez internet puis rouvrez le lien.',
-  foot:'Modèles présentés pour aperçu uniquement, copie interdite.',once:'Ce lien ne s’ouvre qu’une seule fois. Si vous le quittez, il ne marchera plus.',title:t=>'Modèles : '+t,msg:(n,t,k)=>`Bonjour, je veux le modèle n° ${n} du catalogue « ${t} ». (code : ${k})`},
- en:{dir:'ltr',name:'English',lead:'Pick the design you like and tap "I want this design". Your message reaches us on WhatsApp.',want:'I want this design',close:'Back',
-  no:'Design',loading:'Loading designs...',off:'This link is not available now. Contact us on WhatsApp.',err:"Couldn't load. Check your internet and open the link again.",
-  foot:'Designs are shown for preview only. Copying is not allowed.',once:'This link opens only once. If you leave it, it will not work again.',title:t=>t+' designs',msg:(n,t,k)=>`Hello, I want design number ${n} from the "${t}" catalogue. (catalogue code: ${k})`}};
+ ar:{dir:'rtl',name:'العربية',lead:'اختاروا المجلد ثم التصميم الذي يعجبكم، فتصلنا رسالتكم على واتساب.',pick:'اختيار هذا التصميم',yes:'نعم، أرسلوه على واتساب',close:'رجوع',
+  ask:'هل هذا هو التصميم الذي تريدونه؟',no:'تصميم',loading:'جار تحميل التصاميم...',off:'هذا الرابط غير متاح الآن. تواصلوا معنا على واتساب.',err:'تعذر التحميل. تأكدوا من الإنترنت ثم أعيدوا فتح الرابط.',
+  foot:'التصاميم للعرض فقط، ونسخها غير مسموح.',once:'هذا الرابط يُفتح مرة واحدة فقط. إذا خرجتم منه لن يعمل مرة أخرى.',title:t=>'تصاميم '+t,
+  msg:(n,t,s,k)=>`السلام عليكم، أريد التصميم رقم ${n}${s?' من قسم «'+s+'»':''} في كتالوج «${t}». (رمز الكتالوج: ${k})`},
+ fr:{dir:'ltr',name:'Français',lead:'Choisissez un dossier puis le modèle qui vous plaît : votre message nous arrive sur WhatsApp.',pick:'Choisir ce modèle',yes:'Oui, envoyer sur WhatsApp',close:'Retour',
+  ask:'Est-ce bien le modèle que vous voulez ?',no:'Modèle',loading:'Chargement des modèles...',off:"Ce lien n'est plus disponible. Contactez-nous sur WhatsApp.",err:'Chargement impossible. Vérifiez internet puis rouvrez le lien.',
+  foot:'Modèles présentés pour aperçu uniquement, copie interdite.',once:'Ce lien ne s’ouvre qu’une seule fois. Si vous le quittez, il ne marchera plus.',title:t=>'Modèles : '+t,
+  msg:(n,t,s,k)=>`Bonjour, je veux le modèle n° ${n}${s?' (dossier « '+s+' »)':''} du catalogue « ${t} ». (code : ${k})`},
+ en:{dir:'ltr',name:'English',lead:'Pick a folder, then the design you like. Your message reaches us on WhatsApp.',pick:'Choose this design',yes:'Yes, send on WhatsApp',close:'Back',
+  ask:'Is this the design you want?',no:'Design',loading:'Loading designs...',off:'This link is not available now. Contact us on WhatsApp.',err:"Couldn't load. Check your internet and open the link again.",
+  foot:'Designs are shown for preview only. Copying is not allowed.',once:'This link opens only once. If you leave it, it will not work again.',title:t=>t+' designs',
+  msg:(n,t,s,k)=>`Hello, I want design number ${n}${s?' from the "'+s+'" folder':''} in the "${t}" catalogue. (catalogue code: ${k})`}};
 const $=id=>document.getElementById(id);
-let L=localStorage.getItem('catLang')||'ar',cat=null,pics=[],bigN=0;
+let L=localStorage.getItem('catLang')||'ar',cat=null,pics=[],sec=0,bigN=0;
 const id=(location.hash.slice(1)||new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9]/gi,'');
 /* لا حفظ للصور: لا قائمة، لا سحب، لا تحديد */
 for(const ev of['contextmenu','dragstart','selectstart','copy'])document.addEventListener(ev,e=>e.preventDefault());
+const many=()=>cat&&cat.secs&&cat.secs.length>1,secName=p=>many()?cat.secs[p.s||0]:'';
 function langBar(){const b=$('lang');b.textContent='';for(const k of['ar','fr','en']){const x=document.createElement('button');x.textContent=T[k].name;x.className=k===L?'on':'';x.onclick=()=>{L=k;localStorage.setItem('catLang',k);paint()};b.append(x)}}
-function wa(n){const t=T[L],u='https://wa.me/'+cat.wa+'?text='+encodeURIComponent(t.msg(n,cat.title,id));location.href=u}
+function wa(n){const t=T[L],p=pics.find(k=>k.n===n);location.href='https://wa.me/'+cat.wa+'?text='+encodeURIComponent(t.msg(n,cat.title,p?secName(p):'',id))}
 function draw(cv,src){return new Promise(ok=>{const im=new Image();im.onload=()=>{cv.width=im.width;cv.height=im.height;cv.getContext('2d').drawImage(im,0,0);ok()};im.onerror=ok;im.src=src})}
+function secBar(){const b=$('secs');b.textContent='';if(!many()){b.style.display='none';return}b.style.display='flex';
+ cat.secs.forEach((name,i)=>{const x=document.createElement('button'),c=document.createElement('span');x.textContent=name;c.textContent=pics.filter(p=>(p.s||0)===i).length;x.append(c);x.className=i===sec?'on':'';
+  x.onclick=()=>{sec=i;secBar();showSec();scrollTo({top:0,behavior:'smooth'})};b.append(x)})}
+function showSec(){document.querySelectorAll('.d').forEach(d=>d.style.display=!many()||+d.dataset.s===sec?'':'none')}
 function paint(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=t.dir;langBar();
- $('lead').textContent=cat?t.lead+(cat.once?' '+t.once:''):'';$('foot').textContent=cat?t.foot:'';$('bigW').textContent=t.want;$('bigX').textContent=t.close;
+ $('lead').textContent=cat?t.lead+(cat.once?' '+t.once:''):'';$('foot').textContent=cat?t.foot:'';$('bigW').textContent=t.yes;$('bigX').textContent=t.close;$('bigP').textContent=t.ask;
  if(cat){$('title').textContent=t.title(cat.title);document.title=t.title(cat.title);$('brand').textContent=cat.brand||''}
- document.querySelectorAll('.d').forEach(d=>{d.querySelector('.n').textContent=t.no+' '+d.dataset.n;d.querySelector('.want').textContent=t.want})}
-async function show(n){bigN=n;const p=pics.find(k=>k.n===n);if(!p)return;await draw($('bigC'),p.img);$('big').style.display='flex'}
-$('bigX').onclick=()=>{$('big').style.display='none'};$('bigW').onclick=()=>wa(bigN);
+ document.querySelectorAll('.d').forEach(d=>{d.querySelector('.n').textContent=t.no+' '+d.dataset.n;d.querySelector('.pickB').textContent=t.pick});
+ if(bigN){const p=pics.find(k=>k.n===bigN);$('bigH').textContent=t.no+' '+bigN+(p&&secName(p)?' · '+secName(p):'')}}
+async function ask(n){bigN=n;const p=pics.find(k=>k.n===n);if(!p)return;await draw($('bigC'),p.img);paint();$('big').style.display='flex'}
+const closeBig=()=>{$('big').style.display='none';bigN=0};
+$('bigX').onclick=closeBig;$('big').onclick=e=>{if(e.target===$('big'))closeBig()};$('bigW').onclick=()=>wa(bigN);
 async function start(){langBar();$('state').textContent=T[L].loading;
  if(!id){$('state').textContent=T[L].off;return}
  try{const[app,fs]=await Promise.all(['app','firestore-lite'].map(n=>import((/demo/.test(location.search)?'./catalog-demo/firebase-':'https://www.gstatic.com/firebasejs/13.5.0/firebase-')+n+'.js')));
@@ -64,12 +80,13 @@ async function start(){langBar();$('state').textContent=T[L].loading;
   cat=s.data();const q=await fs.getDocs(fs.collection(db,'catalogs',id,'p'));q.forEach(d=>pics.push(d.data()));pics.sort((a,b)=>a.n-b.n);
   /* رابط المرة الواحدة: يُغلق بعد هذه الزيارة */
   if(cat.once)try{await fs.updateDoc(fs.doc(db,'catalogs',id),{used:true,usedAt:Date.now()})}catch(e){}
-  if(cat.once){const end=()=>{$('grid').textContent='';$('big').style.display='none';$('lead').textContent='';$('title').textContent='';pics=[];cat=null;$('state').textContent=T[L].off};document.addEventListener('visibilitychange',()=>{if(document.hidden)end()});addEventListener('pagehide',end)}
-  $('state').textContent='';paint();
-  for(const p of pics){const d=document.createElement('div');d.className='d';d.dataset.n=p.n;
-   const n=document.createElement('div');n.className='n';const cv=document.createElement('canvas');cv.onclick=()=>show(p.n);
-   const b=document.createElement('button');b.className='want';b.onclick=()=>wa(p.n);d.append(n,cv,b);$('grid').append(d);await draw(cv,p.img)}
-  paint()}
+  if(cat.once){const end=()=>{$('grid').textContent='';$('secs').textContent='';closeBig();$('lead').textContent='';$('title').textContent='';pics=[];cat=null;$('state').textContent=T[L].off};document.addEventListener('visibilitychange',()=>{if(document.hidden)end()});addEventListener('pagehide',end)}
+  $('state').textContent='';secBar();
+  for(const p of pics){const d=document.createElement('div');d.className='d';d.dataset.n=p.n;d.dataset.s=p.s||0;
+   const n=document.createElement('div');n.className='n';const cv=document.createElement('canvas');
+   const b=document.createElement('button');b.className='pickB';d.onclick=()=>ask(p.n);d.append(n,cv,b);$('grid').append(d)}
+  showSec();paint();
+  for(const d of document.querySelectorAll('.d')){const p=pics.find(k=>k.n===+d.dataset.n);await draw(d.querySelector('canvas'),p.img)}}
  catch(e){console.warn(e);$('state').textContent=T[L].err}}
 start();
 </script>
