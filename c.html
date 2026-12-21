@@ -32,7 +32,15 @@ h1{font-size:23px;margin:8px 0 4px;text-align:center}
 #big canvas{max-height:58vh;max-width:100%;border-radius:12px;box-shadow:0 4px 18px #0002}
 #big .row{display:flex;gap:8px;width:100%}#big button{flex:1;border:1px solid #ead9de;background:#fff;border-radius:22px;padding:12px 10px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
 #big button.yes{background:#c25b74;border-color:#c25b74;color:#fff;font-weight:600}
-</style></head><body>
+/* كتالوج المشروع: ألوان لمسة خاصة */
+body.biz,body.biz header{background:#fff}body.biz{color:#16264a;font-family:Almarai,system-ui,sans-serif}
+body.biz header{border-bottom:1px solid #ece6d6}body.biz .top b{font-size:18px;font-weight:800;background:linear-gradient(90deg,#b8923e,#e8c77a,#b8923e);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.biz .lang button,body.biz .secs button,body.biz .d,body.biz #big button{border-color:#e7dfcb}
+body.biz .lang button.on,body.biz .secs button.on{background:#16264a;border-color:#16264a;color:#fff}body.biz .secs button.on span{color:#d6b568}
+body.biz .lead,body.biz .foot,body.biz .msg,body.biz #big p{color:#5a6584}body.biz .d .n{border-bottom-color:#f1ecdf}
+body.biz .d .pickB,body.biz #big button.yes{background:linear-gradient(90deg,#d6b568,#e8c77a);color:#16264a;border-color:#d6b568}
+body.biz #big{background:#16264acc}body.biz #big .box{background:#fff}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap"></head><body>
 <header><div class="top"><b id="brand"></b><div class="lang" id="lang"></div></div><div class="secs" id="secs"></div></header>
 <main><h1 id="title"></h1><p class="lead" id="lead"></p><div class="grid" id="grid"></div><p class="msg" id="state"></p><p class="foot" id="foot"></p></main>
 <div id="big" role="dialog" aria-modal="true"><div class="box"><h2 id="bigH"></h2><canvas id="bigC"></canvas><p id="bigP"></p><div class="row"><button class="yes" id="bigW"></button><button id="bigX"></button></div></div></div>
@@ -77,7 +85,7 @@ async function start(){langBar();$('state').textContent=T[L].loading;
   const a=app.initializeApp({apiKey:'AIzaSyDR8TjrKONGnyepjkNjsiJCZXjdvaFgibE',authDomain:'filter-maker-9e1b9.firebaseapp.com',projectId:'filter-maker-9e1b9',appId:'1:458394373254:web:e486dad0dfc72c70ad1507'}),db=fs.getFirestore(a);
   let s;try{s=await fs.getDoc(fs.doc(db,'catalogs',id))}catch(e){s=null}
   if(!s||!s.exists()||!s.data().on||(s.data().once&&s.data().used)){$('state').textContent=T[L].off;return}
-  cat=s.data();const q=await fs.getDocs(fs.collection(db,'catalogs',id,'p'));q.forEach(d=>pics.push(d.data()));pics.sort((a,b)=>a.n-b.n);
+  cat=s.data();if(cat.theme==='biz')document.body.classList.add('biz');const q=await fs.getDocs(fs.collection(db,'catalogs',id,'p'));q.forEach(d=>pics.push(d.data()));pics.sort((a,b)=>a.n-b.n);
   /* رابط المرة الواحدة: يُغلق بعد هذه الزيارة */
   if(cat.once)try{await fs.updateDoc(fs.doc(db,'catalogs',id),{used:true,usedAt:Date.now()})}catch(e){}
   if(cat.once){const end=()=>{$('grid').textContent='';$('secs').textContent='';closeBig();$('lead').textContent='';$('title').textContent='';pics=[];cat=null;$('state').textContent=T[L].off};document.addEventListener('visibilitychange',()=>{if(document.hidden)end()});addEventListener('pagehide',end)}
