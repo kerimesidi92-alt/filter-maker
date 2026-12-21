@@ -499,6 +499,8 @@ function b64(buf){var a=new Uint8Array(buf),bin='';for(var i=0;i<a.length;i+=0x8
 function embedFonts(fams){return fontCss(fams).then(function(css){var bl=(css.match(/@font-face\s*\{[^}]*\}/g)||[]).filter(function(b){var m=b.match(/font-family:\s*['"]?([^;'"]+)/);return m&&fams.indexOf(m[1].trim())>=0});
   return Promise.all(bl.map(function(b){var u=b.match(/url\(([^)]+)\)/);if(!u)return '';var url=u[1].replace(/['"]/g,'');return fetch(url).then(function(r){return r.arrayBuffer()}).then(function(buf){return b.replace(/url\([^)]+\)/,'url(data:font/woff2;base64,'+b64(buf)+')')}).catch(function(){return ''})})).then(function(a){return a.join('')})}).catch(function(){return ''})}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+/* حدود الشعار كما سيُصدَّر، ليبقى بنفس الحجم والمكان على الكرت عند تغيير الحروف */
+function vbNow(){var sv=$('#ed');sv.querySelectorAll('[data-hit],#selbox').forEach(function(x){x.remove()});var b=sv.getBBox(),pad=2,vb=[b.x-pad,b.y-pad,b.width+2*pad,b.height+2*pad];if(S.bgm){var mg=Math.max(vb[2],vb[3])*(S.bgpd==null?3:S.bgpd)/50;vb=[vb[0]-mg,vb[1]-mg,vb[2]+2*mg,vb[3]+2*mg]}draw();return vb}
 function exportPng(){var sv=$('#ed');sv.querySelectorAll('[data-hit],#selbox').forEach(function(x){x.remove()});
   var b=sv.getBBox(),pad=2,c=sv.cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');
   c.querySelectorAll('g.el').forEach(function(g){g.removeAttribute('style');g.removeAttribute('data-k');g.removeAttribute('class');g.removeAttribute('data-cx');g.removeAttribute('data-cy');g.removeAttribute('data-bb')});
@@ -512,15 +514,15 @@ function exportPng(){var sv=$('#ed');sv.querySelectorAll('[data-hit],#selbox').f
      c.insertBefore(rc,(st0?df:st).nextSibling)}
     var url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml'}));
     return new Promise(function(res,rej){var im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');x.drawImage(im,0,0,W,H);
-      wait(250).then(function(){x.clearRect(0,0,W,H);x.drawImage(im,0,0,W,H);URL.revokeObjectURL(url);res({png:cv.toDataURL('image/png'),w:W,h:H,vbw:vb[2]})})};im.onerror=function(){rej(new Error('img'))};im.src=url})})}
+      wait(250).then(function(){x.clearRect(0,0,W,H);x.drawImage(im,0,0,W,H);URL.revokeObjectURL(url);res({png:cv.toDataURL('image/png'),w:W,h:H,vbw:vb[2],vb:vb})})};im.onerror=function(){rej(new Error('img'))};im.src=url})})}
 function inlineImgs(c){return Promise.all([].slice.call(c.querySelectorAll('image')).map(function(im){var h=im.getAttribute('href')||im.getAttributeNS('http://www.w3.org/1999/xlink','href')||'';if(!h||h.slice(0,5)==='data:')return 0;return fetch(h).then(function(r){return r.blob()}).then(function(b){return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){im.setAttribute('href',fr.result);ok();};fr.readAsDataURL(b);});}).catch(function(){});}));}
 function getState(){var k=['scr','a','b','c','n1','n2','dt','cn','cn2','nm','lf','nf','ca','cb','cc','cx','cf','sz','gp','ns','tr','ex','cnT','bgm','bgc','bgt','bgf','bgmet','bglv','bgpd','bgrr','dtH'],o={};k.forEach(function(q){o[q]=S[q]});o.dn=D[S.sel].n;return JSON.parse(JSON.stringify(o))}
 function setState(o){for(var q in o)if(q!=='dn')S[q]=o[q];var i=-1;D.forEach(function(d,j){if(d.n===o.dn)i=j});S.sel=i>=0?i:1;S.step=2;S.se=-1;ui();draw()}
 window.addEventListener('message',function(e){var m=e.data||{};
- if(m.kind==='kerima-mono-init'){if(m.bg){EMBBG=m.bg;S.bg=m.bg}EDIT=!!m.edit;if(m.state)setState(m.state);else{ui();draw()}renderTop();if(EMB)AFD.forEach(function(f){if(!APPORN[f[0]]){APPORN[f[0]]='x';parent.postMessage({kind:'kerima-mono-need',cat:f[0]},'*')}})}
+ if(m.kind==='kerima-mono-init'){if(m.bg){EMBBG=m.bg;S.bg=m.bg}EDIT=!!m.edit;if(m.state)setState(m.state);else{ui();draw()}renderTop();if(EDIT&&m.state)(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){parent.postMessage({kind:'kerima-mono-vb',vb:vbNow()},'*')},300)});if(EMB)AFD.forEach(function(f){if(!APPORN[f[0]]){APPORN[f[0]]='x';parent.postMessage({kind:'kerima-mono-need',cat:f[0]},'*')}})}
  else if(m.kind==='kerima-mono-items'){APPORN[m.cat]=m.items||[];(m.items||[]).forEach(function(o){ORM2[o.nm]=o});ui()}});
 window.sendOut=function(){var bt=$('#sendb'),nt=$('#sendn');if(bt)bt.disabled=true;if(nt)nt.textContent='جارٍ تجهيز الصورة…';
-  exportPng().then(function(r){parent.postMessage({kind:'kerima-mono',png:r.png,w:r.w,h:r.h,vbw:r.vbw,state:getState()},'*');if(bt)bt.disabled=false;if(nt)nt.textContent='تمت الإضافة.'}).catch(function(){if(bt)bt.disabled=false;if(nt)nt.textContent='تعذّر تجهيز الصورة، تأكد من الاتصال وأعد المحاولة.';draw()})};
+  exportPng().then(function(r){parent.postMessage({kind:'kerima-mono',png:r.png,w:r.w,h:r.h,vbw:r.vbw,vb:r.vb,state:getState()},'*');if(bt)bt.disabled=false;if(nt)nt.textContent='تمت الإضافة.'}).catch(function(){if(bt)bt.disabled=false;if(nt)nt.textContent='تعذّر تجهيز الصورة، تأكد من الاتصال وأعد المحاولة.';draw()})};
 if(EMB)parent.postMessage({kind:'kerima-mono-ready'},'*');
 })();
 </script><script>(function(){var d=document;['gesturestart','gesturechange','gestureend'].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault();},{passive:false});});var t=0;d.addEventListener('touchend',function(ev){var n=Date.now();if(n-t<350&&ev.target.closest&&!ev.target.closest('input,textarea,select'))ev.preventDefault();t=n;},{passive:false});})();</script></body></html>
