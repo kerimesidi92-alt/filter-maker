@@ -12,8 +12,15 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 /* التصميم المفتوح للتعديل */
 let editing=null;kget('editing').then(v=>{if(v&&!editing){editing=v;panel()}});
 function setEditing(v){editing=v;kset('editing',v)}
-async function saveEdit(){const list=await userDesigns(),copy=JSON.parse(JSON.stringify(items));
- if(editing.id&&list.some(d=>d.id===editing.id)){if(!await kset('designs',list.map(d=>d.id===editing.id?{...d,items:copy}:d)))return false}
+/* نسخ التصميم نفسه في المجلدات الأخرى: نفس العناصر، وقد تختلف الكتابة فقط (مثل Wedding/Engagement) */
+const sameShape=(a,b)=>{const k=o=>{const r={...o};delete r.text;delete r.tk;delete r.of;delete r.mono;return JSON.stringify(r)};return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((o,i)=>k(o)===k(b[i]))};
+let lastTwins=0;
+async function saveEdit(){const list=await userDesigns(),copy=JSON.parse(JSON.stringify(items));lastTwins=0;
+ if(editing.id&&list.some(d=>d.id===editing.id)){const old=list.find(d=>d.id===editing.id).items,up=new Map();
+  /* التعديل يصل لكل نسخ هذا التصميم في المجلدات الأخرى، مع إبقاء كتابتها الخاصة */
+  for(const d of list)if(d.id!==editing.id&&d.folder!=='المصدَّرة'&&sameShape(d.items,old)){const m=new Map();old.forEach((o,i)=>{const t=d.items[i];if(o.t==='text'&&t&&o.text!==t.text)m.set(o.text,t.text)});
+   up.set(d.id,copy.map(o=>o.t==='text'&&m.has(o.text)?{...o,text:m.get(o.text)}:JSON.parse(JSON.stringify(o))))}
+  if(!await kset('designs',list.map(d=>d.id===editing.id?{...d,items:copy}:up.has(d.id)?{...d,items:up.get(d.id)}:d)))return false;lastTwins=up.size}
  else{const id=Date.now();if(!await kset('designs',[...list,{id,folder:editing.folder,items:copy}]))return false;setEditing({id,folder:editing.folder})}
  return true}
 /* شريط الحفظ يبقى ظاهراً أعلى القائمة مهما نزلتِ */
@@ -21,7 +28,7 @@ function placeBar(){}
 function showBar(){const P=$('panel');$('saveBar')?.remove();P.style.paddingTop='';
  const bar=el('div',{id:'saveBar'}),wide=matchMedia('(min-width:760px)').matches;
  bar.style.cssText=wide?'position:sticky;top:-10px;z-index:3;background:#fff':'flex:none;background:#fff;padding:6px 10px;border-top:1px solid #eee0e4';
- if(editing&&items.length){const say=el('span',{role:'status'});bar.append(row(btn('💾 احفظي التعديل على نفس التصميم',async()=>{say.textContent=await saveEdit()?'✓ حُفظ':'تعذر الحفظ'},'p'),say))}
+ if(editing&&items.length){const say=el('span',{role:'status'});bar.append(row(btn('💾 احفظي التعديل على نفس التصميم',async()=>{say.textContent=await saveEdit()?(lastTwins?'✓ حُفظ هنا وفي '+lastTwins+' نسخة في المجلدات الأخرى':'✓ حُفظ'):'تعذر الحفظ'},'p'),say))}
  if(bg)bar.append(row(btn('✕ أزيلي صورة المعاينة',()=>{bg=null;draw();panel()},'p')));
  if(!bar.childNodes.length){if(!wide)try{fit();draw()}catch(e){}return}
  if(wide)P.prepend(bar);else{P.parentNode.insertBefore(bar,P);try{fit();draw()}catch(e){}}}
