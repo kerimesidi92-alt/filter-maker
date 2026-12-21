@@ -3,9 +3,9 @@
 (()=>{
 const VER='13.5.0',BASE='https://www.gstatic.com/firebasejs/'+VER+'/firebase-';
 const CONFIG={apiKey:'AIzaSyDR8TjrKONGnyepjkNjsiJCZXjdvaFgibE',authDomain:'filter-maker-9e1b9.firebaseapp.com',projectId:'filter-maker-9e1b9',appId:'1:458394373254:web:e486dad0dfc72c70ad1507'};
-const KEYS=['designs','folders','hidden','myorn','mypics','fonts','names'],LONG=2000,PART=900000,MARK='\u0001blob:';
-/* d تصميم، f مجلد، h قالب محذوف، o زخرفة، p صورة، t خط */
-const LISTS={d:['designs',v=>v.id],f:['folders',v=>v],h:['hidden',v=>v],o:['myorn',v=>v.id],p:['mypics',v=>v.id],t:['fonts',v=>v.name]};
+const KEYS=['designs','folders','hidden','myorn','mypics','fonts','names','trash'],LONG=2000,PART=900000,MARK='\u0001blob:';
+/* d تصميم، f مجلد، h قالب محذوف، o زخرفة، p صورة، t خط، x تصميم في المحذوفات */
+const LISTS={d:['designs',v=>v.id],f:['folders',v=>v],h:['hidden',v=>v],o:['myorn',v=>v.id],p:['mypics',v=>v.id],t:['fonts',v=>v.name],x:['trash',v=>v.id]};
 const rawSet=kset;let touched=0,running=false,again=false,timer=0,last=0,user=null,F=null,state='out',why='';
 
 const hex=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
