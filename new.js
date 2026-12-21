@@ -110,6 +110,9 @@ ASSETS.unshift(['ثريات',[...['chand-gold','chand-silver','chand-small','cha
 /* خطوط وزخارف فاصلة في «زهور وزخارف» */
 ASSETS.unshift(['خطوط وزخارف فاصلة',Array.from({length:55},(_,i)=>{const n='d'+String(i+1).padStart(2,'0');return['lib/dividers/'+n+'.webp','lib/dividers/t/'+n+'.webp']})]);
 
+/* نصوص المناسبات في «زهور وزخارف» */
+ASSETS.unshift(['نصوص المناسبات',Array.from({length:57},(_,i)=>{const n='p'+String(i+1).padStart(2,'0');return['lib/phrases/'+n+'.webp','lib/phrases/t/'+n+'.webp']})]);
+
 /* «صوري»: صور تأتي من ملف تستورده صاحبة التطبيق، وتبقى في جهازها فقط */
 async function showPics(){const list=await kget('mypics')||[];if(ASSETS[0]?.[0]==='صوري')ASSETS.shift();if(list.length)ASSETS.unshift(['صوري',list.map(p=>[p.src,p.src])])}
 showPics();
