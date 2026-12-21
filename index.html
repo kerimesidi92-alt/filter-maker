@@ -432,12 +432,13 @@ function elsPanel(P){P.append(H('كل العناصر (الأمامي أولاً)
   const r=el('div',{},pickIt,btn('✕',()=>{items.splice(items.indexOf(o),1);done();panel()}));r.lastChild.ariaLabel='حذف';r.style.cssText='display:flex;gap:6px;margin:5px 0;align-items:center';P.append(r)})}
 $('els').onclick=()=>{sel=null;tab='els';folder=null;grp=null;panel();fit();draw()};
 function splitNames(){const o=sel,parts=o.text.split(/\s*(?:\n|&|\s و \s*|\sو\s)\s*/).map(t=>t.trim()).filter(Boolean);if(parts.length<2)return alertBox('اكتبي الاسمين وبينهما و أو &');const ar=/[\u0600-\u06ff]/.test(o.text);items.splice(items.indexOf(o),1);parts.forEach((p,i)=>items.push({...o,text:p,x:540+(ar?-1:1)*(i-(parts.length-1)/2)*480}));sel=null;tab='add';done();load();panel()}
-function openMono(){const f=$('mono');f.style.display='block';if(!f.getAttribute('src'))f.src='monogram.html?v=3';else f.contentWindow.postMessage({kind:'kerima-mono-init'},location.origin)}
+/* المونوغرام يحفظ حروفه (mg) فيعود إليها عند اللمس، مثل التقويم */let monoItem=null;function monoInit(){$('mono').contentWindow.postMessage({kind:'kerima-mono-init',edit:!!monoItem,state:monoItem&&monoItem.mg||null},location.origin)}
+function openMono(o){monoItem=o&&o.t==='img'?o:null;const f=$('mono');f.style.display='block';if(!f.getAttribute('src'))f.src='monogram.html?v=3';else monoInit()}
 addEventListener('message',async e=>{const f=$('mono');if(e.source!==f.contentWindow||e.origin!==location.origin)return;const m=e.data||{};
- if(m.kind==='kerima-mono-ready')f.contentWindow.postMessage({kind:'kerima-mono-init'},location.origin);
+ if(m.kind==='kerima-mono-ready')monoInit();
  else if(m.kind==='kerima-mono-need'){const rc=['14','16','18','20','22','23','34','35','36'].includes(m.cat);Promise.all((HER[m.cat]||[]).map(([nm,d])=>loadImg(d).then(i=>({nm,d,w:i.naturalWidth,h:i.naturalHeight,rc}),()=>null))).then(a=>f.contentWindow.postMessage({kind:'kerima-mono-items',cat:m.cat,items:a.filter(Boolean)},location.origin))}
  else if(m.kind==='kerima-mono-close')f.style.display='none';
- else if(m.kind==='kerima-mono'&&String(m.png).startsWith('data:image/png')){await loadImg(m.png);img(m.png);f.style.display='none';add(I(m.png,540,500,560))}});
+ else if(m.kind==='kerima-mono'&&String(m.png).startsWith('data:image/png')){await loadImg(m.png);img(m.png);f.style.display='none';if(monoItem&&items.includes(monoItem)){snap();monoItem.src=m.png;monoItem.mg=m.state||null;done();panel()}else add(I(m.png,540,500,560,m.state?{mg:m.state}:{}))}});
 function read(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)})}
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 async function shrink(src){const i=await loadImg(src),k=Math.min(1,1400/Math.max(i.width,i.height)),t=el('canvas',{width:Math.round(i.width*k),height:Math.round(i.height*k)});t.getContext('2d').drawImage(i,0,0,t.width,t.height);const out=t.toDataURL('image/png');await loadImg(out);return out}
@@ -471,4 +472,4 @@ async function keepTwo(){if(!NM.mono||await kget('kept2'))return;const list=awai
  if(typeof upgradeNames==='function')await upgradeNames();
  snap();panel();fit();load();document.fonts.ready.then(()=>draw())})();
 </script><script src="spark.js?v=2"></script><script src="new.js?v=10"></script>
-<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=7"></script><script src="orn.js?v=8"></script><script src="cal.js?v=4"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="nav.js?v=2"></script><script src="sync.js?v=4"></script><script src="fixes.js?v=4"></script><script src="icons.js?v=1"></script></body></html>
+<script src="anim.js?v=6"></script><script src="names.js?v=15"></script><script src="ux.js?v=7"></script><script src="orn.js?v=8"></script><script src="cal.js?v=5"></script><script src="split.js?v=7"></script><script src="engage.js?v=8"></script><script src="qiran.js?v=10"></script><script src="nav.js?v=2"></script><script src="sync.js?v=4"></script><script src="fixes.js?v=4"></script><script src="icons.js?v=1"></script></body></html>

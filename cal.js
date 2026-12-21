@@ -10,6 +10,8 @@ addEventListener('message',async e=>{const f=$('cal');if(e.source!==f.contentWin
   if(calItem&&items.includes(calItem)){snap();calItem.src=m.png;calItem.cal=m.state;done();panel()}else add(I(m.png,540,1500,500,{cal:m.state}))}});
 const _panelC=panel;panel=function(){_panelC();
  if(!sel){const m=[...$('panel').querySelectorAll('button')].find(b=>b.textContent==='المونوغرام');m?.after(btn('📅 تقويم',()=>openCal()))}
- if(sel?.cal)$('panel').prepend(row(btn('🗓 عدّلي التقويم (التاريخ، اللغة، الخلفية)',()=>openCal(sel),'p')))};
+ if(sel?.cal)$('panel').prepend(row(btn('🗓 عدّلي التقويم (التاريخ، اللغة، الخلفية)',()=>openCal(sel),'p')))
+ if(sel?.mg)$('panel').prepend(row(btn('عدّلي حروف المونوغرام',()=>openMono(sel),'p')));
+ else if(sel&&sel.t==='img'&&!sel.cal&&String(sel.src).startsWith('data:image/png'))$('panel').prepend(row(btn('اصنعي مونوغراماً مكان هذه الصورة',()=>openMono(sel))))};
 /* لمسة على التقويم (بدون سحب) تفتحه مباشرة لتغيير التاريخ؛ المكان والحجم يبقيان */
-const _upC=c.onpointerup;c.onpointerup=e=>{const d=drag,o=d&&d.mode==='move'&&!d.go&&d.o.cal&&pts.size===1?d.o:null;_upC(e);if(o)openCal(o)};
+const _upC=c.onpointerup;c.onpointerup=e=>{const d=drag,o=d&&d.mode==='move'&&!d.go&&(d.o.cal||d.o.mg)&&pts.size===1?d.o:null;_upC(e);if(o)(o.cal?openCal:openMono)(o)};
