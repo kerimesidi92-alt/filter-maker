@@ -97,27 +97,31 @@ async function applyLocal(raw,got){const changed=new Set();
  const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))panel();
  draw()}
 
-async function run(){if(!user)return;if(running){again=true;return}running=true;say('busy');
+let dirty=false;
+async function run(){if(!user)return;if(running){again=true;return}running=true;dirty=false;say('busy');
  try{if(!await DB)throw new Error('storage');do{again=false;await syncOnce()}while(again&&user);last=Date.now();say('ok')}
  catch(e){console.warn('sync',e);
   if(e&&e.code==='permission-denied'){say('err','هذا الحساب غير مسموح له. ادخلي بحساب Google الذي أنشأنا به Firebase.');await F.auth.signOut(F.a)}
   else say('err',navigator.onLine?'تعذرت المزامنة الآن. تصاميمك باقية في هذا الجهاز.':'لا يوجد إنترنت. ستتم المزامنة عند عودته.')}
  finally{running=false}}
 const later=ms=>{clearTimeout(timer);timer=setTimeout(run,ms)};
-kset=async function(k,v){const out=await rawSet(k,v);if(KEYS.includes(k)){touched++;if(user)later(2500)}return out};
-addEventListener('online',()=>later(500));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>20000)later(300)});
+kset=async function(k,v){const out=await rawSet(k,v);if(KEYS.includes(k)){touched++;if(user){dirty=true;say(state)}}return out};
+/* الحفظ في الجهاز فوري؛ الإرسال إلى السحابة بزر «زامني» أو كل 5 دقائق إن وُجد تغيير، أو عند مغادرة الصفحة */
+setInterval(()=>{if(user&&dirty&&!running&&navigator.onLine)run()},300000);
+addEventListener('pagehide',()=>{if(user&&dirty&&!running)run()});
+addEventListener('online',()=>{if(dirty)later(500)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(user&&dirty&&!running)run()}else if(Date.now()-last>20000)later(300)});
 
 /* الزر في الأعلى */
 const button=el('button',{id:'cloud',type:'button'},'☁ دخول');$('undo').before(button);
-function say(s,text=''){state=s;why=text;button.textContent=s==='out'?'☁ دخول':s==='busy'?'☁ …':s==='ok'?'☁ ✓':'☁ !';button.title=text;
+function say(s,text=''){state=s;why=text;button.textContent=s==='out'?'☁ دخول':s==='busy'?'☁ …':s==='ok'?(dirty?'☁ زامني':'☁ ✓'):'☁ !';button.title=text;
  const note=$('cloudNote');if(note)note.textContent=words()}
-const words=()=>state==='ok'?'✓ كل تصاميمك محفوظة في حسابك. افتحي التطبيق في أي جهاز وادخلي بنفس الحساب.':state==='busy'?'جار الحفظ… '+why+' — أبقي التطبيق مفتوحاً.':why||'ادخلي بحساب Google لتُحفظ تصاميمك وتظهر في كل أجهزتك.';
+const words=()=>state==='ok'&&dirty?'يوجد تعديلات محفوظة في هذا الجهاز لم تُرسل بعد. اضغطي «زامني» أو انتظري 5 دقائق.':state==='ok'?'✓ كل تصاميمك محفوظة في حسابك. افتحي التطبيق في أي جهاز وادخلي بنفس الحساب.':state==='busy'?'جار الحفظ… '+why+' — أبقي التطبيق مفتوحاً.':why||'ادخلي بحساب Google لتُحفظ تصاميمك وتظهر في كل أجهزتك.';
 function sheet(){$('msg').textContent='';const note=el('p',{id:'cloudNote',role:'status'},words());$('prev').textContent='';$('prev').append(note);
  if(user)$('prev').append(el('p',{dir:'ltr'},user.email||''),row(btn('زامني الآن',()=>{forceFull=true;run()},'p'),btn('خروج',async()=>{await F.auth.signOut(F.a);sheet()})));
  $('sheet').style.display='block'}
 button.onclick=()=>{
- if(user)return sheet();
+ if(user){if(dirty&&!running){run();return}return sheet()}
  if(!F){alertBox('تعذر تحميل خدمة الدخول. تأكدي من الإنترنت ثم أعيدي فتح التطبيق.');return}
  const g=new F.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
  F.auth.signInWithPopup(F.a,g).then(()=>sheet(),e=>{if(!/popup-closed|cancelled-popup/.test(e.code||''))alertBox('تعذر الدخول. جرّبي من Safari أو Chrome. ('+(e.code||e.message)+')')})};
