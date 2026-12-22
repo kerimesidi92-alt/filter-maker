@@ -67,8 +67,11 @@ function scrub(list,names){if(!names.length)return list;const esc=w=>w.replace(/
  return list.map(o=>{if(o.t!=='text'||o.mono||typeof o.text!=='string')return o;let t=o.text;
   for(const[w,who]of names)t=t.replace(new RegExp('(^|[^\\p{L}])'+esc(w)+'(?=$|[^\\p{L}])','giu'),(m,a)=>a+who);
   return t===o.text?o:{...o,text:t}})}
+/* الحروف الكبيرة (الأحرف الأولى والمونوغرام) تبقى كما في التصميم، فهي ليست أسماء ولا تصلح «ف ف» مكانها */
+const KEEP=['{I1}','{I2}','{M1}','{M2}','{L1}','{L2}'];
 function anon(list){const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM,names=realNames({...all,...Object.assign({},...list.map(o=>o.nm||{}))});
- NM={...all,...ANON};try{return scrub(fresh(clean,true,{orn:true}),names)}catch(e){return scrub(list,names)}finally{NM=all}}
+ const keep={};for(const k of KEEP)try{const v=TOKEN[k]();keep[k]=TOKEN[k];TOKEN[k]=()=>v}catch(e){}
+ NM={...all,...ANON};try{return scrub(fresh(clean,true,{orn:true}),names)}catch(e){return scrub(list,names)}finally{NM=all;Object.assign(TOKEN,keep)}}
 /* صورة العرض: صغيرة، على خلفية داكنة، وعليها علامة مائية في كل مكان */
 async function preview(list,brand,tel){await prepare(list);const t=el('canvas',{width:W,height:H}),g=t.getContext('2d');
  g.fillStyle='#000';g.fillRect(0,0,W,H);
