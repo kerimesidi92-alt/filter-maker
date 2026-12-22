@@ -108,7 +108,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
  const picks=folderPicks(secs,say_,'المجلدات التي يراها الزبون');
  const[tl,ti]=field('اسم المناسبة كما يراه الزبون',niceName(f),'مثلاً: الزواج');
  const SKIP=/^(كل التصاميم|المصدَّرة|عام|new|متحركة|الرجوع|تصاميم من صوري|للتعديل|بلا عبارة)$/i;
- const occ=[...new Set([...FOLDERS,...await userFolders()].map(x=>String(x).split(' › ')[0].trim()).filter(x=>x&&!SKIP.test(x)))];
+ const hidO=await hiddenB(),occ=[...new Set([...FOLDERS,...await userFolders()].filter(x=>!hidO.includes('#folder:'+x)).map(x=>String(x).split(' › ')[0].trim()).filter(x=>x&&!SKIP.test(x)&&!x.includes(' - ')&&!hidO.includes('#folder:'+x)))];
  const occB=occ.map(n=>{const b=btn(n,()=>{ti.value=n;occB.forEach(x=>x.className=x===b?'on':'')});if(n===ti.value)b.className='on';return b});
  ti.oninput=()=>occB.forEach(x=>x.className=x.textContent===ti.value.trim()?'on':'');
  const occRow=el('div',{className:'pick'},...occB);
