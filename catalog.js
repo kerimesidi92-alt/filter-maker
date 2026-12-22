@@ -3,6 +3,7 @@
 (()=>{
 const BASE=window.CAT_BASE||'https://www.gstatic.com/firebasejs/13.5.0/firebase-';
 const PAGE=location.origin+location.pathname.replace(/[^/]*$/,'')+(window.CAT_BASE?'c.html?demo#':'c.html#');
+const BIZPAGE=window.CAT_BASE?PAGE.replace('c.html?demo#','k-test.html?demo#'):'https://lamsakhasa.com/k/#',pageFor=biz=>biz?BIZPAGE:PAGE;
 const W=432,H=768;
 const cnt=n=>n===1?'تصميم واحد':n===2?'تصميمان':n>=3&&n<=10?n+' تصاميم':n+' تصميماً';
 let FB=null;
@@ -145,7 +146,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
    done_(id,title,once,list.length)}
   catch(e){console.warn('catalog',e);go.disabled=false;say.className='note err';
    say.textContent=e&&e.code==='permission-denied'?'Firebase لم يسمح بعد بالكتالوج. افتحي «الأرقام والإعدادات» واتبعي خطوة Firebase مرة واحدة.':'تعذر صنع الرابط. تأكدي من الإنترنت وجرّبي مرة أخرى.'}}
- function done_(id,title,once,total){const url=PAGE+id;
+ function done_(id,title,once,total){const url=pageFor(who==='app')+id;
   open(back(),el('h2',{},'الرابط جاهز'),el('div',{className:'card'},el('p',{className:'note'},'كتالوج «'+title+'»، '+cnt(total)+(once?'، يُفتح مرة واحدة فقط.':'.')),el('div',{className:'link'},url),
    el('div',{className:'pick'},btn('انسخي الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='نُسخ'}catch(err){e.target.textContent='انسخيه يدوياً من فوق'}},'p'),
     btn('أرسليه',()=>{if(navigator.share)navigator.share({title,url}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(url))}),
@@ -228,7 +229,7 @@ async function linksSheet(focusNums,only){const set=await getSet(),u=await me();
   if(biz.length&&only!=='me'){list.append(el('h3',{},'روابط كتالوج المشروع'));for(const r of biz)list.append(linkCard(r))}
   if(mine.length&&only!=='app'){list.append(el('h3',{},'روابط كتالوجي الخاص'));for(const r of mine)list.append(linkCard(r))}}
  catch(e){list.textContent='';list.append(el('p',{className:'note err'},e&&e.code==='permission-denied'?'أكملي خطوة Firebase أدناه أولاً.':'تعذر تحميل الروابط الآن.'));if(e&&e.code==='permission-denied')rbox.append(el('h3',{},'خطوة Firebase (مرة واحدة فقط)'),rulesCard(u))}}
-function linkCard(r){const{fs,db}=FB,url=PAGE+r.id,d=new Date(r.t),c=el('div',{className:'card'});
+function linkCard(r){const{fs,db}=FB,url=pageFor(r.theme==='biz')+r.id,d=new Date(r.t),c=el('div',{className:'card'});
  const live=r.on&&!(r.once&&r.used),state=el('p',{className:'note'},(live?'يعمل':r.on?'فُتح مرة وتوقف':'متوقف')+(r.once?' · مرة واحدة':'')+' · '+cnt(r.n)+' · واتساب '+r.wa+' · '+d.toLocaleDateString('ar'));
  if(!live)c.classList.add('off');
  const tg=btn(live?'إيقاف الرابط':'تشغيل الرابط',async()=>{try{const v=live?{on:false}:{on:true,used:false};await fs.updateDoc(fs.doc(db,'catalogs',r.id),v);Object.assign(r,v);c.replaceWith(linkCard(r))}catch(e){state.textContent='تعذر التغيير الآن.'}});
