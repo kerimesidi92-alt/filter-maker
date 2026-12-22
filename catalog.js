@@ -243,7 +243,13 @@ function linkCard(r){const{fs,db}=FB,url=PAGE+r.id,d=new Date(r.t),c=el('div',{c
   el('div',{className:'pick'},btn('انسخي الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='نُسخ'}catch(err){}}),btn('افتحيه',()=>window.open(url,'_blank')),tg),
   el('label',{},'الزبون اختار رقماً؟'),num,row(find),where);return c}
 function rulesCard(u){const uid=u?u.uid:'ادخلي أولاً ليظهر رقم حسابك هنا';
- const rules=`    match /catalogs/{c} {
+ const rules=`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /catalogs/{c} {
       allow get: if (resource.data.on == true && !(resource.data.get('once', false) == true && resource.data.get('used', false) == true)) || (request.auth != null && request.auth.uid == '${uid}');
       allow list, create, delete: if request.auth != null && request.auth.uid == '${uid}';
       allow update: if (request.auth != null && request.auth.uid == '${uid}') || (resource.data.on == true && resource.data.get('once', false) == true && resource.data.get('used', false) != true && request.resource.data.used == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt']));
@@ -254,9 +260,11 @@ function rulesCard(u){const uid=u?u.uid:'ادخلي أولاً ليظهر رقم
       match /own/{d} {
         allow read, write: if request.auth != null && request.auth.uid == '${uid}';
       }
-    }`;
+    }
+  }
+}`;
  const t=el('textarea',{className:'rules f',readOnly:true,value:rules});
  return el('div',{className:'card'},el('p',{className:'note'},'حتى يفتح الزبون الرابط دون حساب، يجب أن يسمح Firebase بقراءة الكتالوج فقط. هذا لا يفتح تصاميمك ولا أي شيء آخر في حسابك.'),
-  el('p',{className:'note'},'في موقع Firebase: Firestore Database ثم Rules. الصقي هذا النص قبل آخر قوسين «}» في الصفحة، ثم Publish.'),t,
+  el('p',{className:'note'},'في موقع Firebase: Firestore Database ثم Rules. احذفي كل ما في الصندوق، والصقي هذا النص مكانه، ثم Publish. النص فيه حفظ تصاميمك كما هو، وفيه الكتالوج.'),t,
   row(btn('انسخي النص',async e=>{try{await navigator.clipboard.writeText(rules);e.target.textContent='نُسخ'}catch(err){t.select()}})))}
 })();
