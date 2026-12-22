@@ -38,8 +38,17 @@ const niceName=f=>f.replace(/ › الكل$/,'').replace(/ › /g,' - ');
 
 /* في الكتالوج وصور الإرسال فقط: كل اسم حقيقي يصير «فلان» أو «فلانة» بالعربية. التصميم في التطبيق لا يتغير */
 const ANON={a1:'فلان',a2:'فلانة',s1:'فلان',s2:'فلانة',f1:'فلان فلان فلان',f2:'فلانة فلان فلان'};
-function anon(list){const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM;
- NM={...all,...ANON};try{return fresh(clean,true,{orn:true})}catch(e){return list}finally{NM=all}}
+/* أسماء مكتوبة نصاً عادياً (بالعربية أو اللاتينية) تتحول أيضاً إلى فلان/فلانة */
+const STOP=new Set(['ولد','بنت','بن','ال','و','ould','mint','ben','bint','el','al','de','the','and','mr','mrs']);
+function realNames(nm){const out=[];for(const[k,v]of Object.entries(nm||{})){if(typeof v!=='string'||!/[12]$/.test(k)||/^(data:|https?:)/.test(v))continue;
+  const who=/2$/.test(k)?'فلانة':'فلان';for(const w of v.split(/[\s&,.|]+/))if(w.length>=2&&!STOP.has(w.toLowerCase()))out.push([w,who])}
+ const seen=new Set();return out.filter(([w])=>{const l=w.toLowerCase();if(seen.has(l))return false;seen.add(l);return true}).sort((a,b)=>b[0].length-a[0].length)}
+function scrub(list,names){if(!names.length)return list;const esc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ return list.map(o=>{if(o.t!=='text'||o.mono||typeof o.text!=='string')return o;let t=o.text;
+  for(const[w,who]of names)t=t.replace(new RegExp('(^|[^\\p{L}])'+esc(w)+'(?=$|[^\\p{L}])','giu'),(m,a)=>a+who);
+  return t===o.text?o:{...o,text:t}})}
+function anon(list){const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM,names=realNames({...all,...Object.assign({},...list.map(o=>o.nm||{}))});
+ NM={...all,...ANON};try{return scrub(fresh(clean,true,{orn:true}),names)}catch(e){return scrub(list,names)}finally{NM=all}}
 /* صورة العرض: صغيرة، على خلفية داكنة، وعليها علامة مائية في كل مكان */
 async function preview(list,mark){await prepare(list);const t=el('canvas',{width:W,height:H}),g=t.getContext('2d');
  const bgG=g.createLinearGradient(0,0,0,H);bgG.addColorStop(0,'#000');bgG.addColorStop(1,'#000');g.fillStyle=bgG;g.fillRect(0,0,W,H);
