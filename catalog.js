@@ -39,10 +39,11 @@ const niceName=f=>f.replace(/ › الكل$/,'').replace(/ › /g,' - ');
 /* في الكتالوج وصور الإرسال فقط: كل اسم حقيقي يصير «فلان» أو «فلانة» بالعربية. التصميم في التطبيق لا يتغير */
 const ANON={a1:'فلان',a2:'فلانة',s1:'فلان',s2:'فلانة',f1:'فلان فلان فلان',f2:'فلانة فلان فلان'};
 /* أسماء مكتوبة نصاً عادياً (بالعربية أو اللاتينية) تتحول أيضاً إلى فلان/فلانة */
+const EXTRA=[['MARYAM','فلانة'],['مريم','فلانة']];
 const STOP=new Set(['ولد','بنت','بن','ال','و','ould','mint','ben','bint','el','al','de','the','and','mr','mrs']);
 function realNames(nm){const out=[];for(const[k,v]of Object.entries(nm||{})){if(typeof v!=='string'||!/[12]$/.test(k)||/^(data:|https?:)/.test(v))continue;
   const who=/2$/.test(k)?'فلانة':'فلان';for(const w of v.split(/[\s&,.|]+/))if(w.length>=2&&!STOP.has(w.toLowerCase()))out.push([w,who])}
- const seen=new Set();return out.filter(([w])=>{const l=w.toLowerCase();if(seen.has(l))return false;seen.add(l);return true}).sort((a,b)=>b[0].length-a[0].length)}
+ out.push(...EXTRA);const seen=new Set();return out.filter(([w])=>{const l=w.toLowerCase();if(seen.has(l))return false;seen.add(l);return true}).sort((a,b)=>b[0].length-a[0].length)}
 function scrub(list,names){if(!names.length)return list;const esc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  return list.map(o=>{if(o.t!=='text'||o.mono||typeof o.text!=='string')return o;let t=o.text;
   for(const[w,who]of names)t=t.replace(new RegExp('(^|[^\\p{L}])'+esc(w)+'(?=$|[^\\p{L}])','giu'),(m,a)=>a+who);
@@ -141,7 +142,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
 
 /* صور للإرسال (مثل «مرة واحدة» في واتساب): كل صورة فيها 6 تصاميم مرقمة، تُصنع من التصاميم الحالية بضغطة */
 const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5],60:[10,6],100:[10,10]};
-async function sheetCanvas(cards,from,title,brand,biz,per,tel){const[cols,rows]=LAY[per]||LAY[20],SW=per<=6?1080:2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
+async function sheetCanvas(cards,from,title,brand,biz,per,tel){const cols=(LAY[per]||LAY[20])[0],rows=Math.max(1,Math.ceil(cards.length/cols)),SW=per<=6?1080:2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
   BAR=Math.max(44,Math.round(CW*.27)),DH=CW*16/9,HEAD=Math.round(SW*.1),SH=Math.round(HEAD+GAP+rows*(BAR+DH+GAP)),t=el('canvas',{width:SW,height:SH}),g=t.getContext('2d'),k=SW/1080;
  await document.fonts.load('700 40px Almarai','ا').catch(()=>{});
  g.fillStyle=biz?'#ffffff':'#fbf7f5';g.fillRect(0,0,SW,SH);g.textBaseline='middle';
@@ -162,13 +163,13 @@ async function sheetCanvas(cards,from,title,brand,biz,per,tel){const[cols,rows]=
  return t}
 async function photoSheet(g,biz){const f=g||folder,set=await getSet(),secs=await gather(g);
  if(!secs.length){alertBox('لا توجد تصاميم في هذا المجلد.');return}
- let per=20;const info=el('p',{className:'note'}),say_=()=>{const n=secs.filter(x=>x.on).reduce((t,x)=>t+Math.ceil(x.cards.length/per),0);info.textContent='ستُصنع '+n+' صورة، في كل صورة '+per+' تصميماً بأرقامها. الأسماء فيها «فلان» و«فلانة»، وتصميمك في التطبيق لا يتغير. أرسليها في واتساب كصور «عرض مرة واحدة».'};
+ let per=20;const info=el('p',{className:'note'}),say_=()=>{const n=secs.filter(x=>x.on).reduce((t,x)=>t+Math.ceil(x.cards.length/per),0);info.textContent='ستُصنع '+n+' صورة، في كل صورة '+per+' تصميماً على الأكثر بأرقامها، والمجلد الأكبر يُقسم على الصور بالتساوي. الأسماء فيها «فلان» و«فلانة»، وتصميمك في التطبيق لا يتغير. أرسليها في واتساب كصور «عرض مرة واحدة».'};
  const perB=Object.keys(LAY).map(Number).map(v=>{const b=btn(String(v),()=>{per=v;perB.forEach(x=>x.className=x===b?'on':'');say_()});if(v===per)b.className='on';return b});say_();
  const say=el('p',{className:'note',role:'status'}),bar=el('div',{className:'bar'},el('i')),go=btn('اصنعي الصور',()=>build(),'p');bar.style.display='none';
  open(back(),el('h2',{},biz?'صور المشروع (لمسة خاصة)':'صوري الخاصة'),el('div',{className:'card'},info,folderPicks(secs,say_,'المجلدات'),el('label',{},'عدد التصاميم في الصورة'),el('div',{className:'pick'},...perB)),row(go),bar,say);
  async function build(){const use=secs.filter(x=>x.on);if(!use.length){say.textContent='اختاري مجلداً واحداً على الأقل.';return}
   const brand=biz?(set.brand||'لمسة خاصة'):(set.myBrand||''),jobs=[],w8=String((biz?set.waApp:set.waMe)||'').slice(-8),tel=w8.length===8?w8.replace(/(\d\d)(?=\d)/g,'$1 '):'';let n=1;
-  for(const x of use)for(let i=0;i<x.cards.length;i+=per){jobs.push({name:x.name,cards:x.cards.slice(i,i+per),from:n});n+=Math.min(per,x.cards.length-i)}
+  for(const x of use){const parts=Math.ceil(x.cards.length/per),size=Math.ceil(x.cards.length/parts);for(let i=0;i<x.cards.length;i+=size){jobs.push({name:x.name,cards:x.cards.slice(i,i+size),from:n});n+=Math.min(size,x.cards.length-i)}}
   go.disabled=true;bar.style.display='block';const files=[],shows=el('div',{className:'prev'});shows.style.gridTemplateColumns='repeat(auto-fill,minmax(150px,1fr))';
   for(let j=0;j<jobs.length;j++){say.textContent='جار صنع الصور '+(j+1)+' / '+jobs.length;bar.firstChild.style.width=((j+1)/jobs.length*100)+'%';
    const c=await sheetCanvas(jobs[j].cards,jobs[j].from,jobs[j].name,brand,biz,per,tel),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
