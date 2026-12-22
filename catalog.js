@@ -153,9 +153,12 @@ async function sheetCanvas(cards,from,title,brand,biz,per,tel){const[cols,rows]=
   const list=anon(cards[i].list);await prepare(list);
   g.save();g.beginPath();g.roundRect(x,y+BAR,CW,DH,[0,0,r,r]);g.clip();g.fillStyle='#000';g.fillRect(x,y+BAR,CW,DH);
   g.translate(x,y+BAR);g.scale(CW/1080,DH/1920);list.forEach(o=>{try{one(g,o)}catch(e){}});g.restore();
-  if(tel||brand){const mk=[tel&&tel.replace(/(\d+)/g,'\u200E$1\u200E'),brand].filter(Boolean).join('   ');g.save();g.beginPath();g.rect(x,y+BAR,CW,DH);g.clip();g.translate(x+CW/2,y+BAR+DH/2);g.rotate(-Math.PI/6);
-   g.fillStyle='rgba(255,255,255,.22)';g.font='600 '+Math.max(7,CW*.044)+'px Almarai,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.direction='ltr';
-   const line=(mk+'   ·   ').repeat(6),step=DH*.096;for(let i=0,yy=-DH;yy<=DH;i++,yy+=step)g.fillText(line,(i%2)*CW*.14,yy);g.restore()}}
+  if(tel||brand){const parts=[tel,brand].filter(Boolean);g.save();g.beginPath();g.rect(x,y+BAR,CW,DH);g.clip();g.translate(x+CW/2,y+BAR+DH/2);g.rotate(-Math.PI/6);
+   g.fillStyle='rgba(255,255,255,.22)';g.font='600 '+Math.max(7,CW*.044)+'px Almarai,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';
+   const gap=CW*.09,ws=parts.map(p=>{g.direction=/[\u0600-\u06ff]/.test(p)?'rtl':'ltr';return g.measureText(p).width}),step=DH*.096,L=DH*1.2;
+   for(let i=0,yy=-DH;yy<=DH;i++,yy+=step){let xx=-L+(i%2)*CW*.14,k=0;while(xx<L){const p=parts[k%parts.length],w=ws[k%parts.length];
+     if(/[\u0600-\u06ff]/.test(p)){g.direction='rtl';g.textAlign='right';g.fillText(p,xx+w,yy)}else{g.direction='ltr';g.textAlign='left';g.fillText(p,xx,yy)}xx+=w+gap;k++}}
+   g.restore()}}
  return t}
 async function photoSheet(g,biz){const f=g||folder,set=await getSet(),secs=await gather(g);
  if(!secs.length){alertBox('لا توجد تصاميم في هذا المجلد.');return}
