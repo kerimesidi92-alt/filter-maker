@@ -90,13 +90,14 @@ function addButton(){const des=document.querySelector('#panel .des');if(!des||do
  const rowEl=des.parentNode&&[...des.parentNode.children].find(e=>e.classList&&e.classList.contains('row'));if(!rowEl)return;
  const box=catRows(undefined,'هذا المجلد');box.id='catB';rowEl.after(box)}
 function addListButton(){const P=$('panel'),inp=P.querySelector('input[placeholder="اسم مجلد جديد"]');if(!inp||document.getElementById('catL'))return;
- const b=btn('كتالوج الزبائن: روابطي وأرقام واتساب',()=>linksSheet());b.id='catL';const r=row(b);r.style.marginTop='10px';inp.parentNode.append(r)}
+ const b=btn('الكتالوج والصور للزبائن',()=>hub());b.id='catL';const r=row(b);r.style.marginTop='10px';inp.parentNode.append(r)}
 new MutationObserver(()=>{addButton();addListButton();addGroupButton()}).observe($('panel'),{childList:true,subtree:true});
 
 /* صنع رابط */
 async function gather(g){const f=g||folder;let secs=[];
  if(g){const hid=await hiddenB(),fol=[...new Set([...FOLDERS,...await userFolders()])];
-  for(const k of fol.filter(k=>k.startsWith(g+' › ')&&!isAllF(k)&&!hid.includes('#folder:'+k))){const cards=await folderCards(k);if(cards.length)secs.push({name:k.slice(g.length+3),cards,on:true})}}
+  for(const k of fol.filter(k=>k.startsWith(g+' › ')&&!isAllF(k)&&!hid.includes('#folder:'+k))){const cards=await folderCards(k);if(cards.length)secs.push({name:k.slice(g.length+3),cards,on:true})}
+  if(!secs.length){const cards=await folderCards(g);if(cards.length)secs.push({name:g,cards,on:true})}}
  else secs=[{name:niceName(f),cards:await shown(),on:true}];
  return secs.filter(x=>x.cards.length)}
 const folderPicks=(secs,onChange,label)=>secs.length>1?el('div',{},el('label',{},label),...secs.map(x=>{const c=el('input',{type:'checkbox',checked:x.on});c.onchange=()=>{x.on=c.checked;onChange()};
@@ -189,16 +190,32 @@ async function photoSheet(g,biz){const f=g||folder,set=await getSet(),secs=await
   const save=btn('نزّلي الصور',()=>{for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()});
   open(back(),el('h2',{},'الصور جاهزة'),el('p',{className:'note'},files.length+' صورة. بعد أي تعديل في تصاميمك اضغطي الزر من جديد فتُصنع بالتعديل.'),row(share,save),shows)}}
 
+/* مكان واحد بجانبين: جانب المشروع وجانبي الخاص */
+async function occasions(){const hid=await hiddenB(),SK=/^(كل التصاميم|المصدَّرة|عام|new|متحركة|الرجوع|تصاميم من صوري|للتعديل|بلا عبارة)$/i,all=[...new Set([...FOLDERS,...await userFolders()])].filter(x=>!hid.includes('#folder:'+x));
+ return [...new Set(all.map(x=>String(x).split(' › ')[0].trim()))].filter(x=>x&&!SK.test(x)&&!x.includes(' - ')&&!hid.includes('#folder:'+x))}
+async function hub(){const set=await getSet(),fmt=w=>{const d=String(w||'').slice(-8);return d.length===8?d.replace(/(\d\d)(?=\d)/g,'$1 '):'لم يُضف بعد'};
+ const side=(biz)=>{const c=el('div',{className:'card'});
+  c.style.cssText=biz?'background:#fff;border:2px solid #e8c77a;color:#16264a;font-family:Almarai,system-ui,sans-serif':'background:#fbe9ed;border:2px solid #e7b9c5;color:#7a2f43';
+  const h=el('h3',{},biz?'جانب المشروع: لمسة خاصة':'جانبي الخاص');h.style.cssText='margin:2px 0 4px;font-size:19px;color:'+(biz?'#16264a':'#7a2f43');
+  const n=el('p',{className:'note'},'واتساب: '+fmt(biz?set.waApp:set.waMe)+(biz?' · يمكن لشركائك إرسال روابطه':' · لكِ وحدك'));
+  const b1=btn(biz?'صور المشروع':'صوري الخاصة',()=>pickOcc(biz,'pic')),b2=btn(biz?'كتالوج المشروع':'كتالوجي الخاص',()=>pickOcc(biz,'cat')),b3=btn(biz?'روابط المشروع':'روابطي الخاصة',()=>linksSheet(false,biz?'app':'me'));
+  for(const b of[b1,b2,b3])b.style.cssText=biz?'background:#16264a;color:#fff;border-color:#16264a':'background:#fff;color:#7a2f43;border-color:#e7b9c5';
+  c.append(h,n,el('div',{className:'pick'},b1,b2,b3));return c};
+ open(back(),el('h2',{},'الكتالوج والصور للزبائن'),el('p',{className:'note'},'اختاري الجانب، ثم الصور أو الكتالوج، ثم المناسبة.'),side(true),side(false),row(btn('الأرقام والإعدادات',()=>linksSheet(true))))}
+async function pickOcc(biz,what){const list=await occasions();
+ open(back(),el('h2',{},(what==='pic'?(biz?'صور المشروع':'صوري الخاصة'):(biz?'كتالوج المشروع':'كتالوجي الخاص'))+': اختاري المناسبة'),
+  el('div',{className:'pick'},...list.map(o=>btn(o,()=>what==='pic'?photoSheet(o,biz):makeSheet(o,biz?'app':'me')))))}
+
 /* الروابط والإعدادات */
-async function linksSheet(focusNums){const set=await getSet(),u=await me();
+async function linksSheet(focusNums,only){const set=await getSet(),u=await me();
  const[bl,bi]=field('اسم المشروع في كتالوج المشروع',set.brand||'لمسة خاصة','لمسة خاصة'),
   [al,ai]=field('رقم واتساب المشروع',set.waApp,'مثلاً: 22212345678','tel'),[ml,mi]=field('رقم واتساب الخاص بي',set.waMe,'مثلاً: 22212345678','tel'),[nl,ni]=field('اسمك في كتالوجك الخاص (اختياري)',set.myBrand,'');
  const said=el('span',{role:'status',className:'note'});
  const saveB=btn('احفظي',async()=>{const v={brand:bi.value.trim(),myBrand:ni.value.trim(),waApp:digits(ai.value),waMe:digits(mi.value)};await kset('catset',v);ai.value=v.waApp;mi.value=v.waMe;said.textContent='حُفظ'},'p');
  const list=el('div');
- const parts=[back(),el('h2',{},'كتالوج الزبائن'),
+ const parts=only?[back(),el('h2',{},only==='app'?'روابط المشروع (لمسة خاصة)':'روابطي الخاصة'),list]:[back(),el('h2',{},'الأرقام والإعدادات'),
   el('div',{className:'card'},bl,bi,al,ai,ml,mi,nl,ni,el('p',{className:'note'},'اكتبي الرقم مع رمز الدولة، أو 8 أرقام فقط فيُضاف رمز موريتانيا 222.'),row(saveB,said)),
-  el('h3',{},'روابطي'),list,
+  el('h3',{},'كل الروابط'),list,
   el('h3',{},'خطوة Firebase (مرة واحدة فقط)'),rulesCard(u)];
  open(...parts);if(focusNums)ai.focus();
  if(!u){list.append(el('p',{className:'note'},'ادخلي من زر «☁ دخول» في الأعلى لتظهر روابطك.'));return}
@@ -207,8 +224,8 @@ async function linksSheet(focusNums){const set=await getSet(),u=await me();
   rows.sort((a,b)=>b.t-a.t);list.textContent='';
   if(!rows.length)list.append(el('p',{className:'note'},'لا توجد روابط بعد. افتحي مجلد مناسبة واضغطي «كتالوج للزبون».'));
   const biz=rows.filter(r=>r.theme==='biz'),mine=rows.filter(r=>r.theme!=='biz');
-  if(biz.length){list.append(el('h3',{},'روابط كتالوج المشروع'));for(const r of biz)list.append(linkCard(r))}
-  if(mine.length){list.append(el('h3',{},'روابط كتالوجي الخاص'));for(const r of mine)list.append(linkCard(r))}}
+  if(biz.length&&only!=='me'){list.append(el('h3',{},'روابط كتالوج المشروع'));for(const r of biz)list.append(linkCard(r))}
+  if(mine.length&&only!=='app'){list.append(el('h3',{},'روابط كتالوجي الخاص'));for(const r of mine)list.append(linkCard(r))}}
  catch(e){list.textContent='';list.append(el('p',{className:'note err'},e&&e.code==='permission-denied'?'أكملي خطوة Firebase أدناه أولاً.':'تعذر تحميل الروابط الآن.'))}}
 function linkCard(r){const{fs,db}=FB,url=PAGE+r.id,d=new Date(r.t),c=el('div',{className:'card'});
  const live=r.on&&!(r.once&&r.used),state=el('p',{className:'note'},(live?'يعمل':r.on?'فُتح مرة وتوقف':'متوقف')+(r.once?' · مرة واحدة':'')+' · '+r.n+' تصميماً · واتساب '+r.wa+' · '+d.toLocaleDateString('ar'));
