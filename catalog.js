@@ -132,7 +132,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
 
 /* صور للإرسال (مثل «مرة واحدة» في واتساب): كل صورة فيها 6 تصاميم مرقمة، تُصنع من التصاميم الحالية بضغطة */
 const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5]};
-async function sheetCanvas(cards,from,title,brand,biz,per){const[cols,rows]=LAY[per]||LAY[20],SW=per<=6?1080:2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
+async function sheetCanvas(cards,from,title,brand,biz,per,tel){const[cols,rows]=LAY[per]||LAY[20],SW=per<=6?1080:2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
   BAR=Math.max(34,Math.round(CW*.17)),DH=CW*16/9,HEAD=Math.round(SW*.1),SH=Math.round(HEAD+GAP+rows*(BAR+DH+GAP)),t=el('canvas',{width:SW,height:SH}),g=t.getContext('2d'),k=SW/1080;
  await document.fonts.load('700 40px Almarai','ا').catch(()=>{});
  g.fillStyle=biz?'#ffffff':'#fbf7f5';g.fillRect(0,0,SW,SH);g.textBaseline='middle';
@@ -144,7 +144,10 @@ async function sheetCanvas(cards,from,title,brand,biz,per){const[cols,rows]=LAY[
   const list=anon(cards[i].list);await prepare(list);
   g.save();g.beginPath();g.roundRect(x,y+BAR,CW,DH,[0,0,r,r]);g.clip();g.fillStyle='#000';g.fillRect(x,y+BAR,CW,DH);
   g.translate(x,y+BAR);g.scale(CW/1080,DH/1920);list.forEach(o=>{try{one(g,o)}catch(e){}});g.restore();
-  if(brand){g.save();g.translate(x+CW/2,y+BAR+DH/2);g.rotate(-Math.PI/6);g.fillStyle='rgba(255,255,255,.26)';g.font='700 '+Math.round(CW*.09)+'px Almarai,system-ui,sans-serif';g.textAlign='center';g.direction='rtl';g.fillText(brand,0,0);g.restore()}}
+  if(tel||brand){g.save();g.translate(x+CW/2,y+BAR+DH/2);g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=CW*.02;
+   if(tel){g.direction='ltr';g.fillStyle='rgba(255,255,255,.42)';g.font='800 '+Math.round(CW*.15)+'px Almarai,system-ui,sans-serif';g.fillText(tel,0,0)}
+   if(brand){g.direction='rtl';g.fillStyle='rgba(255,255,255,.42)';g.font='700 '+Math.round(CW*.07)+'px Almarai,system-ui,sans-serif';g.fillText(brand,0,tel?CW*.14:0)}
+   g.restore()}}
  return t}
 async function photoSheet(g,biz){const f=g||folder,set=await getSet(),secs=await gather(g);
  if(!secs.length){alertBox('لا توجد تصاميم في هذا المجلد.');return}
@@ -153,11 +156,11 @@ async function photoSheet(g,biz){const f=g||folder,set=await getSet(),secs=await
  const say=el('p',{className:'note',role:'status'}),bar=el('div',{className:'bar'},el('i')),go=btn('اصنعي الصور',()=>build(),'p');bar.style.display='none';
  open(back(),el('h2',{},biz?'صور المشروع (لمسة خاصة)':'صوري الخاصة'),el('div',{className:'card'},info,folderPicks(secs,say_,'المجلدات'),el('label',{},'عدد التصاميم في الصورة'),el('div',{className:'pick'},...perB)),row(go),bar,say);
  async function build(){const use=secs.filter(x=>x.on);if(!use.length){say.textContent='اختاري مجلداً واحداً على الأقل.';return}
-  const brand=biz?(set.brand||'لمسة خاصة'):(set.myBrand||''),jobs=[];let n=1;
+  const brand=biz?(set.brand||'لمسة خاصة'):(set.myBrand||''),jobs=[],w8=String((biz?set.waApp:set.waMe)||'').slice(-8),tel=w8.length===8?w8.replace(/(\d\d)(?=\d)/g,'$1 '):'';let n=1;
   for(const x of use)for(let i=0;i<x.cards.length;i+=per){jobs.push({name:x.name,cards:x.cards.slice(i,i+per),from:n});n+=Math.min(per,x.cards.length-i)}
   go.disabled=true;bar.style.display='block';const files=[],shows=el('div',{className:'prev'});shows.style.gridTemplateColumns='repeat(auto-fill,minmax(150px,1fr))';
   for(let j=0;j<jobs.length;j++){say.textContent='جار صنع الصور '+(j+1)+' / '+jobs.length;bar.firstChild.style.width=((j+1)/jobs.length*100)+'%';
-   const c=await sheetCanvas(jobs[j].cards,jobs[j].from,jobs[j].name,brand,biz,per),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+   const c=await sheetCanvas(jobs[j].cards,jobs[j].from,jobs[j].name,brand,biz,per,tel),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
    files.push(new File([blob],(jobs[j].name+'-'+jobs[j].from).replace(/[\\/:*?"<>|]/g,'-')+'.jpg',{type:'image/jpeg'}));c.style.cssText='width:100%;border-radius:8px;border:1px solid #ead9de';shows.append(c)}
   const share=btn('شاركي الصور',async()=>{try{if(navigator.canShare&&navigator.canShare({files}))await navigator.share({files});else throw 0}catch(e){if(e&&e.name==='AbortError')return;for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()}},'p');
   const save=btn('نزّلي الصور',()=>{for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()});
