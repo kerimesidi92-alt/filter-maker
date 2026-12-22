@@ -107,6 +107,12 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
  const say_=()=>info.textContent='سيرى الزبون '+count()+' تصميماً'+(g?' من مجلدات «'+g+'» التي تختارينها':' من مجلد «'+f+'» فقط')+'، بأرقامها، دون أسعار. الصور صغيرة وعليها علامة مائية، ولا يمكن حفظها من الصفحة.';say_();
  const picks=folderPicks(secs,say_,'المجلدات التي يراها الزبون');
  const[tl,ti]=field('اسم المناسبة كما يراه الزبون',niceName(f),'مثلاً: الزواج');
+ const SKIP=/^(كل التصاميم|المصدَّرة|عام|new|متحركة|الرجوع|تصاميم من صوري|للتعديل|بلا عبارة)$/i;
+ const occ=[...new Set([...FOLDERS,...await userFolders()].map(x=>String(x).split(' › ')[0].trim()).filter(x=>x&&!SKIP.test(x)))];
+ const occB=occ.map(n=>{const b=btn(n,()=>{ti.value=n;occB.forEach(x=>x.className=x===b?'on':'')});if(n===ti.value)b.className='on';return b});
+ ti.oninput=()=>occB.forEach(x=>x.className=x.textContent===ti.value.trim()?'on':'');
+ const occRow=el('div',{className:'pick'},...occB);
+ const[nl,nt]=field('ملاحظة لكِ فقط (لا يراها الزبون)','','مثلاً: اسم الزبونة أو رقمها');
  let who=kind||(set.waApp?'app':set.waMe?'me':'');
  const bApp=btn('كتالوج المشروع (لمسة خاصة)'+(set.waApp?'':' - أضيفي رقمه'),()=>pick('app')),bMe=btn('كتالوجي الخاص'+(set.waMe?'':' - أضيفي رقمك'),()=>pick('me'));
  function pick(w){if(w==='app'&&!set.waApp||w==='me'&&!set.waMe){linksSheet(true);return}who=w;bApp.className=w==='app'?'on':'';bMe.className=w==='me'?'on':''}
@@ -115,7 +121,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
  function mode(v){once=v;bOpen.className=v?'':'on';bOnce.className=v?'on':''}mode(false);
  const say=el('p',{className:'note',role:'status'}),bar=el('div',{className:'bar'},el('i')),go=btn('اصنعي الرابط',()=>build(),'p');bar.style.display='none';
  open(back(),el('h2',{},kind==='app'?'كتالوج المشروع (لمسة خاصة)':kind==='me'?'كتالوجي الخاص':'كتالوج للزبون'),
-  el('div',{className:'card'},info,picks,tl,ti,
+  el('div',{className:'card'},info,picks,tl,occRow,ti,nl,nt,
    ...(kind?[]:[el('label',{},'نوع الكتالوج'),el('div',{className:'pick'},bApp,bMe)]),el('p',{className:'note'},'كتالوج المشروع بألوان لمسة خاصة ويصل الطلب إلى رقم المشروع، فيستطيع شركاؤك إرسال رابطه. كتالوجك الخاص بألوان تطبيقك ويصل الطلب إلى رقمك.'),
    el('label',{},'الرابط'),el('div',{className:'pick'},bOpen,bOnce),el('p',{className:'note'},'«مرة واحدة»: بعد أن يفتحه الزبون ويخرج منه، أو يعيد فتحه، يتوقف الرابط. يمكنك تشغيله له من جديد من «روابطي».')),
   row(go),bar,say);
@@ -132,7 +138,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
    for(let i=0;i<list.length;i++){say.textContent='جار تجهيز الصور '+(i+1)+' / '+list.length;bar.firstChild.style.width=((i+1)/list.length*100)+'%';
     const cv=await preview(anon(list[i].list),brand,tel);
     await fs.setDoc(fs.doc(db,'catalogs',id,'p',String(i+1).padStart(4,'0')),{n:i+1,s:list[i].s,img:cv.toDataURL('image/jpeg',.72)})}
-   await fs.setDoc(fs.doc(db,'catalogs',id,'own','map'),{uid:u.uid,folder:f,who,list:list.map((d,i)=>({n:i+1,no:d.no,...d.ref}))});
+   await fs.setDoc(fs.doc(db,'catalogs',id,'own','map'),{uid:u.uid,folder:f,who,note:nt.value.trim(),list:list.map((d,i)=>({n:i+1,no:d.no,...d.ref}))});
    await fs.updateDoc(ref,{on:true});
    done_(id,title,once,list.length)}
   catch(e){console.warn('catalog',e);go.disabled=false;say.className='note err';
@@ -215,7 +221,8 @@ function linkCard(r){const{fs,db}=FB,url=PAGE+r.id,d=new Date(r.t),c=el('div',{c
     if(x.id){const d=(await userDesigns()).find(k=>k.id===x.id);if(!d){where.textContent='هذا التصميم لم يعد في التطبيق.';return}setEditing({id:d.id,folder:d.folder});apply(fresh(d.items,true,{orn:true,font:true}))}
     else if(TPL[x.key]){setEditing({folder:x.folder});apply(tpl(x.key))}else{where.textContent='لم أجده.';return}
     close();try{showBar()}catch(e){}},'p'))}catch(e){where.textContent='تعذر البحث الآن.'}});
- c.append(el('b',{},r.title),state,el('div',{className:'link'},url),
+ const noteP=el('p',{className:'note'});fs.getDoc(fs.doc(db,'catalogs',r.id,'own','map')).then(d=>{const m=d.data();if(m&&m.note)noteP.textContent='ملاحظتك: '+m.note}).catch(()=>{});
+ c.append(el('b',{},r.title),noteP,state,el('div',{className:'link'},url),
   el('div',{className:'pick'},btn('انسخي الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='نُسخ'}catch(err){}}),btn('افتحيه',()=>window.open(url,'_blank')),tg),
   el('label',{},'الزبون اختار رقماً؟'),num,row(find),where);return c}
 function rulesCard(u){const uid=u?u.uid:'ادخلي أولاً ليظهر رقم حسابك هنا';
