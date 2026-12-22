@@ -22,5 +22,12 @@ async function todoPanel(P){const box_=el('div');P.append(box_);const my=(await 
    const hold=el('button',{ariaLabel:bar.textContent,onclick:async()=>{const now=fresh(d.items,true,{orn:true,font:true});hold.style.opacity=.5;await ready(now);hold.style.opacity='';setEditing({id:d.id,folder:d.folder});apply(now);showBar()}});
    hold.style.cssText='padding:0;border-radius:0 0 10px 10px;aspect-ratio:9/16;width:100%';
    w.append(bar,hold,btn('تم',async()=>{const all=await userDesigns();await kset('designs',all.map(x=>{if(x.id!==d.id)return x;const{todo,...rest}=x;return rest}));panel()},'x'));grid.append(w);lazyThumb(hold,l)}}}
-{const _tp=tplPanel;tplPanel=async function(P){if(folder===TODO)return todoPanel(P);await _tp(P);
- if(!folder&&!grp){const n=(await userDesigns()).filter(d=>d.todo).length;if(n&&!P.querySelector('#todoBtn')){const b=btn(TODO+' ('+n+')',()=>{folder=TODO;panel()},'p');b.id='todoBtn';P.prepend(row(b))}}}}
+{const _tp=tplPanel;tplPanel=async function(P){if(folder===TODO)return todoPanel(P);await _tp(P);if(folder)return;
+ const n=(await userDesigns()).filter(d=>d.todo).length;if(!n)return;const go=()=>{folder=TODO;panel()};
+ /* زر في أعلى القائمة */
+ if(!grp&&!P.querySelector('#todoBtn')){const b=btn(TODO+' ('+n+')',go,'p');b.id='todoBtn';P.prepend(row(b))}
+ /* ومجلد ظاهر أول قسم «الأعراس» وأول مجلدات الزفاف والخطوبة */
+ const tile=()=>{const t=btn('📁 '+TODO+' ('+n+')',go);t.className='todoTile';t.style.cssText='border:2px solid #c25b74;font-weight:700;color:#7d1f35';return t};
+ if(P.querySelector('.todoTile'))return;
+ if(grp){if(grp==='زفاف'||grp==='خطوبة'){const g=P.querySelector('.grid.folders');if(g)g.prepend(tile())}return}
+ for(const h of P.querySelectorAll('h3'))if(h.textContent.includes('الأعراس')){const g=h.nextElementSibling;if(g&&g.classList.contains('folders'))g.prepend(tile());break}}}
