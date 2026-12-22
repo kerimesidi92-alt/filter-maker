@@ -142,14 +142,14 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
 /* صور للإرسال (مثل «مرة واحدة» في واتساب): كل صورة فيها 6 تصاميم مرقمة، تُصنع من التصاميم الحالية بضغطة */
 const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5],60:[10,6],100:[10,10]};
 async function sheetCanvas(cards,from,title,brand,biz,per,tel){const[cols,rows]=LAY[per]||LAY[20],SW=per<=6?1080:2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
-  BAR=Math.max(34,Math.round(CW*.17)),DH=CW*16/9,HEAD=Math.round(SW*.1),SH=Math.round(HEAD+GAP+rows*(BAR+DH+GAP)),t=el('canvas',{width:SW,height:SH}),g=t.getContext('2d'),k=SW/1080;
+  BAR=Math.max(44,Math.round(CW*.27)),DH=CW*16/9,HEAD=Math.round(SW*.1),SH=Math.round(HEAD+GAP+rows*(BAR+DH+GAP)),t=el('canvas',{width:SW,height:SH}),g=t.getContext('2d'),k=SW/1080;
  await document.fonts.load('700 40px Almarai','ا').catch(()=>{});
  g.fillStyle=biz?'#ffffff':'#fbf7f5';g.fillRect(0,0,SW,SH);g.textBaseline='middle';
  g.fillStyle=biz?'#16264a':'#c25b74';g.font='800 '+Math.round(44*k)+'px Almarai,system-ui,sans-serif';g.direction='rtl';g.textAlign='right';g.fillText(brand||'',SW-30*k,HEAD/2);
  g.fillStyle=biz?'#5a6584':'#7a6570';g.font='700 '+Math.round(32*k)+'px Almarai,system-ui,sans-serif';g.textAlign='left';g.fillText(title+'  '+from+' - '+(from+cards.length-1),30*k,HEAD/2);
  for(let i=0;i<cards.length;i++){const col=i%cols,row=Math.floor(i/cols),x=SW-GAP-CW-col*(CW+GAP),y=HEAD+GAP+row*(BAR+DH+GAP),r=Math.max(6,CW*.04);
   g.fillStyle=biz?'#f4efe2':'#f1e3e7';g.beginPath();g.roundRect(x,y,CW,BAR,[r,r,0,0]);g.fill();
-  g.fillStyle=biz?'#16264a':'#3b2a30';g.font='800 '+Math.round(BAR*.62)+'px Almarai,system-ui,sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(from+i),x+CW/2,y+BAR/2+2);
+  g.fillStyle=biz?'#16264a':'#3b2a30';g.font='800 '+Math.round(BAR*.8)+'px Almarai,system-ui,sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(from+i),x+CW/2,y+BAR/2+3);
   const list=anon(cards[i].list);await prepare(list);
   g.save();g.beginPath();g.roundRect(x,y+BAR,CW,DH,[0,0,r,r]);g.clip();g.fillStyle='#000';g.fillRect(x,y+BAR,CW,DH);
   g.translate(x,y+BAR);g.scale(CW/1080,DH/1920);list.forEach(o=>{try{one(g,o)}catch(e){}});g.restore();
