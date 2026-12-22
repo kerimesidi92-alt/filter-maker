@@ -1,9 +1,10 @@
-/* مجلد «بلا عبارة»: التصميم المنقول إليه يحفظ مكانه الأصلي، وله زر يعيده إلى مجلده (أو مجلداته إن كان في أكثر من مجلد) */
+/* مجلد «بلا عبارة»: التصميم المنقول إليه يحفظ مجلده الأصلي، وله زر يعيده إلى مجلده (أو مجلداته إن كان في أكثر من مجلد) بآخر رقم فيه */
 const PLAIN='بلا عبارة';
-const backLabel=d=>'أرجعيه إلى '+d.back.map(b=>String(b.folder).split(' › ').slice(1).join(' › ')+' '+(b.n||'')).join(' و ');
+const backLabel=d=>'أرجعيه إلى '+[...new Set(d.back.map(b=>String(b.folder).split(' › ').slice(1).join(' › ')))].join(' و ');
 async function sendBack(id){const all=await userDesigns(),d=all.find(x=>String(x.id)===String(id));if(!d||!Array.isArray(d.back)||!d.back.length)return null;
- const[first,...rest]=d.back,{back,...me}=d,out=all.map(x=>x===d?{...me,folder:first.folder,n:first.n}:x);
- for(const e of rest){const c=JSON.parse(JSON.stringify(e));if(!c.items)c.items=JSON.parse(JSON.stringify(me.items));if(!c.id||out.some(x=>String(x.id)===String(c.id)))c.id=Date.now()+out.length;out.push(c)}
+ const last=(l,f)=>l.reduce((m,x)=>x.folder===f&&+x.n>m?+x.n:m,0);
+ const[first,...rest]=d.back,{back,...me}=d,out=all.map(x=>x===d?{...me,folder:first.folder,n:last(all,first.folder)+1}:x);
+ for(const e of rest){const c=JSON.parse(JSON.stringify(e));if(!c.items)c.items=JSON.parse(JSON.stringify(me.items));if(!c.id||out.some(x=>String(x.id)===String(c.id)))c.id=Date.now()+out.length;c.n=last(out,c.folder)+1;out.push(c)}
  const uf=await userFolders(),need=[...new Set(d.back.map(b=>b.folder))].filter(f=>!FOLDERS.includes(f)&&!uf.includes(f));if(need.length)await kset('folders',[...uf,...need]);
  return await kset('designs',out)?first.folder:null}
 {const _tp=tplPanel;tplPanel=async function(P){await _tp(P);if(!folder||!String(folder).endsWith(' › '+PLAIN))return;
