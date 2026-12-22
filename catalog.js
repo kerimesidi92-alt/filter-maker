@@ -143,7 +143,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
 /* صور للإرسال (مثل «مرة واحدة» في واتساب): كل صورة فيها 6 تصاميم مرقمة، تُصنع من التصاميم الحالية بضغطة */
 const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5],60:[10,6],100:[10,10]};
 const colsFor=n=>n<=6?3:n<=20?5:n<=30?6:n<=40?8:n<=100?10:Math.ceil(Math.sqrt(n*1.1));
-async function sheetCanvas(cards,from,title,brand,biz,per,tel){const nn=cards.length,big=nn>100,cols=colsFor(nn),rows=Math.max(1,Math.ceil(nn/cols)),SW=nn<=6?1080:big?Math.round(2000*cols/10):2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
+async function sheetCanvas(cards,from,title,brand,biz,per,tel){const nn=cards.length,m=Math.max(nn,per||0),big=m>100,cols=colsFor(m),rows=Math.max(1,Math.ceil(nn/cols)),SW=m<=6?1080:big?Math.round(2000*cols/10):2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
   BAR=Math.max(44,Math.round(CW*.27)),DH=CW*16/9,HEAD=Math.round(SW*.1),SH=Math.round(HEAD+GAP+rows*(BAR+DH+GAP)),t=el('canvas',{width:SW,height:SH}),g=t.getContext('2d'),k=SW/1080;
  await document.fonts.load('700 40px Almarai','ا').catch(()=>{});
  g.fillStyle=biz?'#ffffff':'#fbf7f5';g.fillRect(0,0,SW,SH);g.textBaseline='middle';
@@ -178,7 +178,7 @@ async function photoSheet(g,biz){const f=g||folder,set=await getSet(),secs=await
   for(const x of use){const size=split?per:x.cards.length;for(let i=0;i<x.cards.length;i+=size){jobs.push({name:x.name,cards:x.cards.slice(i,i+size),from:n});n+=Math.min(size,x.cards.length-i)}}
   go.disabled=true;bar.style.display='block';const files=[],shows=el('div',{className:'prev'});shows.style.gridTemplateColumns='repeat(auto-fill,minmax(150px,1fr))';
   for(let j=0;j<jobs.length;j++){say.textContent='جار صنع الصور '+(j+1)+' / '+jobs.length;bar.firstChild.style.width=((j+1)/jobs.length*100)+'%';
-   const c=await sheetCanvas(jobs[j].cards,jobs[j].from,jobs[j].name,brand,biz,per,tel),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+   const c=await sheetCanvas(jobs[j].cards,jobs[j].from,jobs[j].name,brand,biz,split?per:0,tel),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
    files.push(new File([blob],(jobs[j].name+'-'+jobs[j].from).replace(/[\\/:*?"<>|]/g,'-')+'.jpg',{type:'image/jpeg'}));c.style.cssText='width:100%;border-radius:8px;border:1px solid #ead9de';shows.append(c)}
   const share=btn('شاركي الصور',async()=>{try{if(navigator.canShare&&navigator.canShare({files}))await navigator.share({files});else throw 0}catch(e){if(e&&e.name==='AbortError')return;for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()}},'p');
   const save=btn('نزّلي الصور',()=>{for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()});
