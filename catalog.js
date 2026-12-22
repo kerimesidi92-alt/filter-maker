@@ -140,7 +140,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
    el('p',{className:'note'},'يمكنك إيقاف هذا الرابط متى شئت من «روابطي وأرقام واتساب» في قائمة المجلدات.'))}}
 
 /* صور للإرسال (مثل «مرة واحدة» في واتساب): كل صورة فيها 6 تصاميم مرقمة، تُصنع من التصاميم الحالية بضغطة */
-const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5]};
+const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5],60:[10,6]};
 async function sheetCanvas(cards,from,title,brand,biz,per,tel){const[cols,rows]=LAY[per]||LAY[20],SW=per<=6?1080:2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
   BAR=Math.max(34,Math.round(CW*.17)),DH=CW*16/9,HEAD=Math.round(SW*.1),SH=Math.round(HEAD+GAP+rows*(BAR+DH+GAP)),t=el('canvas',{width:SW,height:SH}),g=t.getContext('2d'),k=SW/1080;
  await document.fonts.load('700 40px Almarai','ا').catch(()=>{});
