@@ -64,11 +64,17 @@ async function folderCards(f){const my=await userDesigns(),hid=await hiddenB(),B
  return out}
 function addGroupButton(){if(!grp||folder||document.getElementById('catG')||document.querySelector('#panel .des'))return;
  const back_=[...document.querySelectorAll('#panel button')].find(b=>b.textContent.includes('المجلدات'));if(!back_)return;
- const b=btn('كتالوج للزبون: كل مجلدات '+grp,()=>makeSheet(grp));b.id='catG';const p=btn('صور للإرسال: كل مجلدات '+grp,()=>photoSheet(grp));p.id='catQ';back_.parentNode.append(b,p)}
+ const box=catRows(grp,'كل مجلدات '+grp);box.id='catG';back_.parentNode.after(box)}
+/* زرّان للمشروع وزرّان لك، كلٌّ في سطر بلونه */
+function catRows(g,what){const r1=row(el('b',{},'لمسة خاصة:'),btn('صور المشروع',()=>photoSheet(g,true)),btn('كتالوج المشروع',()=>makeSheet(g,'app'))),
+  r2=row(el('b',{},'خاص بي:'),btn('صوري الخاصة',()=>photoSheet(g,false)),btn('كتالوجي الخاص',()=>makeSheet(g,'me')));
+ r1.style.cssText='background:#f4efe2;border-radius:14px;padding:6px 10px;color:#16264a';r2.style.cssText='background:#fbe9ed;border-radius:14px;padding:6px 10px;color:#7a2f43';
+ for(const r of[r1,r2])r.querySelectorAll('button').forEach(b=>b.style.background='#fff');
+ const d=el('div',{},el('p',{style:'margin:8px 0 2px;font-size:13px;color:#9a7a83'},'للزبائن ('+what+'):'),r1,r2);return d}
 /* زر في كل مجلد */
 function addButton(){const des=document.querySelector('#panel .des');if(!des||document.getElementById('catB'))return;
  const rowEl=des.parentNode&&[...des.parentNode.children].find(e=>e.classList&&e.classList.contains('row'));if(!rowEl)return;
- const b=btn('كتالوج للزبون',()=>makeSheet(),'');b.id='catB';const p=btn('صور للإرسال',()=>photoSheet());p.id='catP';rowEl.append(b,p)}
+ const box=catRows(undefined,'هذا المجلد');box.id='catB';rowEl.after(box)}
 function addListButton(){const P=$('panel'),inp=P.querySelector('input[placeholder="اسم مجلد جديد"]');if(!inp||document.getElementById('catL'))return;
  const b=btn('كتالوج الزبائن: روابطي وأرقام واتساب',()=>linksSheet());b.id='catL';const r=row(b);r.style.marginTop='10px';inp.parentNode.append(r)}
 new MutationObserver(()=>{addButton();addListButton();addGroupButton()}).observe($('panel'),{childList:true,subtree:true});
@@ -81,26 +87,26 @@ async function gather(g){const f=g||folder;let secs=[];
  return secs.filter(x=>x.cards.length)}
 const folderPicks=(secs,onChange,label)=>secs.length>1?el('div',{},el('label',{},label),...secs.map(x=>{const c=el('input',{type:'checkbox',checked:x.on});c.onchange=()=>{x.on=c.checked;onChange()};
    const l=el('label',{},c,' '+x.name+' ('+x.cards.length+')');l.style.cssText='display:flex;gap:8px;align-items:center;font-size:15px;color:#3b2a30;margin:8px 0';return l})):'';
-async function makeSheet(g){const f=g||folder,set=await getSet(),secs=await gather(g);
+async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await gather(g);
  if(!secs.length){alertBox('لا توجد تصاميم في هذا المجلد.');return}
  const count=()=>secs.filter(x=>x.on).reduce((t,x)=>t+x.cards.length,0),info=el('p',{className:'note'});
  const say_=()=>info.textContent='سيرى الزبون '+count()+' تصميماً'+(g?' من مجلدات «'+g+'» التي تختارينها':' من مجلد «'+f+'» فقط')+'، بأرقامها، دون أسعار. الصور صغيرة وعليها علامة مائية، ولا يمكن حفظها من الصفحة.';say_();
  const picks=folderPicks(secs,say_,'المجلدات التي يراها الزبون');
  const[tl,ti]=field('اسم المناسبة كما يراه الزبون',niceName(f),'مثلاً: الزواج');
- let who=set.waApp?'app':set.waMe?'me':'';
+ let who=kind||(set.waApp?'app':set.waMe?'me':'');
  const bApp=btn('كتالوج المشروع (لمسة خاصة)'+(set.waApp?'':' - أضيفي رقمه'),()=>pick('app')),bMe=btn('كتالوجي الخاص'+(set.waMe?'':' - أضيفي رقمك'),()=>pick('me'));
  function pick(w){if(w==='app'&&!set.waApp||w==='me'&&!set.waMe){linksSheet(true);return}who=w;bApp.className=w==='app'?'on':'';bMe.className=w==='me'?'on':''}
- if(who)pick(who);
+ if(who&&(who==='app'?set.waApp:set.waMe))pick(who);else if(who){bApp.className=who==='app'?'on':'';bMe.className=who==='me'?'on':''}
  let once=false;const bOpen=btn('يبقى يعمل حتى أوقفه',()=>mode(false)),bOnce=btn('يُفتح مرة واحدة فقط',()=>mode(true));
  function mode(v){once=v;bOpen.className=v?'':'on';bOnce.className=v?'on':''}mode(false);
  const say=el('p',{className:'note',role:'status'}),bar=el('div',{className:'bar'},el('i')),go=btn('اصنعي الرابط',()=>build(),'p');bar.style.display='none';
- open(back(),el('h2',{},'كتالوج للزبون'),
+ open(back(),el('h2',{},kind==='app'?'كتالوج المشروع (لمسة خاصة)':kind==='me'?'كتالوجي الخاص':'كتالوج للزبون'),
   el('div',{className:'card'},info,picks,tl,ti,
-   el('label',{},'نوع الكتالوج'),el('div',{className:'pick'},bApp,bMe),el('p',{className:'note'},'كتالوج المشروع بألوان لمسة خاصة ويصل الطلب إلى رقم المشروع، فيستطيع شركاؤك إرسال رابطه. كتالوجك الخاص بألوان تطبيقك ويصل الطلب إلى رقمك.'),
+   ...(kind?[]:[el('label',{},'نوع الكتالوج'),el('div',{className:'pick'},bApp,bMe)]),el('p',{className:'note'},'كتالوج المشروع بألوان لمسة خاصة ويصل الطلب إلى رقم المشروع، فيستطيع شركاؤك إرسال رابطه. كتالوجك الخاص بألوان تطبيقك ويصل الطلب إلى رقمك.'),
    el('label',{},'الرابط'),el('div',{className:'pick'},bOpen,bOnce),el('p',{className:'note'},'«مرة واحدة»: بعد أن يفتحه الزبون ويخرج منه، أو يعيد فتحه، يتوقف الرابط. يمكنك تشغيله له من جديد من «روابطي».')),
   row(go),bar,say);
  async function build(){const u=await me();if(!u){say.className='note err';say.textContent='ادخلي أولاً بحسابك من زر «☁ دخول» في الأعلى، ثم عودي إلى هنا.';return}
-  if(!who){say.className='note err';say.textContent='أضيفي رقم واتساب أولاً.';return}
+  if(!who||!(who==='app'?set.waApp:set.waMe)){say.className='note err';say.textContent=who==='app'?'أضيفي رقم واتساب المشروع أولاً من «كتالوج الزبائن: روابطي وأرقام واتساب».':'أضيفي رقم واتساب أولاً.';return}
   const use=secs.filter(x=>x.on);if(!use.length){say.className='note err';say.textContent='اختاري مجلداً واحداً على الأقل.';return}
   const list=use.flatMap((x,si)=>x.cards.map(c=>({...c,s:si}))),names=use.map(x=>x.name);
   const title=ti.value.trim()||niceName(f),wa=who==='app'?set.waApp:set.waMe,biz=who==='app',brand=biz?(set.brand||'لمسة خاصة'):(set.myBrand||''),mark=brand||'للعرض فقط';
@@ -125,36 +131,37 @@ async function makeSheet(g){const f=g||folder,set=await getSet(),secs=await gath
    el('p',{className:'note'},'يمكنك إيقاف هذا الرابط متى شئت من «روابطي وأرقام واتساب» في قائمة المجلدات.'))}}
 
 /* صور للإرسال (مثل «مرة واحدة» في واتساب): كل صورة فيها 6 تصاميم مرقمة، تُصنع من التصاميم الحالية بضغطة */
-const SW=1080,SH=1500,CW=340,GAP=15,HEAD=110,BAR=60,DH=Math.round(CW*16/9);
-async function sheetCanvas(cards,from,title,brand,biz){const t=el('canvas',{width:SW,height:SH}),g=t.getContext('2d');
+const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5]};
+async function sheetCanvas(cards,from,title,brand,biz,per){const[cols,rows]=LAY[per]||LAY[20],SW=per<=6?1080:2000,GAP=Math.round(SW*.013),CW=(SW-GAP*(cols+1))/cols,
+  BAR=Math.max(34,Math.round(CW*.17)),DH=CW*16/9,HEAD=Math.round(SW*.1),SH=Math.round(HEAD+GAP+rows*(BAR+DH+GAP)),t=el('canvas',{width:SW,height:SH}),g=t.getContext('2d'),k=SW/1080;
  await document.fonts.load('700 40px Almarai','ا').catch(()=>{});
- g.fillStyle=biz?'#ffffff':'#fbf7f5';g.fillRect(0,0,SW,SH);
- g.fillStyle=biz?'#16264a':'#c25b74';g.font='800 44px Almarai,system-ui,sans-serif';g.textBaseline='middle';g.direction='rtl';g.textAlign='right';g.fillText(brand||'',SW-30,HEAD/2);
- g.fillStyle=biz?'#5a6584':'#7a6570';g.font='700 32px Almarai,system-ui,sans-serif';g.textAlign='left';g.direction='rtl';g.fillText(title+'  '+from+' - '+(from+cards.length-1),30,HEAD/2);
- for(let i=0;i<cards.length;i++){const col=i%3,row=Math.floor(i/3),x=SW-GAP-CW-col*(CW+GAP),y=HEAD+GAP+row*(BAR+DH+GAP);
-  g.fillStyle=biz?'#f4efe2':'#f1e3e7';g.beginPath();g.roundRect(x,y,CW,BAR,[14,14,0,0]);g.fill();
-  g.fillStyle=biz?'#16264a':'#3b2a30';g.font='800 40px Almarai,system-ui,sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(from+i),x+CW/2,y+BAR/2+2);
+ g.fillStyle=biz?'#ffffff':'#fbf7f5';g.fillRect(0,0,SW,SH);g.textBaseline='middle';
+ g.fillStyle=biz?'#16264a':'#c25b74';g.font='800 '+Math.round(44*k)+'px Almarai,system-ui,sans-serif';g.direction='rtl';g.textAlign='right';g.fillText(brand||'',SW-30*k,HEAD/2);
+ g.fillStyle=biz?'#5a6584':'#7a6570';g.font='700 '+Math.round(32*k)+'px Almarai,system-ui,sans-serif';g.textAlign='left';g.fillText(title+'  '+from+' - '+(from+cards.length-1),30*k,HEAD/2);
+ for(let i=0;i<cards.length;i++){const col=i%cols,row=Math.floor(i/cols),x=SW-GAP-CW-col*(CW+GAP),y=HEAD+GAP+row*(BAR+DH+GAP),r=Math.max(6,CW*.04);
+  g.fillStyle=biz?'#f4efe2':'#f1e3e7';g.beginPath();g.roundRect(x,y,CW,BAR,[r,r,0,0]);g.fill();
+  g.fillStyle=biz?'#16264a':'#3b2a30';g.font='800 '+Math.round(BAR*.62)+'px Almarai,system-ui,sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(from+i),x+CW/2,y+BAR/2+2);
   const list=anon(cards[i].list);await prepare(list);
-  g.save();g.beginPath();g.roundRect(x,y+BAR,CW,DH,[0,0,14,14]);g.clip();g.fillStyle='#000';g.fillRect(x,y+BAR,CW,DH);
+  g.save();g.beginPath();g.roundRect(x,y+BAR,CW,DH,[0,0,r,r]);g.clip();g.fillStyle='#000';g.fillRect(x,y+BAR,CW,DH);
   g.translate(x,y+BAR);g.scale(CW/1080,DH/1920);list.forEach(o=>{try{one(g,o)}catch(e){}});g.restore();
-  if(brand){g.save();g.translate(x+CW/2,y+BAR+DH/2);g.rotate(-Math.PI/6);g.fillStyle='rgba(255,255,255,.26)';g.font='700 30px Almarai,system-ui,sans-serif';g.textAlign='center';g.direction='rtl';g.fillText(brand,0,0);g.restore()}}
+  if(brand){g.save();g.translate(x+CW/2,y+BAR+DH/2);g.rotate(-Math.PI/6);g.fillStyle='rgba(255,255,255,.26)';g.font='700 '+Math.round(CW*.09)+'px Almarai,system-ui,sans-serif';g.textAlign='center';g.direction='rtl';g.fillText(brand,0,0);g.restore()}}
  return t}
-async function photoSheet(g){const f=g||folder,set=await getSet(),secs=await gather(g);
+async function photoSheet(g,biz){const f=g||folder,set=await getSet(),secs=await gather(g);
  if(!secs.length){alertBox('لا توجد تصاميم في هذا المجلد.');return}
- const info=el('p',{className:'note'}),say_=()=>{const n=secs.filter(x=>x.on).reduce((t,x)=>t+Math.ceil(x.cards.length/6),0);info.textContent='ستُصنع '+n+' صورة، في كل صورة 6 تصاميم بأرقامها. الأسماء فيها «فلان» و«فلانة»، وتصميمك في التطبيق لا يتغير. أرسليها في واتساب كصور «عرض مرة واحدة».'};say_();
- let biz=true;const bB=btn('صور المشروع (لمسة خاصة)',()=>mode(true)),bM=btn('صوري الخاصة',()=>mode(false));function mode(v){biz=v;bB.className=v?'on':'';bM.className=v?'':'on'}mode(true);
+ let per=20;const info=el('p',{className:'note'}),say_=()=>{const n=secs.filter(x=>x.on).reduce((t,x)=>t+Math.ceil(x.cards.length/per),0);info.textContent='ستُصنع '+n+' صورة، في كل صورة '+per+' تصميماً بأرقامها. الأسماء فيها «فلان» و«فلانة»، وتصميمك في التطبيق لا يتغير. أرسليها في واتساب كصور «عرض مرة واحدة».'};
+ const perB=Object.keys(LAY).map(Number).map(v=>{const b=btn(String(v),()=>{per=v;perB.forEach(x=>x.className=x===b?'on':'');say_()});if(v===per)b.className='on';return b});say_();
  const say=el('p',{className:'note',role:'status'}),bar=el('div',{className:'bar'},el('i')),go=btn('اصنعي الصور',()=>build(),'p');bar.style.display='none';
- open(back(),el('h2',{},'صور للإرسال'),el('div',{className:'card'},info,folderPicks(secs,say_,'المجلدات'),el('label',{},'لمن الصور'),el('div',{className:'pick'},bB,bM)),row(go),bar,say);
+ open(back(),el('h2',{},biz?'صور المشروع (لمسة خاصة)':'صوري الخاصة'),el('div',{className:'card'},info,folderPicks(secs,say_,'المجلدات'),el('label',{},'عدد التصاميم في الصورة'),el('div',{className:'pick'},...perB)),row(go),bar,say);
  async function build(){const use=secs.filter(x=>x.on);if(!use.length){say.textContent='اختاري مجلداً واحداً على الأقل.';return}
   const brand=biz?(set.brand||'لمسة خاصة'):(set.myBrand||''),jobs=[];let n=1;
-  for(const x of use)for(let i=0;i<x.cards.length;i+=6){jobs.push({name:x.name,cards:x.cards.slice(i,i+6),from:n});n+=Math.min(6,x.cards.length-i)}
+  for(const x of use)for(let i=0;i<x.cards.length;i+=per){jobs.push({name:x.name,cards:x.cards.slice(i,i+per),from:n});n+=Math.min(per,x.cards.length-i)}
   go.disabled=true;bar.style.display='block';const files=[],shows=el('div',{className:'prev'});shows.style.gridTemplateColumns='repeat(auto-fill,minmax(150px,1fr))';
   for(let j=0;j<jobs.length;j++){say.textContent='جار صنع الصور '+(j+1)+' / '+jobs.length;bar.firstChild.style.width=((j+1)/jobs.length*100)+'%';
-   const c=await sheetCanvas(jobs[j].cards,jobs[j].from,jobs[j].name,brand,biz),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+   const c=await sheetCanvas(jobs[j].cards,jobs[j].from,jobs[j].name,brand,biz,per),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
    files.push(new File([blob],(jobs[j].name+'-'+jobs[j].from).replace(/[\\/:*?"<>|]/g,'-')+'.jpg',{type:'image/jpeg'}));c.style.cssText='width:100%;border-radius:8px;border:1px solid #ead9de';shows.append(c)}
   const share=btn('شاركي الصور',async()=>{try{if(navigator.canShare&&navigator.canShare({files}))await navigator.share({files});else throw 0}catch(e){if(e&&e.name==='AbortError')return;for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()}},'p');
   const save=btn('نزّلي الصور',()=>{for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()});
-  open(back(),el('h2',{},'الصور جاهزة'),el('p',{className:'note'},files.length+' صورة. بعد أي تعديل في تصاميمك اضغطي «صور للإرسال» من جديد فتُصنع بالتعديل.'),row(share,save),shows)}}
+  open(back(),el('h2',{},'الصور جاهزة'),el('p',{className:'note'},files.length+' صورة. بعد أي تعديل في تصاميمك اضغطي الزر من جديد فتُصنع بالتعديل.'),row(share,save),shows)}}
 
 /* الروابط والإعدادات */
 async function linksSheet(focusNums){const set=await getSet(),u=await me();
