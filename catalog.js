@@ -4,6 +4,7 @@
 const BASE=window.CAT_BASE||'https://www.gstatic.com/firebasejs/13.5.0/firebase-';
 const PAGE=location.origin+location.pathname.replace(/[^/]*$/,'')+(window.CAT_BASE?'c.html?demo#':'c.html#');
 const W=432,H=768;
+const cnt=n=>n===1?'تصميم واحد':n===2?'تصميمان':n>=3&&n<=10?n+' تصاميم':n+' تصميماً';
 let FB=null;
 async function fb(){if(FB)return FB;const[app,auth,fs]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(BASE+n+'.js')));
  if(window.CAT_BASE&&!app.getApps().length)app.initializeApp({});
@@ -105,7 +106,7 @@ const folderPicks=(secs,onChange,label)=>secs.length>1?el('div',{},el('label',{}
 async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await gather(g);
  if(!secs.length){alertBox('لا توجد تصاميم في هذا المجلد.');return}
  const count=()=>secs.filter(x=>x.on).reduce((t,x)=>t+x.cards.length,0),info=el('p',{className:'note'});
- const say_=()=>info.textContent='سيرى الزبون '+count()+' تصميماً'+(g?' من مجلدات «'+g+'» التي تختارينها':' من مجلد «'+f+'» فقط')+'، بأرقامها، دون أسعار. الصور صغيرة وعليها علامة مائية، ولا يمكن حفظها من الصفحة.';say_();
+ const say_=()=>info.textContent='سيرى الزبون '+cnt(count())+(g?' من مجلدات «'+g+'» التي تختارينها':' من مجلد «'+f+'» فقط')+'، بأرقامها، دون أسعار. الصور صغيرة وعليها علامة مائية، ولا يمكن حفظها من الصفحة.';say_();
  const picks=folderPicks(secs,say_,'المجلدات التي يراها الزبون');
  const[tl,ti]=field('اسم المناسبة كما يراه الزبون',niceName(f),'مثلاً: الزواج');
  const SKIP=/^(كل التصاميم|المصدَّرة|عام|new|متحركة|الرجوع|تصاميم من صوري|للتعديل|بلا عبارة)$/i;
@@ -127,7 +128,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
    el('label',{},'الرابط'),el('div',{className:'pick'},bOpen,bOnce),el('p',{className:'note'},'«مرة واحدة»: بعد أن يفتحه الزبون ويخرج منه، أو يعيد فتحه، يتوقف الرابط. يمكنك تشغيله له من جديد من «روابطي».')),
   row(go),bar,say);
  async function build(){const u=await me();if(!u){say.className='note err';say.textContent='ادخلي أولاً بحسابك من زر «☁ دخول» في الأعلى، ثم عودي إلى هنا.';return}
-  if(!who||!(who==='app'?set.waApp:set.waMe)){say.className='note err';say.textContent=who==='app'?'أضيفي رقم واتساب المشروع أولاً من «كتالوج الزبائن: روابطي وأرقام واتساب».':'أضيفي رقم واتساب أولاً.';return}
+  if(!who||!(who==='app'?set.waApp:set.waMe)){say.className='note err';say.textContent=who==='app'?'أضيفي رقم واتساب المشروع أولاً من «الأرقام والإعدادات».':'أضيفي رقم واتساب أولاً.';return}
   const use=secs.filter(x=>x.on);if(!use.length){say.className='note err';say.textContent='اختاري مجلداً واحداً على الأقل.';return}
   const list=use.flatMap((x,si)=>x.cards.map(c=>({...c,s:si}))),names=use.map(x=>x.name);
   const title=ti.value.trim()||niceName(f),wa=who==='app'?set.waApp:set.waMe,biz=who==='app',brand=biz?(set.brand||'لمسة خاصة'):(set.myBrand||''),w8=String(wa||'').slice(-8),tel=w8.length===8?w8.replace(/(\d\d)(?=\d)/g,'$1 '):'';
@@ -143,13 +144,13 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
    await fs.updateDoc(ref,{on:true});
    done_(id,title,once,list.length)}
   catch(e){console.warn('catalog',e);go.disabled=false;say.className='note err';
-   say.textContent=e&&e.code==='permission-denied'?'Firebase لم يسمح بعد بالكتالوج. افتحي «روابطي وأرقام واتساب» واتبعي خطوة Firebase مرة واحدة.':'تعذر صنع الرابط. تأكدي من الإنترنت وجرّبي مرة أخرى.'}}
+   say.textContent=e&&e.code==='permission-denied'?'Firebase لم يسمح بعد بالكتالوج. افتحي «الأرقام والإعدادات» واتبعي خطوة Firebase مرة واحدة.':'تعذر صنع الرابط. تأكدي من الإنترنت وجرّبي مرة أخرى.'}}
  function done_(id,title,once,total){const url=PAGE+id;
-  open(back(),el('h2',{},'الرابط جاهز'),el('div',{className:'card'},el('p',{className:'note'},'كتالوج «'+title+'»، '+total+' تصميماً'+(once?'، يُفتح مرة واحدة فقط.':'.')),el('div',{className:'link'},url),
+  open(back(),el('h2',{},'الرابط جاهز'),el('div',{className:'card'},el('p',{className:'note'},'كتالوج «'+title+'»، '+cnt(total)+(once?'، يُفتح مرة واحدة فقط.':'.')),el('div',{className:'link'},url),
    el('div',{className:'pick'},btn('انسخي الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='نُسخ'}catch(err){e.target.textContent='انسخيه يدوياً من فوق'}},'p'),
     btn('أرسليه',()=>{if(navigator.share)navigator.share({title,url}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(url))}),
     btn('افتحيه',()=>window.open(url,'_blank')))),
-   el('p',{className:'note'},'يمكنك إيقاف هذا الرابط متى شئت من «روابطي وأرقام واتساب» في قائمة المجلدات.'))}}
+   el('p',{className:'note'},'يمكنك إيقاف هذا الرابط متى شئت من '+(who==='app'?'«روابط المشروع»':'«روابطي الخاصة»')+' في «الكتالوج والصور للزبائن».'))}}
 
 /* صور للإرسال (مثل «مرة واحدة» في واتساب): كل صورة فيها 6 تصاميم مرقمة، تُصنع من التصاميم الحالية بضغطة */
 const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5],60:[10,6],100:[10,10]};
@@ -212,23 +213,23 @@ async function linksSheet(focusNums,only){const set=await getSet(),u=await me();
   [al,ai]=field('رقم واتساب المشروع',set.waApp,'مثلاً: 22212345678','tel'),[ml,mi]=field('رقم واتساب الخاص بي',set.waMe,'مثلاً: 22212345678','tel'),[nl,ni]=field('اسمك في كتالوجك الخاص (اختياري)',set.myBrand,'');
  const said=el('span',{role:'status',className:'note'});
  const saveB=btn('احفظي',async()=>{const v={brand:bi.value.trim(),myBrand:ni.value.trim(),waApp:digits(ai.value),waMe:digits(mi.value)};await kset('catset',v);ai.value=v.waApp;mi.value=v.waMe;said.textContent='حُفظ'},'p');
- const list=el('div');
+ const list=el('div'),rbox=el('div');
  const parts=only?[back(),el('h2',{},only==='app'?'روابط المشروع (لمسة خاصة)':'روابطي الخاصة'),list]:[back(),el('h2',{},'الأرقام والإعدادات'),
   el('div',{className:'card'},bl,bi,al,ai,ml,mi,nl,ni,el('p',{className:'note'},'اكتبي الرقم مع رمز الدولة، أو 8 أرقام فقط فيُضاف رمز موريتانيا 222.'),row(saveB,said)),
   el('h3',{},'كل الروابط'),list,
-  el('h3',{},'خطوة Firebase (مرة واحدة فقط)'),rulesCard(u)];
+  rbox];
  open(...parts);if(focusNums)ai.focus();
  if(!u){list.append(el('p',{className:'note'},'ادخلي من زر «☁ دخول» في الأعلى لتظهر روابطك.'));return}
  list.append(el('p',{className:'note'},'جار التحميل...'));
  try{const{fs,db}=await fb(),snap=await fs.getDocs(fs.query(fs.collection(db,'catalogs'),fs.where('uid','==',u.uid))),rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));
-  rows.sort((a,b)=>b.t-a.t);list.textContent='';
-  if(!rows.length)list.append(el('p',{className:'note'},'لا توجد روابط بعد. افتحي مجلد مناسبة واضغطي «كتالوج للزبون».'));
+  rows.sort((a,b)=>b.t-a.t);list.textContent='';rbox.append(el('p',{className:'note'},'خطوة Firebase تمت، والروابط تعمل عند الزبائن.'));
+  if(!rows.length)list.append(el('p',{className:'note'},'لا توجد روابط بعد.'));
   const biz=rows.filter(r=>r.theme==='biz'),mine=rows.filter(r=>r.theme!=='biz');
   if(biz.length&&only!=='me'){list.append(el('h3',{},'روابط كتالوج المشروع'));for(const r of biz)list.append(linkCard(r))}
   if(mine.length&&only!=='app'){list.append(el('h3',{},'روابط كتالوجي الخاص'));for(const r of mine)list.append(linkCard(r))}}
- catch(e){list.textContent='';list.append(el('p',{className:'note err'},e&&e.code==='permission-denied'?'أكملي خطوة Firebase أدناه أولاً.':'تعذر تحميل الروابط الآن.'))}}
+ catch(e){list.textContent='';list.append(el('p',{className:'note err'},e&&e.code==='permission-denied'?'أكملي خطوة Firebase أدناه أولاً.':'تعذر تحميل الروابط الآن.'));if(e&&e.code==='permission-denied')rbox.append(el('h3',{},'خطوة Firebase (مرة واحدة فقط)'),rulesCard(u))}}
 function linkCard(r){const{fs,db}=FB,url=PAGE+r.id,d=new Date(r.t),c=el('div',{className:'card'});
- const live=r.on&&!(r.once&&r.used),state=el('p',{className:'note'},(live?'يعمل':r.on?'فُتح مرة وتوقف':'متوقف')+(r.once?' · مرة واحدة':'')+' · '+r.n+' تصميماً · واتساب '+r.wa+' · '+d.toLocaleDateString('ar'));
+ const live=r.on&&!(r.once&&r.used),state=el('p',{className:'note'},(live?'يعمل':r.on?'فُتح مرة وتوقف':'متوقف')+(r.once?' · مرة واحدة':'')+' · '+cnt(r.n)+' · واتساب '+r.wa+' · '+d.toLocaleDateString('ar'));
  if(!live)c.classList.add('off');
  const tg=btn(live?'إيقاف الرابط':'تشغيل الرابط',async()=>{try{const v=live?{on:false}:{on:true,used:false};await fs.updateDoc(fs.doc(db,'catalogs',r.id),v);Object.assign(r,v);c.replaceWith(linkCard(r))}catch(e){state.textContent='تعذر التغيير الآن.'}});
  const num=el('input',{className:'f',type:'number',min:1,placeholder:'رقم التصميم الذي اختاره الزبون'}),where=el('p',{className:'note'});
@@ -242,23 +243,30 @@ function linkCard(r){const{fs,db}=FB,url=PAGE+r.id,d=new Date(r.t),c=el('div',{c
  c.append(el('b',{},r.title),noteP,state,el('div',{className:'link'},url),
   el('div',{className:'pick'},btn('انسخي الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='نُسخ'}catch(err){}}),btn('افتحيه',()=>window.open(url,'_blank')),tg),
   el('label',{},'الزبون اختار رقماً؟'),num,row(find),where);return c}
-function rulesCard(u){const uid=u?u.uid:'ادخلي أولاً ليظهر رقم حسابك هنا';
+function rulesCard(u){const uid=u?u.uid:'ادخلي أولاً ليظهر رقم حسابك هنا',em=u&&u.email?u.email:'بريدك';
+ const own=`request.auth != null && request.auth.uid == '${uid}' && request.auth.token.email == '${em}' && request.auth.token.email_verified == true`;
  const rules=`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && request.auth.uid == uid && request.auth.token.email == '${em}' && request.auth.token.email_verified == true;
+    }
+    function owner() {
+      return ${own};
+    }
+    function isOpen(d) {
+      return d.on == true && !(d.get('once', false) == true && d.get('used', false) == true);
     }
     match /catalogs/{c} {
-      allow get: if (resource.data.on == true && !(resource.data.get('once', false) == true && resource.data.get('used', false) == true)) || (request.auth != null && request.auth.uid == '${uid}');
-      allow list, create, delete: if request.auth != null && request.auth.uid == '${uid}';
-      allow update: if (request.auth != null && request.auth.uid == '${uid}') || (resource.data.on == true && resource.data.get('once', false) == true && resource.data.get('used', false) != true && request.resource.data.used == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt']));
+      allow get: if isOpen(resource.data) || owner();
+      allow list, create, delete: if owner();
+      allow update: if owner() || (resource.data.on == true && resource.data.get('once', false) == true && resource.data.get('used', false) != true && request.resource.data.used == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt']));
       match /p/{n} {
-        allow read: if (get(/databases/$(database)/documents/catalogs/$(c)).data.on == true && !(get(/databases/$(database)/documents/catalogs/$(c)).data.get('once', false) == true && get(/databases/$(database)/documents/catalogs/$(c)).data.get('used', false) == true)) || (request.auth != null && request.auth.uid == '${uid}');
-        allow write: if request.auth != null && request.auth.uid == '${uid}';
+        allow read: if isOpen(get(/databases/$(database)/documents/catalogs/$(c)).data) || owner();
+        allow write: if owner();
       }
       match /own/{d} {
-        allow read, write: if request.auth != null && request.auth.uid == '${uid}';
+        allow read, write: if owner();
       }
     }
   }
