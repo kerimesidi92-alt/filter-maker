@@ -231,16 +231,28 @@ async function linksSheet(focusNums,only){const set=await getSet(),u=await me();
  if(!u){list.append(el('p',{className:'note'},'ادخلي من زر «☁ دخول» في الأعلى لتظهر روابطك.'));return}
  list.append(el('p',{className:'note'},'جار التحميل...'));
  try{const{fs,db}=await fb(),snap=await fs.getDocs(fs.query(fs.collection(db,'catalogs'),fs.where('uid','==',u.uid))),rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));
-  rows.sort((a,b)=>b.t-a.t);list.textContent='';rbox.append(el('p',{className:'note'},'خطوة Firebase تمت، والروابط تعمل عند الزبائن.'));
+  /* تنظيف: الرابط المتوقف يُحذف وحده بعد 7 أيام من توقفه، والذي يعمل يبقى */
+  const now=Date.now(),keep=[];for(const r of rows){const live=r.on&&!(r.once&&r.used);if(live){keep.push(r);continue}
+   const at=stopAt(r);if(!at){try{await fs.updateDoc(fs.doc(db,'catalogs',r.id),{offAt:now});r.offAt=now}catch(e){}keep.push(r);continue}
+   if(now-at>7*DAY){try{await delLink(r.id)}catch(e){keep.push(r)}}else keep.push(r)}
+  rows.length=0;rows.push(...keep);
+  rows.sort((a,b)=>b.t-a.t);list.textContent='';list.append(el('p',{className:'note'},'الروابط المتوقفة تُحذف وحدها بعد 7 أيام من توقفها، والتي تعمل تبقى.'));rbox.append(el('p',{className:'note'},'خطوة Firebase تمت، والروابط تعمل عند الزبائن.'));
   if(!rows.length)list.append(el('p',{className:'note'},'لا توجد روابط بعد.'));
   const biz=rows.filter(r=>r.theme==='biz'),mine=rows.filter(r=>r.theme!=='biz');
   if(biz.length&&only!=='me'){list.append(el('h3',{},'روابط كتالوج المشروع'));for(const r of biz)list.append(linkCard(r))}
   if(mine.length&&only!=='app'){list.append(el('h3',{},'روابط كتالوجي الخاص'));for(const r of mine)list.append(linkCard(r))}}
  catch(e){list.textContent='';list.append(el('p',{className:'note err'},e&&e.code==='permission-denied'?'أكملي خطوة Firebase أدناه أولاً.':'تعذر تحميل الروابط الآن.'));if(e&&e.code==='permission-denied')rbox.append(el('h3',{},'خطوة Firebase (مرة واحدة فقط)'),rulesCard(u))}}
+/* حذف رابط نهائياً: صوره ثم بياناته ثم الرابط نفسه */
+async function delLink(id){const{fs,db}=await fb(),q=await fs.getDocs(fs.collection(db,'catalogs',id,'p')),refs=[];q.forEach(d=>refs.push(d.ref||fs.doc(db,'catalogs',id,'p',d.id)));
+ for(const x of refs)await fs.deleteDoc(x);try{await fs.deleteDoc(fs.doc(db,'catalogs',id,'own','map'))}catch(e){}await fs.deleteDoc(fs.doc(db,'catalogs',id))}
+const DAY=864e5,stopAt=r=>r.on?(r.once&&r.used?(r.usedAt||0):0):(r.offAt||0);
 function linkCard(r){const{fs,db}=FB,url=pageFor(r.theme==='biz')+r.id,d=new Date(r.t),c=el('div',{className:'card'});
  const live=r.on&&!(r.once&&r.used),state=el('p',{className:'note'},(live?'يعمل':r.on?'فُتح مرة وتوقف':'متوقف')+(r.once?' · مرة واحدة':'')+' · '+cnt(r.n)+' · واتساب '+r.wa+' · '+d.toLocaleDateString('ar'));
  if(!live)c.classList.add('off');
- const tg=btn(live?'إيقاف الرابط':'تشغيل الرابط',async()=>{try{const v=live?{on:false}:{on:true,used:false};await fs.updateDoc(fs.doc(db,'catalogs',r.id),v);Object.assign(r,v);c.replaceWith(linkCard(r))}catch(e){state.textContent='تعذر التغيير الآن.'}});
+ const tg=btn(live?'إيقاف الرابط':'تشغيل الرابط',async()=>{try{const v=live?{on:false,offAt:Date.now()}:{on:true,used:false,offAt:null};await fs.updateDoc(fs.doc(db,'catalogs',r.id),v);Object.assign(r,v);c.replaceWith(linkCard(r))}catch(e){state.textContent='تعذر التغيير الآن.'}});
+ const ask=el('div',{className:'card',style:'display:none;background:#fbf2f4'}),delB=btn('احذفي',()=>{ask.style.display=ask.style.display==='none'?'block':'none'});
+ ask.append(el('p',{className:'note'},'سيُحذف هذا الرابط نهائياً، ولن يفتحه أي زبون بعد الآن. تصاميمك في التطبيق لا تتغير.'),
+  el('div',{className:'pick'},btn('نعم، احذفيه',async e=>{e.target.disabled=true;try{await delLink(r.id);c.replaceWith(el('p',{className:'note'},'حُذف رابط «'+r.title+'».'))}catch(err){e.target.disabled=false;state.textContent='تعذر الحذف الآن.'}}),btn('لا',()=>{ask.style.display='none'})));
  const num=el('input',{className:'f',type:'number',min:1,placeholder:'رقم التصميم الذي اختاره الزبون'}),where=el('p',{className:'note'});
  const find=btn('أين هو؟',async()=>{const n=+num.value;if(!n)return num.focus();try{const m=(await fs.getDoc(fs.doc(db,'catalogs',r.id,'own','map'))).data(),x=m&&m.list.find(k=>k.n===n);
    if(!x){where.textContent='لا يوجد تصميم بهذا الرقم.';return}
@@ -250,7 +262,7 @@ function linkCard(r){const{fs,db}=FB,url=pageFor(r.theme==='biz')+r.id,d=new Dat
     close();try{showBar()}catch(e){}},'p'))}catch(e){where.textContent='تعذر البحث الآن.'}});
  const noteP=el('p',{className:'note'});fs.getDoc(fs.doc(db,'catalogs',r.id,'own','map')).then(d=>{const m=d.data();if(m&&m.note)noteP.textContent='ملاحظتك: '+m.note}).catch(()=>{});
  c.append(el('b',{},r.title),noteP,state,el('div',{className:'link'},url),
-  el('div',{className:'pick'},btn('انسخي الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='نُسخ'}catch(err){}}),btn('افتحيه',()=>window.open(url,'_blank')),tg),
+  el('div',{className:'pick'},btn('انسخي الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='نُسخ'}catch(err){}}),btn('افتحيه',()=>window.open(url,'_blank')),tg,delB),ask,
   el('label',{},'الزبون اختار رقماً؟'),num,row(find),where);return c}
 function rulesCard(u){const uid=u?u.uid:'ادخلي أولاً ليظهر رقم حسابك هنا',em=u&&u.email?u.email:'بريدك';
  const own=`request.auth != null && request.auth.uid == '${uid}' && request.auth.token.email == '${em}' && request.auth.token.email_verified == true`;
