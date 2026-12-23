@@ -70,6 +70,8 @@ const ANON={a1:'فلان',a2:'فلانة',s1:'فلان',s2:'فلانة',f1:'فل
 const COUPLE={a1:'داه سيدي',a2:'خداجة محمد',s1:'Dah',s2:'Khadaje',f1:'DAH SIDI',f2:'KHADAJE MOUHAMED'};
 const CW={m:{ar:['داه','سيدي'],la:['Dah','Sidi']},f:{ar:['خداجة','محمد'],la:['Khadaje','Mouhamed']}};
 const EXTRA=[['MARYAM','f'],['مريم','f']];
+/* أسماء نساء كأمثلة في تصاميم الحنة: تصير «فلانة» في الكتالوج كما في النسخ التي وافقتِ عليها */
+const HENNA_F=['خديجة','فاطمة','عيشة','عائشة','آمنة','امنة','زينب','سلمى','خولة','سعاد','مريم','Fatima','Aicha','Khadija','Amina','Zeinab','Salma','Khawla','Maryam','Khadaje','Kadaje'];
 const STOP=new Set(['ولد','بنت','بن','ال','و','ould','mint','ben','bint','el','al','de','the','and','mr','mrs']);
 const kindOf=f=>{f=String(f||'');return /^(زفاف|خطوبة|ذكرى الزواج|الرجوع)/.test(f)?'couple':/حن/.test(f)?'henna':'full'};
 const isAr=w=>/[\u0600-\u06ff]/.test(w);
@@ -84,6 +86,7 @@ const pat=w=>[...w].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join(isAr(w)
 function scrub(list,names,kind){if(!names.length)return list;
  return list.map(o=>{if(o.t!=='text'||o.mono||typeof o.text!=='string')return o;let t=o.text;
   /* سطر اسم الحنة بالحروف اللاتينية (Henna of X / X Thenat) يصير «فلانة اتحنات» كما في النسخ التي وافقتِ عليها */
+  if(kind==='henna')for(const w of HENNA_F)t=t.replace(new RegExp('(^|[^\\p{L}])('+pat(w)+')(?=$|[^\\p{L}])','giu'),(m,a)=>a+'فلانة');
   if(kind==='henna'&&/^\s*(henna\s+of\s+\p{L}+|\p{L}+\s+t(h|e)h?e?nat)\s*$/iu.test(t))return{...o,text:'فلانة اتحنات'};
   for(const[w,who,first]of names)t=t.replace(new RegExp('(^|[^\\p{L}])('+pat(w)+')(?=$|[^\\p{L}])','giu'),(m,a,hit)=>{
    if(kind==='henna')return a+(who==='f'?'فلانة':'فلان');const set=CW[who][isAr(hit)?'ar':'la'];return a+caseLike(hit,first?set[0]:set[1])});
