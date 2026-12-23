@@ -44,7 +44,7 @@ async function moveMany(ids,from,title){if(!ids.length)return;
   const order=my.filter(d=>ids.includes(d.id)).sort((a,b)=>(a.n||0)-(b.n||0));let next=Math.max(0,...there.map(k=>k.n||0));const nn=new Map(order.map(d=>[d.id,++next]));
   const ok=await kset('designs',my.map(d=>{if(!ids.includes(d.id))return d;const{n,...rest}=d;return{...rest,folder:to,...(numbered?{n:nn.get(d.id)}:{})}}));
   if(!ok)alertBox('تعذر الحفظ الدائم في هذا المتصفح')}
- function done(to){box.textContent='';box.append(el('h3',{},'تم النقل'),el('p',{},'انتقل '+word(ids.length)+' إلى «'+to+'».'),el('div',{className:'acts'},btn('حسناً',()=>{close();stop();panel()},'go')))}
+ function done(to){box.textContent='';box.append(el('h3',{},'تم النقل'),el('p',{},'تم نقل '+(ids.length===1?'تصميم واحد':word(ids.length))+' إلى «'+to+'».'),el('div',{className:'acts'},btn('حسناً',()=>{close();stop();panel()},'go')))}
  choose()}
 window.moveMany=moveMany;
 /* زر «انقلي إلى مجلد» في كل تصميم يستعمل النافذة الجديدة */
