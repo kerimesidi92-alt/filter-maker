@@ -61,23 +61,37 @@ const field=(label,value,ph,type='text')=>{const i=el('input',{className:'f',val
 /* اسم المناسبة من اسم المجلد */
 const niceName=f=>f.replace(/ › الكل$/,'').replace(/ › /g,' - ');
 
-/* في الكتالوج وصور الإرسال فقط: كل اسم حقيقي يصير «فلان» أو «فلانة» بالعربية. التصميم في التطبيق لا يتغير */
+/* أسماء الكتالوج وصور الإرسال (التصميم في التطبيق لا يتغير):
+   زفاف وخطوبة: العروس «خداجة محمد» / Khadaje Mouhamed، والعريس «داه سيدي» / Dah Sidi، بنفس لغة الكتابة الأصلية.
+   الحنة: «فلانة» كما كانت. باقي المجلدات (مواليد، تخرج...): الأسماء الأصلية كما هي */
 const ANON={a1:'فلان',a2:'فلانة',s1:'فلان',s2:'فلانة',f1:'فلان فلان فلان',f2:'فلانة فلان فلان'};
-/* أسماء مكتوبة نصاً عادياً (بالعربية أو اللاتينية) تتحول أيضاً إلى فلان/فلانة */
-const EXTRA=[['MARYAM','فلانة'],['مريم','فلانة']];
+const COUPLE={a1:'داه سيدي',a2:'خداجة محمد',s1:'Dah',s2:'Khadaje',f1:'DAH SIDI',f2:'KHADAJE MOUHAMED'};
+const CW={m:{ar:['داه','سيدي'],la:['Dah','Sidi']},f:{ar:['خداجة','محمد'],la:['Khadaje','Mouhamed']}};
+const EXTRA=[['MARYAM','f'],['مريم','f']];
 const STOP=new Set(['ولد','بنت','بن','ال','و','ould','mint','ben','bint','el','al','de','the','and','mr','mrs']);
+const kindOf=f=>{f=String(f||'');return /^(زفاف|خطوبة)/.test(f)?'couple':/حن/.test(f)?'henna':'keep'};
+const isAr=w=>/[\u0600-\u06ff]/.test(w);
+/* كل كلمة من الأسماء الحقيقية: لمن هي (m/f)، وهل هي الاسم الأول */
 function realNames(nm){const out=[];for(const[k,v]of Object.entries(nm||{})){if(typeof v!=='string'||!/[12]$/.test(k)||/^(data:|https?:)/.test(v))continue;
-  const who=/2$/.test(k)?'فلانة':'فلان';for(const w of v.split(/[\s&,.|]+/))if(w.length>=2&&!STOP.has(w.toLowerCase()))out.push([w,who])}
- out.push(...EXTRA);const seen=new Set();return out.filter(([w])=>{const l=w.toLowerCase();if(seen.has(l))return false;seen.add(l);return true}).sort((a,b)=>b[0].length-a[0].length)}
-function scrub(list,names){if(!names.length)return list;const esc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const who=/2$/.test(k)?'f':'m';v.replace(/ـ/g,'').split(/[\s&,.|]+/).filter(w=>w.length>=2&&!STOP.has(w.toLowerCase())).forEach((w,i)=>out.push([w,who,i===0]))}
+ for(const[w,who]of EXTRA)out.push([w,who,true]);
+ const seen=new Map();for(const r of out){const l=r[0].toLowerCase();if(!seen.has(l)||(r[2]&&!seen.get(l)[2]))seen.set(l,r)}
+ return[...seen.values()].sort((a,b)=>b[0].length-a[0].length)}
+const caseLike=(src,rep)=>isAr(rep)?rep:src===src.toUpperCase()&&src!==src.toLowerCase()?rep.toUpperCase():src===src.toLowerCase()?rep.toLowerCase():rep;
+const pat=w=>[...w].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join(isAr(w)?'ـ*':'');
+function scrub(list,names,kind){if(!names.length)return list;
  return list.map(o=>{if(o.t!=='text'||o.mono||typeof o.text!=='string')return o;let t=o.text;
-  for(const[w,who]of names)t=t.replace(new RegExp('(^|[^\\p{L}])'+esc(w)+'(?=$|[^\\p{L}])','giu'),(m,a)=>a+who);
+  for(const[w,who,first]of names)t=t.replace(new RegExp('(^|[^\\p{L}])('+pat(w)+')(?=$|[^\\p{L}])','giu'),(m,a,hit)=>{
+   if(kind==='henna')return a+(who==='f'?'فلانة':'فلان');const set=CW[who][isAr(hit)?'ar':'la'];return a+caseLike(hit,first?set[0]:set[1])});
+  if(kind==='couple')for(const who of['m','f'])for(const sc of['ar','la']){const fa=CW[who][sc][1];t=t.replace(new RegExp('('+fa+')(\\s+'+fa+')+','giu'),'$1')}
   return t===o.text?o:{...o,text:t}})}
-/* الحروف الكبيرة (الأحرف الأولى والمونوغرام) تبقى كما في التصميم، فهي ليست أسماء ولا تصلح «ف ف» مكانها */
+/* الحروف الكبيرة (الأحرف الأولى والمونوغرام) تبقى كما في التصميم */
 const KEEP=['{I1}','{I2}','{M1}','{M2}','{L1}','{L2}'];
-function anon(list){const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM,names=realNames({...all,...Object.assign({},...list.map(o=>o.nm||{}))});
+function anon(list,folder){const kind=kindOf(folder);if(kind==='keep')return list;
+ const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM,names=realNames({...all,...Object.assign({},...list.map(o=>o.nm||{}))});
  const keep={};for(const k of KEEP)try{const v=TOKEN[k]();keep[k]=TOKEN[k];TOKEN[k]=()=>v}catch(e){}
- NM={...all,...ANON};try{return scrub(fresh(clean,true,{orn:true}),names)}catch(e){return scrub(list,names)}finally{NM=all;Object.assign(TOKEN,keep)}}
+ NM={...all,...(kind==='couple'?COUPLE:ANON)};try{return scrub(fresh(clean,true,{orn:true}),names,kind)}catch(e){return scrub(list,names,kind)}finally{NM=all;Object.assign(TOKEN,keep)}}
+window.__catAnon=anon;
 /* صورة العرض: صغيرة، على خلفية داكنة، وعليها علامة مائية في كل مكان */
 async function preview(list,brand,tel){await prepare(list);const t=el('canvas',{width:W,height:H}),g=t.getContext('2d');
  g.fillStyle='#000';g.fillRect(0,0,W,H);
@@ -168,7 +182,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
    const ref=fs.doc(db,'catalogs',id);
    await fs.setDoc(ref,{uid:u.uid,on:false,once,used:false,title,brand,theme:biz?'biz':'me',wa,n:list.length,secs:names,t:Date.now(),v:2});
    const pend=[];let sent=0;const tick=()=>{say.textContent='جار تجهيز الصور '+sent+' / '+list.length;bar.firstChild.style.width=(sent/list.length*100)+'%'};tick();
-   for(let i=0;i<list.length;i++){const cv=await preview(anon(list[i].list),brand,tel);
+   for(let i=0;i<list.length;i++){const cv=await preview(anon(list[i].list,(list[i].ref||{}).folder),brand,tel);
     pend.push(fs.setDoc(fs.doc(db,'catalogs',id,'p',String(i+1).padStart(4,'0')),{n:i+1,s:list[i].s,img:cv.toDataURL('image/jpeg',.72)}).then(()=>{sent++;tick()}));
     if(pend.length>=8){await Promise.all(pend);pend.length=0}}
    await Promise.all(pend);
@@ -197,7 +211,7 @@ async function sheetCanvas(cards,from,title,brand,biz,per,tel){const nn=cards.le
  for(let i=0;i<cards.length;i++){const col=i%cols,row=Math.floor(i/cols),x=SW-GAP-CW-col*(CW+GAP),y=HEAD+GAP+row*(BAR+DH+GAP),r=Math.max(6,CW*.04);
   g.fillStyle=biz?'#f4efe2':'#f1e3e7';g.beginPath();g.roundRect(x,y,CW,BAR,[r,r,0,0]);g.fill();
   g.fillStyle=biz?'#16264a':'#3b2a30';g.font='800 '+Math.round(BAR*.8)+'px Almarai,system-ui,sans-serif';g.textAlign='center';g.direction='ltr';g.fillText(String(from+i),x+CW/2,y+BAR/2+3);
-  const list=anon(cards[i].list);await prepare(list);
+  const list=anon(cards[i].list,(cards[i].ref||{}).folder);await prepare(list);
   g.save();g.beginPath();g.roundRect(x,y+BAR,CW,DH,[0,0,r,r]);g.clip();g.fillStyle='#000';g.fillRect(x,y+BAR,CW,DH);
   g.translate(x,y+BAR);g.scale(CW/1080,DH/1920);list.forEach(o=>{try{one(g,o)}catch(e){}});g.restore();
   if(tel||brand){g.save();g.beginPath();g.rect(x,y+BAR,CW,DH);g.clip();g.translate(x,y+BAR);wmark(g,CW,DH,[tel,brand].filter(Boolean));g.restore()}}
