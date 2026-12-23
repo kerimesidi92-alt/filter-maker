@@ -1,7 +1,3 @@
-/* رقما واتساب الثابتان، في كل الأجهزة دون إدخال. غيّريهما هنا عند الحاجة (مع رمز موريتانيا 222).
-   WA_APP: رقم المشروع «لمسة خاصة»، WA_ME: رقمك الخاص. */
-const WA_APP='22244005480';
-const WA_ME='22233863382';
 /* كتالوج الزبائن: رابط لمناسبة واحدة، فيه صور صغيرة عليها علامة، والزبون يختار فيصلك طلبه على واتساب.
    لا يغيّر شيئاً في تصاميمك: يقرأ المجلد المفتوح فقط، ويضع نسخ العرض في Firebase (catalogs). */
 (()=>{
@@ -20,7 +16,7 @@ async function fb(){if(FB)return FB;const[app,auth,fs]=await Promise.all(['app',
 const me=async()=>{try{const f=await fb();if(f.auth.authStateReady)await f.auth.authStateReady();return f.auth.currentUser}catch(e){return null}};
 
 /* الإعدادات: اسم المتجر ورقما واتساب */
-const getSet=async()=>{const s={brand:'',...(await kget('catset')||{})};return{...s,waApp:s.waApp||WA_APP,waMe:s.waMe||WA_ME}};
+const getSet=async()=>({brand:'',waApp:'',waMe:'',...(await kget('catset')||{})});
 const digits=v=>{let d=String(v||'').replace(/[^\d]/g,'');if(d.length===8)return'222'+d;return d.replace(/^00/,'')};
 
 /* النافذة */
@@ -284,7 +280,7 @@ async function pickOcc(biz,what){loading('',biz);const list=await occasions();se
 /* الروابط والإعدادات */
 async function linksSheet(focusNums,only){const set=await getSet(),u=await me();
  const[bl,bi]=field('اسم المشروع في كتالوج المشروع',set.brand||'لمسة خاصة','لمسة خاصة'),
-  [al,ai]=field('رقم واتساب المشروع',set.waApp,'مثلاً: 22212345678','tel'),[ml,mi]=field('رقم واتساب الخاص بي',set.waMe,'مثلاً: 22212345678','tel'),[nl,ni]=field('اسمك في كتالوجك الخاص (اختياري)',set.myBrand,'');
+  [al,ai]=field('رقم واتساب المشروع',set.waApp,'مثلاً: 22244005480','tel'),[ml,mi]=field('رقم واتساب الخاص بي',set.waMe,'مثلاً: 22233863382','tel'),[nl,ni]=field('اسمك في كتالوجك الخاص (اختياري)',set.myBrand,'');
  const said=el('span',{role:'status',className:'note'});
  const saveB=btn('احفظي',async()=>{const v={brand:bi.value.trim(),myBrand:ni.value.trim(),waApp:digits(ai.value),waMe:digits(mi.value)};await kset('catset',v);ai.value=v.waApp;mi.value=v.waMe;said.textContent='حُفظ'},'p');
  const list=el('div'),rbox=el('div');setBiz(only==='app');
