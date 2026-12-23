@@ -109,10 +109,10 @@ function anon(list,folder){const kind=kindOf(folder);
  NM={...all,...(kind==='couple'?COUPLE:ANON)};try{return scrub(fresh(clean,true,{orn:true}),names,kind)}catch(e){return scrub(list,names,kind)}finally{NM=all;Object.assign(TOKEN,keep)}}
 window.__catAnon=anon;
 /* صورة العرض: صغيرة، على خلفية داكنة، وعليها علامة مائية في كل مكان */
-async function preview(list,brand,tel){await prepare(list);const t=el('canvas',{width:W,height:H}),g=t.getContext('2d');
+async function preview(list,brand,tel,clean){await prepare(list);const t=el('canvas',{width:W,height:H}),g=t.getContext('2d');
  g.fillStyle='#000';g.fillRect(0,0,W,H);
  g.save();g.scale(W/1080,H/1920);list.forEach(o=>{try{one(g,o)}catch(e){}});g.restore();
- wmark(g,W,H,[tel,brand].filter(Boolean));return t}
+ if(!clean)wmark(g,W,H,[tel,brand].filter(Boolean));return t}
 /* علامة صغيرة متكررة: الرقم واسم المشروع، كل قطعة تُرسم وحدها حتى تبقى الأرقام بترتيبها */
 function wmark(g,w,h,parts){if(!parts.length)parts=['للعرض فقط'];g.save();g.translate(w/2,h/2);g.rotate(-Math.PI/6);
  g.fillStyle='rgba(255,255,255,.22)';g.font='600 '+Math.max(7,w*.044)+'px Almarai,system-ui,sans-serif';g.textBaseline='middle';
@@ -182,7 +182,8 @@ async function makeSheet(g,kind,pre){const f=g||folder,set=await getSet(),secs=p
  let once=false;const bOpen=btn('يبقى يعمل حتى أوقفه',()=>mode(false)),bOnce=btn('يُفتح مرة واحدة فقط',()=>mode(true));
  function mode(v){once=v;bOpen.className=v?'':'on';bOnce.className=v?'on':''}mode(false);
  const say=el('p',{className:'note',role:'status'}),bar=el('div',{className:'bar'},el('i')),go=btn('اصنعي الرابط',()=>build(),'p');bar.style.display='none';
- if(pre){occRow.style.display='none';info.textContent='سيرى شركاؤك '+cnt(count())+' معاً في صفحة واحدة، مرتبة حسب المجلدات، بأرقامها ودون أسعار. الأسماء فيها حسب قاعدة الكتالوج.';picks.addEventListener&&picks.addEventListener('click',()=>setTimeout(()=>info.textContent='سيرى شركاؤك '+cnt(count())+' معاً في صفحة واحدة، مرتبة حسب المجلدات، بأرقامها ودون أسعار. الأسماء فيها حسب قاعدة الكتالوج.'))}
+ const pinfo=()=>'سيرى شركاؤك '+cnt(count())+' معاً في صفحة واحدة، مرتبة حسب المجلدات وبأرقامها، للمشاهدة فقط: دون زر واتساب ودون علامة لمسة خاصة. الأسماء فيها حسب قاعدة الكتالوج.';
+ if(pre){occRow.style.display='none';info.textContent=pinfo();picks.addEventListener&&picks.addEventListener('click',()=>setTimeout(()=>info.textContent=pinfo()))}
  open(back(),el('h2',{},pre?'كتالوج الشركاء: كل التصاميم معاً':kind==='app'?'كتالوج المشروع (لمسة خاصة)':kind==='me'?'كتالوجي الخاص':'كتالوج للزبون'),
   el('div',{className:'card'},info,picks,tl,occRow,ti,nl,nt,
    ...(kind?[]:[el('label',{},'نوع الكتالوج'),el('div',{className:'pick'},bApp,bMe)]),el('p',{className:'note'},'كتالوج المشروع بألوان لمسة خاصة ويصل الطلب إلى رقم المشروع، فيستطيع شركاؤك إرسال رابطه. كتالوجك الخاص بألوان تطبيقك ويصل الطلب إلى رقمك.'),
@@ -197,9 +198,9 @@ async function makeSheet(g,kind,pre){const f=g||folder,set=await getSet(),secs=p
   const{fs,db}=await fb(),id=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
   try{
    const ref=fs.doc(db,'catalogs',id);
-   await fs.setDoc(ref,{uid:u.uid,on:false,once,used:false,title,brand,theme:biz?'biz':'me',wa,n:list.length,secs:names,t:Date.now(),v:2,...(pre?{all:true}:{})});
+   await fs.setDoc(ref,{uid:u.uid,on:false,once,used:false,title,brand:pre?'':brand,theme:biz?'biz':'me',wa:pre?'':wa,n:list.length,secs:names,t:Date.now(),v:2,...(pre?{all:true}:{})});
    const pend=[];let sent=0;const tick=()=>{say.textContent='جار تجهيز الصور '+sent+' / '+list.length;bar.firstChild.style.width=(sent/list.length*100)+'%'};tick();
-   for(let i=0;i<list.length;i++){const cv=await preview(anon(list[i].list,(list[i].ref||{}).folder),brand,tel);
+   for(let i=0;i<list.length;i++){const cv=await preview(anon(list[i].list,(list[i].ref||{}).folder),brand,tel,!!pre);
     pend.push(fs.setDoc(fs.doc(db,'catalogs',id,'p',String(i+1).padStart(4,'0')),{n:i+1,s:list[i].s,img:cv.toDataURL('image/jpeg',.72)}).then(()=>{sent++;tick()}));
     if(pend.length>=8){await Promise.all(pend);pend.length=0}}
    await Promise.all(pend);
