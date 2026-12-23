@@ -47,6 +47,40 @@ async function moveMany(ids,from,title){if(!ids.length)return;
  function done(to){box.textContent='';box.append(el('h3',{},'تم النقل'),el('p',{},'تم نقل '+(ids.length===1?'تصميم واحد':word(ids.length))+' إلى «'+to+'».'),el('div',{className:'acts'},btn('حسناً',()=>{close();stop();panel()},'go')))}
  choose()}
 window.moveMany=moveMany;
+/* النسخ: يمكن اختيار عدة مجلدات معاً، ثم «انسخي»، ثم تأكيد. الأصل يبقى مكانه */
+async function copyMany(entries,from){if(!entries.length)return;
+ const shade=el('div',{id:'mvShade'}),box=el('div',{className:'box'});shade.append(box);document.body.append(shade);
+ const close=()=>shade.remove();shade.addEventListener('click',e=>{if(e.target===shade)close()});
+ const own=await userFolders(),all=[...new Set([...own,...FOLDERS])].filter(x=>x!==ALL&&x!=='المصدَّرة'&&x!==from&&!String(x).endsWith(' › الكل')).sort((a,b)=>a.localeCompare(b,'ar'));
+ const my0=await userDesigns(),strs=entries.map(e=>JSON.stringify(e.items));
+ const hasAll=x=>strs.every(st=>my0.some(d=>d.folder===x&&JSON.stringify(d.items)===st));
+ const picks=new Set(),one=entries.length===1;
+ const folderWord=n=>n===1?'مجلد واحد':n===2?'مجلدين':n<=10?n+' مجلدات':n+' مجلداً';
+ function choose(){box.textContent='';
+  const name=el('input',{className:'f',placeholder:'أو اكتبي اسم مجلد جديد',dir:'auto'}),list=el('div',{className:'fl'}),chosen=el('div',{className:'chosen'});
+  const go=btn('',()=>confirm_(),'go');
+  const targets=()=>{const t=[...picks];const v=name.value.trim();if(v&&v!==ALL&&v!=='المصدَّرة'&&v!==from&&!t.includes(v))t.push(v);return t};
+  const show=()=>{const t=targets();chosen.textContent=t.length?'المجلدات المختارة ('+t.length+'): '+t.map(x=>'«'+x+'»').join('، '):'لم تختاري مجلداً بعد';go.disabled=!t.length;go.textContent=t.length?'انسخي إلى '+folderWord(t.length):'اختاري مجلداً أو أكثر'};
+  const bs=all.map(x=>{const there=hasAll(x),b=btn(x,()=>{if(there)return;picks.has(x)?picks.delete(x):picks.add(x);b.className=picks.has(x)?'on':'';show()});
+   if(there){b.disabled=true;b.textContent=x+'  (موجود فيه)';b.style.opacity='.5'}else if(picks.has(x))b.className='on';return b});
+  name.oninput=show;list.append(...bs);
+  box.append(el('h3',{},'انسخي '+(one?'«'+entries[0].title+'»':word(entries.length))+' إلى:'),el('p',{},'اضغطي على مجلد أو أكثر فتظهر محددة، ثم اضغطي «انسخي». '+(one?'التصميم يبقى':'التصاميم تبقى')+' في مكانه الأصلي أيضاً، ولن يُنسخ شيء قبل التأكيد.'),chosen,name,list,
+   el('div',{className:'acts'},btn('إلغاء',close),go));show()}
+ function confirm_(){const v=box.querySelector('input').value.trim(),t=[...picks];if(v&&v!==ALL&&v!=='المصدَّرة'&&v!==from&&!t.includes(v))t.push(v);if(!t.length)return;box.textContent='';
+  box.append(el('h3',{},'هل تنسخين '+(one?'هذا التصميم':word(entries.length))+'؟'),
+   el('p',{},'إلى '+folderWord(t.length)+': '+t.map(x=>'«'+x+'»').join('، ')+'. '+(one?'التصميم يبقى':'التصاميم تبقى')+' في «'+from+'» أيضاً.'),
+   el('div',{className:'acts'},btn('لا، رجوع',()=>{if(v)picks.add(v);choose()}),btn('نعم، انسخيها',async e=>{e.target.disabled=true;e.target.textContent='جار النسخ...';const n=await doCopy(t);done(t,n)},'go')))}
+ async function doCopy(t){let my=await userDesigns();const fol=await userFolders(),nf=t.filter(x=>!all.includes(x)&&!fol.includes(x));if(nf.length)await kset('folders',[...fol,...nf]);
+  let id=Date.now(),added=0;const out=[...my];
+  for(const x of t){const there=out.filter(d=>d.folder===x),numbered=!BUILT[x]&&there.every(d=>d.n);let next=Math.max(0,...there.map(d=>d.n||0));
+   entries.forEach((e,i)=>{if(out.some(d=>d.folder===x&&JSON.stringify(d.items)===strs[i]))return;
+    out.push({id:id++,folder:x,title:e.title,copy:true,...(numbered?{n:++next}:{}),items:JSON.parse(strs[i])});added++})}
+  const ok=await kset('designs',out);if(!ok)alertBox('تعذر الحفظ الدائم في هذا المتصفح');return added}
+ function done(t,n){box.textContent='';box.append(el('h3',{},'تم النسخ'),el('p',{},'تم نسخ '+(one?'التصميم':word(entries.length))+' إلى '+folderWord(t.length)+'.'),el('div',{className:'acts'},btn('حسناً',()=>{close();stop();panel()},'go')))}
+ choose()}
+window.copyMany=copyMany;
+copyTo=async function(list,title,from){return copyMany([{items:JSON.parse(JSON.stringify(list)),title}],from)};
+
 /* زر «انقلي إلى مجلد» في كل تصميم يستعمل النافذة الجديدة */
 moveTo=async function(id,title,from){return moveMany([id],from,title)};
 
@@ -57,16 +91,16 @@ function cardsWithIds(){const out=[],keep=moveTo;let got=null;moveTo=async id=>{
 function stop(){on=false;picked.clear();document.getElementById('mvBar')?.remove();document.querySelectorAll('.des.mvMode').forEach(g=>g.classList.remove('mvMode'));document.querySelectorAll('.mvOn').forEach(c=>c.classList.remove('mvOn'));addStart()}
 function bar(){let b=document.getElementById('mvBar');const des=document.querySelector('#panel .des');if(!des)return;
  if(!b){b=el('div',{id:'mvBar'});des.before(b)}b.textContent='';
- const cards=cardsWithIds(),n=picked.size,go=btn(n?'انقلي المحدد ('+n+')':'انقلي المحدد',()=>moveMany([...picked].map(x=>isNaN(+x)?x:+x),folder),'p');go.disabled=!n;
+ const cards=cardsWithIds(),n=picked.size,cp=btn(n?'انسخي المحدد ('+n+')':'انسخي المحدد',async()=>{const my=await userDesigns(),ids=[...picked].map(x=>isNaN(+x)?x:+x);copyMany(my.filter(d=>ids.includes(d.id)).map(d=>({items:fresh(d.items,true,{orn:true,font:true}),title:d.title||'تصميمي'})),folder)});cp.disabled=!n;const go=btn(n?'انقلي المحدد ('+n+')':'انقلي المحدد',()=>moveMany([...picked].map(x=>isNaN(+x)?x:+x),folder),'p');go.disabled=!n;
  b.append(el('b',{},'محدد: '+n+' من '+cards.length),btn('تحديد الكل',()=>{cards.forEach(c=>{picked.add(c.dataset.mvid);c.classList.add('mvOn')});bar()}),
-  btn('إلغاء التحديد',()=>{picked.clear();cards.forEach(c=>c.classList.remove('mvOn'));bar()}),go,btn('إنهاء',stop))}
+  btn('إلغاء التحديد',()=>{picked.clear();cards.forEach(c=>c.classList.remove('mvOn'));bar()}),cp,go,btn('إنهاء',stop))}
 function start(){on=true;picked.clear();document.getElementById('mvStart')?.remove();const des=document.querySelector('#panel .des');if(!des)return;des.classList.add('mvMode');bar()}
 /* في وضع الاختيار: الضغط على صورة التصميم يحدده بدل أن يفتحه */
 document.addEventListener('click',e=>{if(!on)return;const hold=e.target.closest('#panel .des.mvMode > div > button:first-child');if(!hold)return;
  const c=hold.parentNode;if(!c.dataset.mvid)cardsWithIds();e.stopPropagation();e.preventDefault();if(!c.dataset.mvid)return;
  const id=c.dataset.mvid;if(picked.has(id)){picked.delete(id);c.classList.remove('mvOn')}else{picked.add(id);c.classList.add('mvOn')}bar()},true);
 function addStart(){const des=document.querySelector('#panel .des');if(!des||typeof folder==='undefined'||folder===ALL||document.getElementById('mvStart')||document.getElementById('mvBar'))return;
- if(!cardsWithIds().length)return;const r=row(btn('اختاري عدة تصاميم وانقليها',start));r.id='mvStart';r.style.margin='6px 0';des.before(r)}
+ if(!cardsWithIds().length)return;const r=row(btn('اختاري عدة تصاميم لنسخها أو نقلها',start));r.id='mvStart';r.style.margin='6px 0';des.before(r)}
 new MutationObserver(()=>{const des=document.querySelector('#panel .des');if(!des){if(on){on=false;picked.clear()}return}
  if(on&&!des.classList.contains('mvMode')){on=false;picked.clear();document.getElementById('mvBar')?.remove()}addStart()}).observe($('panel'),{childList:true,subtree:true});
 })();
