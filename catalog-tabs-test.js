@@ -69,7 +69,7 @@ const COUPLE={a1:'داه سيدي',a2:'خداجة محمد',s1:'Dah',s2:'Khadaje
 const CW={m:{ar:['داه','سيدي'],la:['Dah','Sidi']},f:{ar:['خداجة','محمد'],la:['Khadaje','Mouhamed']}};
 const EXTRA=[['MARYAM','f'],['مريم','f']];
 const STOP=new Set(['ولد','بنت','بن','ال','و','ould','mint','ben','bint','el','al','de','the','and','mr','mrs']);
-const kindOf=f=>{f=String(f||'');return /^(زفاف|خطوبة)/.test(f)?'couple':/حن/.test(f)?'henna':'keep'};
+const kindOf=f=>{f=String(f||'');return /^(زفاف|خطوبة|ذكرى الزواج|الرجوع)/.test(f)?'couple':/حن/.test(f)?'henna':'full'};
 const isAr=w=>/[\u0600-\u06ff]/.test(w);
 /* كل كلمة من الأسماء الحقيقية: لمن هي (m/f)، وهل هي الاسم الأول */
 function realNames(nm){const out=[];for(const[k,v]of Object.entries(nm||{})){if(typeof v!=='string'||!/[12]$/.test(k)||/^(data:|https?:)/.test(v))continue;
@@ -87,7 +87,16 @@ function scrub(list,names,kind){if(!names.length)return list;
   return t===o.text?o:{...o,text:t}})}
 /* الحروف الكبيرة (الأحرف الأولى والمونوغرام) تبقى كما في التصميم */
 const KEEP=['{I1}','{I2}','{M1}','{M2}','{L1}','{L2}'];
-function anon(list,folder){const kind=kindOf(folder);if(kind==='keep')return list;
+/* باقي المجلدات: الاسم الأول يبقى، والاسم الكامل (أكثر من كلمة) يصير «داه سيدي» / «خداجة محمد» */
+function fullOnly(list,nm){const ph=[];for(const k of['a1','a2','f1','f2']){const v=String(nm[k]||'').replace(/ـ/g,'').trim();if(v.split(/\s+/).length>1)ph.push([v,COUPLE[k]])}
+ ph.sort((a,b)=>b[0].length-a[0].length);if(!ph.length)return list;
+ return list.map(o=>{if(o.t!=='text'||o.mono||typeof o.text!=='string')return o;let t=o.text;
+  for(const[v,rep]of ph)t=t.replace(new RegExp('(^|[^\\p{L}])('+v.split(/\s+/).map(pat).join('\\s+')+')(?=$|[^\\p{L}])','giu'),(m,a,hit)=>a+(isAr(rep)?rep:hit===hit.toUpperCase()?rep.toUpperCase():hit===hit.toLowerCase()?rep.toLowerCase():title(rep)));
+  return t===o.text?o:{...o,text:t}})}
+function anon(list,folder){const kind=kindOf(folder);
+ if(kind==='full'){const all=NM,keep={};for(const k of KEEP)try{const v=TOKEN[k]();keep[k]=TOKEN[k];TOKEN[k]=()=>v}catch(e){}
+  const ov={};for(const k of['a1','a2','f1','f2'])if(String(all[k]||'').trim().split(/\s+/).length>1)ov[k]=COUPLE[k];
+  NM={...all,...ov};try{return fullOnly(fresh(list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),true,{orn:true}),all)}catch(e){return fullOnly(list,all)}finally{NM=all;Object.assign(TOKEN,keep)}}
  const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM,names=realNames({...all,...Object.assign({},...list.map(o=>o.nm||{}))});
  const keep={};for(const k of KEEP)try{const v=TOKEN[k]();keep[k]=TOKEN[k];TOKEN[k]=()=>v}catch(e){}
  NM={...all,...(kind==='couple'?COUPLE:ANON)};try{return scrub(fresh(clean,true,{orn:true}),names,kind)}catch(e){return scrub(list,names,kind)}finally{NM=all;Object.assign(TOKEN,keep)}}
