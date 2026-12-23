@@ -1,3 +1,7 @@
+/* رقما واتساب الثابتان، في كل الأجهزة دون إدخال. غيّريهما هنا عند الحاجة (مع رمز موريتانيا 222).
+   WA_APP: رقم المشروع «لمسة خاصة»، WA_ME: رقمك الخاص. */
+const WA_APP='22244005480';
+const WA_ME='22233863382';
 /* كتالوج الزبائن: رابط لمناسبة واحدة، فيه صور صغيرة عليها علامة، والزبون يختار فيصلك طلبه على واتساب.
    لا يغيّر شيئاً في تصاميمك: يقرأ المجلد المفتوح فقط، ويضع نسخ العرض في Firebase (catalogs). */
 (()=>{
@@ -16,7 +20,7 @@ async function fb(){if(FB)return FB;const[app,auth,fs]=await Promise.all(['app',
 const me=async()=>{try{const f=await fb();if(f.auth.authStateReady)await f.auth.authStateReady();return f.auth.currentUser}catch(e){return null}};
 
 /* الإعدادات: اسم المتجر ورقما واتساب */
-const getSet=async()=>({brand:'',waApp:'',waMe:'',...(await kget('catset')||{})});
+const getSet=async()=>{const s={brand:'',...(await kget('catset')||{})};return{...s,waApp:s.waApp||WA_APP,waMe:s.waMe||WA_ME}};
 const digits=v=>{let d=String(v||'').replace(/[^\d]/g,'');if(d.length===8)return'222'+d;return d.replace(/^00/,'')};
 
 /* النافذة */
