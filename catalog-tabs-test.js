@@ -37,10 +37,13 @@ const S=el('div',{id:'catS'}),IN=el('div',{className:'in'});S.append(IN);documen
 /* تبويبان في أعلى التطبيق: التطبيق، والكتالوج والصور */
 document.head.append(el('style',{textContent:`#catTabs{display:flex;gap:0;background:#fff;border-bottom:1px solid #eee0e4;position:relative;z-index:121;flex:none}
 #catTabs button{flex:1;border:0;border-radius:0;background:none;padding:11px 6px;font-size:14px;color:#7a6570;border-bottom:3px solid transparent;box-shadow:none}
-#catTabs button.on{color:#3b2a30;font-weight:700;border-bottom-color:#c25b74}`}));
+#catTabs button.on{color:#3b2a30;font-weight:700;border-bottom-color:#c25b74}
+.catPair{display:flex;gap:6px;flex-wrap:nowrap}.catPair button{flex:1 1 0;min-width:0;white-space:nowrap;padding:8px 6px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#sheet,#panel.all,#cal,#mono{top:var(--catTabsH,0px)!important;bottom:0!important;height:auto!important}`}));
 const TABS=el('div',{id:'catTabs',role:'tablist'}),tApp=el('button',{role:'tab',textContent:'التطبيق'}),tCat=el('button',{role:'tab',textContent:'الكتالوج والصور للزبائن'});
 TABS.append(tApp,tCat);const APP=document.getElementById('app');if(APP)APP.prepend(TABS);
-const syncTabs=()=>{const c=S.style.display==='block';tApp.className=c?'':'on';tCat.className=c?'on':'';tApp.setAttribute('aria-selected',!c);tCat.setAttribute('aria-selected',c);S.style.top=APP?TABS.getBoundingClientRect().bottom+'px':'0'};
+const tabsH=()=>{if(APP)document.documentElement.style.setProperty('--catTabsH',Math.max(0,TABS.getBoundingClientRect().bottom)+'px')};addEventListener('resize',tabsH);setTimeout(tabsH,300);
+const syncTabs=()=>{tabsH();const c=S.style.display==='block';tApp.className=c?'':'on';tCat.className=c?'on':'';tApp.setAttribute('aria-selected',!c);tCat.setAttribute('aria-selected',c);S.style.top=APP?TABS.getBoundingClientRect().bottom+'px':'0'};
 /* «رجوع» يعيد إلى الشاشة السابقة، لا إلى التطبيق */
 let STK=[];const cur=()=>({nodes:[...IN.childNodes],biz:S.classList.contains('biz'),top:S.scrollTop});
 const setBiz=v=>S.classList.toggle('biz',!!v);
@@ -105,10 +108,11 @@ function addGroupButton(){if(!grp||folder||document.getElementById('catG')||docu
  const back_=[...document.querySelectorAll('#panel button')].find(b=>b.textContent.includes('المجلدات'));if(!back_)return;
  const box=catRows(grp,'كل مجلدات '+grp);box.id='catG';back_.parentNode.after(box)}
 /* زرّان للمشروع وزرّان لك، كلٌّ في سطر بلونه */
-function catRows(g,what){const r1=row(el('b',{},'لمسة خاصة:'),btn('صور المشروع',()=>photoSheet(g,true)),btn('كتالوج المشروع',()=>makeSheet(g,'app'))),
-  r2=row(el('b',{},'خاص بي:'),btn('صوري الخاصة',()=>photoSheet(g,false)),btn('كتالوجي الخاص',()=>makeSheet(g,'me')));
- r1.style.cssText='background:#f4efe2;border-radius:14px;padding:6px 10px;color:#16264a';r2.style.cssText='background:#fbe9ed;border-radius:14px;padding:6px 10px;color:#7a2f43';
- for(const r of[r1,r2])r.querySelectorAll('button').forEach(b=>b.style.background='#fff');
+function catRows(g,what){const pair=(t,a,b)=>{const w=el('div',{},el('b',{},t),el('div',{className:'catPair'},a,b));return w};
+ const r1=pair('لمسة خاصة',btn('صور المشروع',()=>photoSheet(g,true)),btn('كتالوج المشروع',()=>makeSheet(g,'app'))),
+  r2=pair('خاص بي',btn('صوري الخاصة',()=>photoSheet(g,false)),btn('كتالوجي الخاص',()=>makeSheet(g,'me')));
+ r1.style.cssText='background:#f4efe2;border-radius:14px;padding:6px 10px 8px;color:#16264a;margin:4px 0';r2.style.cssText='background:#fbe9ed;border-radius:14px;padding:6px 10px 8px;color:#7a2f43;margin:4px 0';
+ for(const r of[r1,r2]){r.firstChild.style.cssText='display:block;font-size:13px;margin-bottom:4px';r.querySelectorAll('button').forEach(b=>b.style.background='#fff')}
  const d=el('div',{},el('p',{style:'margin:8px 0 2px;font-size:13px;color:#9a7a83'},'للزبائن ('+what+'):'),r1,r2);return d}
 /* زر في كل مجلد */
 function addButton(){const des=document.querySelector('#panel .des');if(!des||document.getElementById('catB'))return;
