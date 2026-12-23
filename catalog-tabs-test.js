@@ -38,7 +38,7 @@ const S=el('div',{id:'catS'}),IN=el('div',{className:'in'});S.append(IN);documen
 document.head.append(el('style',{textContent:`#catTabs{display:flex;gap:0;background:#fff;border-bottom:1px solid #eee0e4;position:relative;z-index:121;flex:none}
 #catTabs button{flex:1;border:0;border-radius:0;background:none;padding:11px 6px;font-size:14px;color:#7a6570;border-bottom:3px solid transparent;box-shadow:none}
 #catTabs button.on{color:#3b2a30;font-weight:700;border-bottom-color:#c25b74}
-.catPair{display:flex;gap:6px;flex-wrap:nowrap}.catPair button{flex:1 1 0;min-width:0;white-space:nowrap;padding:8px 6px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.catPair{display:flex;gap:6px;flex-wrap:nowrap;max-width:440px}.catPair button{flex:1 1 0;min-width:0;white-space:nowrap;padding:8px 6px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
 #sheet,#panel.all,#cal,#mono{top:var(--catTabsH,0px)!important;bottom:0!important;height:auto!important}`}));
 const TABS=el('div',{id:'catTabs',role:'tablist'}),tApp=el('button',{role:'tab',textContent:'التطبيق'}),tCat=el('button',{role:'tab',textContent:'الكتالوج والصور للزبائن'});
 TABS.append(tApp,tCat);const APP=document.getElementById('app');if(APP)APP.prepend(TABS);
