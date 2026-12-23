@@ -268,9 +268,10 @@ async function hub(){const set=await getSet(),fmt=w=>{const d=String(w||'').slic
   c.style.cssText=biz?'background:#fff;border:2px solid #e8c77a;color:#16264a;font-family:Almarai,system-ui,sans-serif':'background:#fbe9ed;border:2px solid #e7b9c5;color:#7a2f43';
   const h=el('h3',{},biz?'جانب المشروع: لمسة خاصة':'جانبي الخاص');h.style.cssText='margin:2px 0 4px;font-size:19px;color:'+(biz?'#16264a':'#7a2f43');
   const n=el('p',{className:'note'},'واتساب: ','\u2066'+fmt(biz?set.waApp:set.waMe)+'\u2069',biz?' · يمكن لشركائك إرسال روابطه':' · لكِ وحدك');
-  const b1=btn(biz?'صور المشروع':'صوري الخاصة',()=>pickOcc(biz,'pic')),b2=btn(biz?'كتالوج المشروع':'كتالوجي الخاص',()=>pickOcc(biz,'cat')),b3=btn(biz?'روابط المشروع':'روابطي الخاصة',()=>linksSheet(false,biz?'app':'me')),b4=biz?btn('كتالوج الشركاء: كل التصاميم معاً',()=>partnerSheet()):null;
-  for(const b of[b1,b2,b3,b4].filter(Boolean))b.style.cssText=biz?'background:#16264a;color:#fff;border-color:#16264a':'background:#fff;color:#7a2f43;border-color:#e7b9c5';
-  c.append(h,n,el('div',{className:'pick'},b1,b2,b3,...(b4?[b4]:[])));return c};
+  const b1=btn(biz?'صور المشروع':'صوري الخاصة',()=>pickOcc(biz,'pic')),b2=btn(biz?'كتالوج المشروع':'كتالوجي الخاص',()=>pickOcc(biz,'cat')),b3=btn(biz?'روابط المشروع':'روابطي الخاصة',()=>linksSheet(false,biz?'app':'me')),b4=biz?btn('كتالوج الشركاء: كل التصاميم معاً للمشاهدة',()=>partnerSheet()):null;
+  for(const b of[b1,b2,b3])b.style.cssText=biz?'background:#16264a;color:#fff;border-color:#16264a':'background:#fff;color:#7a2f43;border-color:#e7b9c5';
+  if(b4)b4.style.cssText='display:block;width:100%;margin-top:10px;background:#fff;color:#16264a;border:2px solid #16264a;white-space:normal';
+  c.append(h,n,el('div',{className:'pick'},b1,b2,b3),...(b4?[b4]:[]));return c};
  STK=[];IN.textContent='';delete IN.dataset.tmp;setBiz(false);open(el('h2',{},'الكتالوج والصور للزبائن'),el('p',{className:'note'},'اختاري الجانب، ثم الصور أو الكتالوج، ثم المناسبة.'),side(true),side(false),row(btn('الأرقام والإعدادات',()=>linksSheet(true))))}
 async function pickOcc(biz,what){loading('',biz);const list=await occasions();setBiz(biz);
  open(back(),el('h2',{},(what==='pic'?(biz?'صور المشروع':'صوري الخاصة'):(biz?'كتالوج المشروع':'كتالوجي الخاص'))+': اختاري المناسبة'),
