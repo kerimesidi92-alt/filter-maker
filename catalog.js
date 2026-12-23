@@ -2,7 +2,8 @@
    لا يغيّر شيئاً في تصاميمك: يقرأ المجلد المفتوح فقط، ويضع نسخ العرض في Firebase (catalogs). */
 (()=>{
 const BASE=window.CAT_BASE||'https://www.gstatic.com/firebasejs/13.5.0/firebase-';
-const PAGE=location.origin+location.pathname.replace(/[^/]*$/,'')+(window.CAT_BASE?'c.html?demo#':'c.html#');
+/* روابطك الخاصة على qaaty.com/c (دون اسم حساب GitHub) */
+const PAGE=window.CAT_BASE?location.origin+location.pathname.replace(/[^/]*$/,'')+'c.html?demo#':'https://qaaty.com/c/#';
 const BIZPAGE=window.CAT_BASE?PAGE.replace('c.html?demo#','k-test.html?demo#'):'https://lamsakhasa.com/k/#',pageFor=biz=>biz?BIZPAGE:PAGE;
 /* كتالوج الشركاء (كل التصاميم معاً، للمشاهدة فقط) على صفحة المشروع */
 const ALLPAGE='https://lamsakhasa.com/k/#';
