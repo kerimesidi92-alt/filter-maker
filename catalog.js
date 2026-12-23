@@ -49,6 +49,7 @@ const loading=(t,biz)=>{if(S.style.display==='block'&&IN.childNodes.length&&!IN.
 const close=()=>{S.style.display='none';IN.textContent='';delete IN.dataset.tmp;STK=[];setBiz(false);syncTabs()};
 const goBack=()=>{const p=STK.pop();if(!p){close();return}delete IN.dataset.tmp;IN.textContent='';IN.append(...p.nodes);setBiz(p.biz);S.style.display='block';S.scrollTop=p.top||0;syncTabs()};
 tApp.onclick=()=>close();tCat.onclick=()=>hub();addEventListener('resize',()=>{if(S.style.display==='block')syncTabs()});syncTabs();
+document.head.append(el('style',{textContent:'#catS .fpk{display:flex;flex-direction:column;gap:6px;margin:8px 0}#catS .fpk button{width:100%;text-align:start;padding:12px 14px;border-radius:12px;border:2px solid #ead9de;background:#fff;font-size:15px;color:inherit;touch-action:manipulation}#catS .fpk button.on{border-color:#c45b78;background:#fbe9ed;font-weight:700;color:#3b2a30}#catS .fpk button.on::after{content:"  محدد";font-size:12px;color:#c45b78}#catS.biz .fpk button,#catS.biz .fpk button.on{color:#16264a}#catS.biz .fpk button.on{border-color:#16264a;background:#f4efe2}#catS.biz .fpk button.on::after{color:#16264a}'}));
 const back=(fn)=>row(btn('رجوع',fn||goBack));
 /* «تم» يرجع مباشرة إلى بداية تبويب «الكتالوج والصور للزبائن» */
 const doneRow=()=>{const r=row(btn('تم',()=>hub(),'p'));r.style.marginTop='14px';r.firstChild.style.minWidth='160px';return r};
@@ -125,8 +126,9 @@ async function gather(g){const f=g||folder;let secs=[];
  else secs=[{name:niceName(f),cards:await shown(),on:true}];
  return secs.filter(x=>x.cards.length)}
 const folderPicks=(secs,onChange,label)=>{if(secs.length<2)return'';const boxes=[],all=v=>{secs.forEach((x,i)=>{x.on=v;boxes[i].checked=v});onChange()};
- return el('div',{},el('label',{},label),el('div',{className:'pick'},btn('تحديد الكل',()=>all(true)),btn('إلغاء تحديد الكل',()=>all(false))),...secs.map(x=>{const c=el('input',{type:'checkbox',checked:x.on});boxes.push(c);c.onchange=()=>{x.on=c.checked;onChange()};
-   const l=el('label',{},c,' '+x.name+' ('+x.cards.length+')');l.style.cssText='display:flex;gap:8px;align-items:center;font-size:15px;color:inherit;margin:8px 0';return l}))};
+ return el('div',{},el('label',{},label),el('div',{className:'pick'},btn('تحديد الكل',()=>all(true)),btn('إلغاء تحديد الكل',()=>all(false))),el('div',{className:'fpk'},...secs.map(x=>{const b=el('button',{type:'button'},x.name+' ('+x.cards.length+')');b.checked=x.on;
+   const paint=()=>{b.className=x.on?'on':'';b.setAttribute('aria-pressed',x.on?'true':'false')};b.onclick=()=>{x.on=!x.on;b.checked=x.on;paint();onChange()};
+   Object.defineProperty(b,'checked',{get:()=>x.on,set:v=>{x.on=!!v;paint()},configurable:true});paint();boxes.push(b);return b})))};
 async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await gather(g);
  if(!secs.length){goBack();alertBox('لا توجد تصاميم في هذا المجلد.');return}setBiz(kind==='app');
  const count=()=>secs.filter(x=>x.on).reduce((t,x)=>t+x.cards.length,0),info=el('p',{className:'note'});
