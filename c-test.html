@@ -105,6 +105,7 @@ $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('vpick').onclick=()=>
 addEventListener('keydown',e=>{if($('big').style.display==='flex')return;const rtl=T[L].dir==='rtl';if(e.key==='ArrowLeft')go(rtl?1:-1);if(e.key==='ArrowRight')go(rtl?-1:1)});
 {let x0=null;$('view').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('view').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<40)return;const rtl=T[L].dir==='rtl';go((dx<0)===rtl?1:-1)})}
 function paint(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=t.dir;langBar();
+ if(OFF&&!cat)off();
  $('lead').textContent=cat?t.lead+(cat.once?' '+t.once:''):'';$('foot').textContent=cat?t.foot:'';$('bigW').textContent=t.yes;$('bigX').textContent=t.close;$('bigP').textContent=t.ask;
  if(cat){$('title').textContent=t.title(tr(cat.title));document.title=t.title(tr(cat.title));$('brand').textContent=cat.brand||''}
  $('prev').textContent=t.prev;$('next').textContent=t.next;$('vpick').textContent=t.pick;if(cat&&cur().length){const p=cur()[at];if(p)$('vn').textContent=t.no+' '+p.n}
@@ -114,9 +115,9 @@ async function ask(n){bigN=n;const p=pics.find(k=>k.n===n);if(!p)return;await dr
 const closeBig=()=>{$('big').style.display='none';bigN=0};
 $('bigX').onclick=closeBig;$('big').onclick=e=>{if(e.target===$('big'))closeBig()};$('bigW').onclick=()=>wa(bigN);
 const S=window.CAT_SITE||null;
-let WATCH=null;
-function off(){if(WATCH)WATCH();const st=$('state');st.textContent=T[L].off;if(S&&S.wa){const a=document.createElement('a');a.href='https://wa.me/'+S.wa;a.className='offwa';a.textContent=(L==='ar'?'واتساب ':'WhatsApp ')+'\u2066'+S.wa.slice(-8).replace(/(\d\d)(?=\d)/g,'$1 ')+'\u2069';st.append(document.createElement('br'),a)}}
-async function start(){if(S&&S.biz){document.body.classList.add('biz');$('brand').textContent=S.brand||''}langBar();$('state').textContent=T[L].loading;
+let WATCH=null,OFF=false;
+function off(){OFF=true;if(WATCH)WATCH();const st=$('state');st.textContent=T[L].off;if(S&&S.wa){const a=document.createElement('a');a.href='https://wa.me/'+S.wa;a.className='offwa';a.textContent=(L==='ar'?'واتساب ':'WhatsApp ')+'\u2066'+S.wa.slice(-8).replace(/(\d\d)(?=\d)/g,'$1 ')+'\u2069';st.append(document.createElement('br'),a)}}
+async function start(){if(S&&S.biz){document.body.classList.add('biz');$('brand').textContent=S.brand||''}langBar();document.documentElement.lang=L;document.documentElement.dir=T[L].dir;$('state').textContent=T[L].loading;
  if(!id){off();return}
  try{const[app,fs]=await Promise.all(['app','firestore-lite'].map(n=>import((/demo/.test(location.search)?'./catalog-demo/v3/firebase-':'https://www.gstatic.com/firebasejs/13.5.0/firebase-')+n+'.js')));
   const CFG={apiKey:'AIzaSyDR8TjrKONGnyepjkNjsiJCZXjdvaFgibE',authDomain:'filter-maker-9e1b9.firebaseapp.com',projectId:'filter-maker-9e1b9',appId:'1:458394373254:web:e486dad0dfc72c70ad1507'},a=app.initializeApp(CFG),db=fs.getFirestore(a);
