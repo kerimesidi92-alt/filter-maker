@@ -92,6 +92,19 @@ function scrub(list,names,kind){if(!names.length)return list;
    if(kind==='henna')return a+(who==='f'?'فلانة':'فلان');const set=CW[who][isAr(hit)?'ar':'la'];return a+caseLike(hit,first?set[0]:set[1])});
   if(kind==='couple')for(const who of['m','f'])for(const sc of['ar','la']){const fa=CW[who][sc][1];t=t.replace(new RegExp('('+fa+')(\\s+'+fa+')+','giu'),'$1')}
   return t===o.text?o:{...o,text:t}})}
+/* توازن الاسمين في التصميم الواحد، لكل لغة وحدها: إن ظهر اسم المرأة الأول فقط، يظهر اسم الرجل الأول فقط؛
+   وإن ظهر اسمها كاملاً، يظهر اسمه كاملاً. «Mr & Mrs» تبقى باسم الرجل الثاني. */
+function balance(list){const T=list.filter(o=>o.t==='text'&&!o.mono&&typeof o.text==='string');if(!T.length)return list;
+ const B='(^|[^\\p{L}])',E='(?=$|[^\\p{L}])',rx=(...w)=>new RegExp(B+w.map(x=>'('+pat(x)+')').join('(\\s+)')+E,'giu');
+ let out=list;
+ for(const sc of['ar','la']){const[m1,m2]=CW.m[sc],[f1,f2]=CW.f[sc],all=out.filter(o=>o.t==='text'&&!o.mono&&typeof o.text==='string').map(o=>o.text).join('\n');
+  const has=r=>{r.lastIndex=0;return r.test(all)},mFull=has(rx(m1,m2)),fFull=has(rx(f1,f2)),mAny=has(rx(m1)),fAny=has(rx(f1));
+  let fix=null;
+  if(mFull&&fAny&&!fFull)fix=t=>t.replace(rx(m1,m2),(m,a,x)=>a+x);
+  else if(fFull&&mAny&&!mFull)fix=t=>t.replace(new RegExp(B+'('+pat(m1)+')'+E+'(?!\\s+'+pat(m2)+')','giu'),(m,a,x)=>a+x+' '+caseLike(x,m2));
+  if(fix)out=out.map(o=>o.t!=='text'||o.mono||typeof o.text!=='string'?o:(t=>t===o.text?o:{...o,text:t})(fix(o.text)))}
+ return out}
+window.__catBalance=balance;
 /* الحروف الكبيرة (الأحرف الأولى والمونوغرام) تبقى كما في التصميم */
 const KEEP=['{I1}','{I2}','{M1}','{M2}','{L1}','{L2}'];
 /* باقي المجلدات: الاسم الأول يبقى، والاسم الكامل (أكثر من كلمة) يصير «داه سيدي» / «خداجة محمد» */
@@ -106,7 +119,7 @@ function anon(list,folder){const kind=kindOf(folder);
   NM={...all,...ov};try{return fullOnly(fresh(list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),true,{orn:true}),all)}catch(e){return fullOnly(list,all)}finally{NM=all;Object.assign(TOKEN,keep)}}
  const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM,names=realNames({...all,...Object.assign({},...list.map(o=>o.nm||{}))});
  const keep={};for(const k of KEEP)try{const v=TOKEN[k]();keep[k]=TOKEN[k];TOKEN[k]=()=>v}catch(e){}
- NM={...all,...(kind==='couple'?COUPLE:ANON)};try{return scrub(fresh(clean,true,{orn:true}),names,kind)}catch(e){return scrub(list,names,kind)}finally{NM=all;Object.assign(TOKEN,keep)}}
+ NM={...all,...(kind==='couple'?COUPLE:ANON)};const fin=l=>kind==='couple'?balance(l):l;try{return fin(scrub(fresh(clean,true,{orn:true}),names,kind))}catch(e){return fin(scrub(list,names,kind))}finally{NM=all;Object.assign(TOKEN,keep)}}
 window.__catAnon=anon;
 /* صورة العرض: صغيرة، على خلفية داكنة، وعليها علامة مائية في كل مكان */
 async function preview(list,brand,tel,clean){await prepare(list);const t=el('canvas',{width:W,height:H}),g=t.getContext('2d');
