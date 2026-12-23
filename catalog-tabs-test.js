@@ -83,6 +83,8 @@ const caseLike=(src,rep)=>isAr(rep)?rep:src===src.toUpperCase()&&src!==src.toLow
 const pat=w=>[...w].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join(isAr(w)?'ـ*':'');
 function scrub(list,names,kind){if(!names.length)return list;
  return list.map(o=>{if(o.t!=='text'||o.mono||typeof o.text!=='string')return o;let t=o.text;
+  /* سطر اسم الحنة بالحروف اللاتينية (Henna of X / X Thenat) يصير «فلانة اتحنات» كما في النسخ التي وافقتِ عليها */
+  if(kind==='henna'&&/^\s*(henna\s+of\s+\p{L}+|\p{L}+\s+t(h|e)h?e?nat)\s*$/iu.test(t))return{...o,text:'فلانة اتحنات'};
   for(const[w,who,first]of names)t=t.replace(new RegExp('(^|[^\\p{L}])('+pat(w)+')(?=$|[^\\p{L}])','giu'),(m,a,hit)=>{
    if(kind==='henna')return a+(who==='f'?'فلانة':'فلان');const set=CW[who][isAr(hit)?'ar':'la'];return a+caseLike(hit,first?set[0]:set[1])});
   if(kind==='couple')for(const who of['m','f'])for(const sc of['ar','la']){const fa=CW[who][sc][1];t=t.replace(new RegExp('('+fa+')(\\s+'+fa+')+','giu'),'$1')}
