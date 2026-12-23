@@ -168,13 +168,13 @@ async function makeSheet(g,kind,pre){const f=g||folder,set=await getSet(),secs=p
  const count=()=>secs.filter(x=>x.on).reduce((t,x)=>t+x.cards.length,0),info=el('p',{className:'note'});
  const say_=()=>info.textContent='سيرى الزبون '+cnt(count())+(g?' من مجلدات «'+g+'» التي تختارينها':' من مجلد «'+f+'» فقط')+'، بأرقامها، دون أسعار. الصور صغيرة وعليها علامة مائية، ولا يمكن حفظها من الصفحة.';say_();
  const picks=folderPicks(secs,say_,'المجلدات التي يراها الزبون');
- const[tl,ti]=field('اسم المناسبة كما يراه الزبون',pre?'كل المناسبات':niceName(f),'مثلاً: الزواج');
+ const[tl,ti]=field(pre?'العنوان كما يراه الشريك':'اسم المناسبة كما يراه الزبون',pre?'كل المناسبات':niceName(f),'مثلاً: الزواج');
  const SKIP=/^(كل التصاميم|المصدَّرة|عام|new|متحركة|الرجوع|تصاميم من صوري|للتعديل|بلا عبارة)$/i;
  const hidO=await hiddenB(),occ=[...new Set([...FOLDERS,...await userFolders()].filter(x=>!hidO.includes('#folder:'+x)).map(x=>String(x).split(' › ')[0].trim()).filter(x=>x&&!SKIP.test(x)&&!x.includes(' - ')&&!hidO.includes('#folder:'+x)))];
  const occB=occ.map(n=>{const b=btn(n,()=>{ti.value=n;occB.forEach(x=>x.className=x===b?'on':'')});if(n===ti.value)b.className='on';return b});
  ti.oninput=()=>occB.forEach(x=>x.className=x.textContent===ti.value.trim()?'on':'');
  const occRow=el('div',{className:'pick'},...occB);
- const[nl,nt]=field('ملاحظة لكِ فقط (لا يراها الزبون)','','مثلاً: اسم الزبونة أو رقمها');
+ const[nl,nt]=field(pre?'ملاحظة لكِ فقط (لا يراها الشريك)':'ملاحظة لكِ فقط (لا يراها الزبون)','',pre?'مثلاً: اسم الشريك':'مثلاً: اسم الزبونة أو رقمها');
  let who=kind||(set.waApp?'app':set.waMe?'me':'');
  const bApp=btn('كتالوج المشروع (لمسة خاصة)'+(set.waApp?'':' - أضيفي رقمه'),()=>pick('app')),bMe=btn('كتالوجي الخاص'+(set.waMe?'':' - أضيفي رقمك'),()=>pick('me'));
  function pick(w){if(w==='app'&&!set.waApp||w==='me'&&!set.waMe){linksSheet(true);return}who=w;bApp.className=w==='app'?'on':'';bMe.className=w==='me'?'on':''}
@@ -186,11 +186,11 @@ async function makeSheet(g,kind,pre){const f=g||folder,set=await getSet(),secs=p
  if(pre){occRow.style.display='none';info.textContent=pinfo();picks.addEventListener&&picks.addEventListener('click',()=>setTimeout(()=>info.textContent=pinfo()))}
  open(back(),el('h2',{},pre?'كتالوج الشركاء: كل التصاميم معاً':kind==='app'?'كتالوج المشروع (لمسة خاصة)':kind==='me'?'كتالوجي الخاص':'كتالوج للزبون'),
   el('div',{className:'card'},info,picks,tl,occRow,ti,nl,nt,
-   ...(kind?[]:[el('label',{},'نوع الكتالوج'),el('div',{className:'pick'},bApp,bMe)]),el('p',{className:'note'},'كتالوج المشروع بألوان لمسة خاصة ويصل الطلب إلى رقم المشروع، فيستطيع شركاؤك إرسال رابطه. كتالوجك الخاص بألوان تطبيقك ويصل الطلب إلى رقمك.'),
-   el('label',{},'الرابط'),el('div',{className:'pick'},bOpen,bOnce),el('p',{className:'note'},'«مرة واحدة»: بعد أن يفتحه الزبون ويخرج منه، أو يعيد فتحه، يتوقف الرابط. يمكنك تشغيله له من جديد من «روابطي».')),
+   ...(kind?[]:[el('label',{},'نوع الكتالوج'),el('div',{className:'pick'},bApp,bMe)]),...(pre?[]:[el('p',{className:'note'},'كتالوج المشروع بألوان لمسة خاصة ويصل الطلب إلى رقم المشروع، فيستطيع شركاؤك إرسال رابطه. كتالوجك الخاص بألوان تطبيقك ويصل الطلب إلى رقمك.')]),
+   el('label',{},'الرابط'),el('div',{className:'pick'},bOpen,bOnce),el('p',{className:'note'},(pre?'«مرة واحدة»: بعد أن يفتحه شريكك ويخرج منه، أو يعيد فتحه، يتوقف الرابط.':'«مرة واحدة»: بعد أن يفتحه الزبون ويخرج منه، أو يعيد فتحه، يتوقف الرابط.')+' يمكنك تشغيله له من جديد من «روابطي».')),
   row(go),bar,say);
  async function build(){const u=await me();if(!u){say.className='note err';say.textContent='ادخلي أولاً بحسابك من زر «☁ دخول» في الأعلى، ثم عودي إلى هنا.';return}
-  if(!who||!(who==='app'?set.waApp:set.waMe)){say.className='note err';say.textContent=who==='app'?'أضيفي رقم واتساب المشروع أولاً من «الأرقام والإعدادات».':'أضيفي رقم واتساب أولاً.';return}
+  if(!pre&&(!who||!(who==='app'?set.waApp:set.waMe))){say.className='note err';say.textContent=who==='app'?'أضيفي رقم واتساب المشروع أولاً من «الأرقام والإعدادات».':'أضيفي رقم واتساب أولاً.';return}
   const use=secs.filter(x=>x.on);if(!use.length){say.className='note err';say.textContent='اختاري مجلداً واحداً على الأقل.';return}
   const list=use.flatMap((x,si)=>x.cards.map(c=>({...c,s:si}))),names=use.map(x=>x.name);
   const title=ti.value.trim()||niceName(f),wa=who==='app'?set.waApp:set.waMe,biz=who==='app',brand=biz?(set.brand||'لمسة خاصة'):(set.myBrand||''),w8=String(wa||'').slice(-8),tel=w8.length===8?w8.replace(/(\d\d)(?=\d)/g,'$1 '):'';
