@@ -302,9 +302,9 @@ async function linksSheet(focusNums,only){const set=await getSet(),u=await me();
  list.append(el('p',{className:'note'},'جار التحميل...'));
  try{const{fs,db}=await fb(),snap=await fs.getDocs(fs.query(fs.collection(db,'catalogs'),fs.where('uid','==',u.uid))),rows=[];snap.forEach(s=>rows.push({id:s.id,...s.data()}));
   /* تنظيف: الرابط المتوقف يُحذف وحده بعد 7 أيام من توقفه، والذي يعمل يبقى */
-  const now=Date.now(),keep=[];for(const r of rows){const live=r.on&&!(r.once&&r.used);if(live){keep.push(r);continue}
+  const now=Date.now(),keep=[];for(const r of rows){if(r.del){delLink(r.id,r.n).catch(()=>{});continue}const live=r.on&&!(r.once&&r.used);if(live){keep.push(r);continue}
    const at=stopAt(r);if(!at){try{await fs.updateDoc(fs.doc(db,'catalogs',r.id),{offAt:now});r.offAt=now}catch(e){}keep.push(r);continue}
-   if(now-at>7*DAY){try{await delLink(r.id)}catch(e){keep.push(r)}}else keep.push(r)}
+   if(now-at>7*DAY){delLink(r.id,r.n).catch(()=>{})}else keep.push(r)}
   rows.length=0;rows.push(...keep);
   rows.sort((a,b)=>b.t-a.t);list.textContent='';list.append(el('p',{className:'note'},'الروابط المتوقفة تُحذف وحدها بعد 7 أيام من توقفها، والتي تعمل تبقى.'));rbox.append(el('p',{className:'note'},'خطوة Firebase تمت، والروابط تعمل عند الزبائن.'));
   if(!rows.length)list.append(el('p',{className:'note'},'لا توجد روابط بعد.'));
@@ -317,8 +317,13 @@ async function showPreview(id,title,biz){loading('جار تحميل المعاي
  open(back(),el('h2',{},'معاينة: '+title),el('p',{className:'note'},'هكذا تظهر التصاميم للزبون، واحداً واحداً في صفحته. المعاينة لا تستهلك الرابط.'),el('div',{className:'pv'},...ps.map(p=>el('div',{},'تصميم '+p.n,el('img',{src:p.img,alt:'تصميم '+p.n})))))}
  catch(e){open(back(),el('p',{className:'note err'},'تعذر تحميل المعاينة الآن.'))}}
 /* حذف رابط نهائياً: صوره ثم بياناته ثم الرابط نفسه */
-async function delLink(id){const{fs,db}=await fb(),q=await fs.getDocs(fs.collection(db,'catalogs',id,'p')),refs=[];q.forEach(d=>refs.push(d.ref||fs.doc(db,'catalogs',id,'p',d.id)));
- for(const x of refs)await fs.deleteDoc(x);try{await fs.deleteDoc(fs.doc(db,'catalogs',id,'own','map'))}catch(e){}await fs.deleteDoc(fs.doc(db,'catalogs',id))}
+/* أسرع: لا تُحمَّل الصور قبل حذفها (أرقامها معروفة)، ويُوقف الرابط أولاً، ثم تُحذف الصور معاً على دفعات */
+async function delLink(id,n,tick){const{fs,db}=await fb(),ref=fs.doc(db,'catalogs',id);
+ try{await fs.updateDoc(ref,{on:false,del:Date.now()})}catch(e){}
+ if(!n){try{const s=await fs.getDoc(ref);n=s.exists()?(s.data().n||0):0}catch(e){}}
+ let ids=[];if(n)for(let i=1;i<=n;i++)ids.push(String(i).padStart(4,'0'));else{const q=await fs.getDocs(fs.collection(db,'catalogs',id,'p'));q.forEach(d=>ids.push(d.id))}
+ let done=0;for(let i=0;i<ids.length;i+=25){await Promise.all(ids.slice(i,i+25).map(x=>fs.deleteDoc(fs.doc(db,'catalogs',id,'p',x)).catch(e=>{throw e})));done=Math.min(ids.length,i+25);if(tick)tick(done,ids.length)}
+ try{await fs.deleteDoc(fs.doc(db,'catalogs',id,'own','map'))}catch(e){}await fs.deleteDoc(ref)}
 const DAY=864e5,stopAt=r=>r.on?(r.once&&r.used?(r.usedAt||0):0):(r.offAt||0);
 function linkCard(r){const{fs,db}=FB,url=(r.all?ALLPAGE:pageFor(r.theme==='biz'))+r.id,d=new Date(r.t),c=el('div',{className:'card'});
  const live=r.on&&!(r.once&&r.used),state=el('p',{className:'note'},(live?'يعمل':r.on?'فُتح مرة وتوقف':'متوقف')+(r.once?' · مرة واحدة':'')+' · '+cnt(r.n)+' · واتساب '+r.wa+' · '+d.toLocaleDateString('ar'));
@@ -326,7 +331,7 @@ function linkCard(r){const{fs,db}=FB,url=(r.all?ALLPAGE:pageFor(r.theme==='biz')
  const tg=btn(live?'إيقاف الرابط':'تشغيل الرابط',async()=>{try{const v=live?{on:false,offAt:Date.now()}:{on:true,used:false,offAt:null};await fs.updateDoc(fs.doc(db,'catalogs',r.id),v);Object.assign(r,v);c.replaceWith(linkCard(r))}catch(e){state.textContent='تعذر التغيير الآن.'}});
  const ask=el('div',{className:'card',style:'display:none;background:#fbf2f4'}),delB=btn('احذفي',()=>{ask.style.display=ask.style.display==='none'?'block':'none'});
  ask.append(el('p',{className:'note'},'سيُحذف هذا الرابط نهائياً، ولن يفتحه أي زبون بعد الآن. تصاميمك في التطبيق لا تتغير.'),
-  el('div',{className:'pick'},btn('نعم، احذفيه',async e=>{e.target.disabled=true;try{await delLink(r.id);c.replaceWith(el('p',{className:'note'},'حُذف رابط «'+r.title+'».'))}catch(err){e.target.disabled=false;state.textContent='تعذر الحذف الآن.'}}),btn('لا',()=>{ask.style.display='none'})));
+  el('div',{className:'pick'},btn('نعم، احذفيه',async e=>{e.target.disabled=true;const say=el('p',{className:'note'},'جار حذف رابط «'+r.title+'»...');c.replaceWith(say);try{await delLink(r.id,r.n,(d,t)=>{if(t>50)say.textContent='جار حذف رابط «'+r.title+'»... '+d+' / '+t});say.textContent='حُذف رابط «'+r.title+'».'}catch(err){say.replaceWith(c);e.target.disabled=false;state.textContent='تعذر الحذف الآن. جربي مرة أخرى، وما بقي منه يُكمَل حذفه وحده عند فتح الروابط.'}}),btn('لا',()=>{ask.style.display='none'})));
  const num=el('input',{className:'f',type:'number',min:1,placeholder:'رقم التصميم الذي اختاره الزبون'}),where=el('p',{className:'note'});
  c.dataset.id=r.id;const find=btn('أين هو؟',async()=>{const n=+num.value;if(!n)return num.focus();try{const m=(await fs.getDoc(fs.doc(db,'catalogs',r.id,'own','map'))).data(),x=m&&m.list.find(k=>k.n===n);
    if(!x){where.textContent='لا يوجد تصميم بهذا الرقم.';return}
