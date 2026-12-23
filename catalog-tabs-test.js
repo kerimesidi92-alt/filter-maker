@@ -166,8 +166,8 @@ const folderPicks=(secs,onChange,label)=>{if(secs.length<2)return'';const boxes=
 async function makeSheet(g,kind,pre){const f=g||folder,set=await getSet(),secs=pre||await gather(g);
  if(!secs.length){goBack();alertBox('لا توجد تصاميم في هذا المجلد.');return}setBiz(kind==='app');
  const count=()=>secs.filter(x=>x.on).reduce((t,x)=>t+x.cards.length,0),info=el('p',{className:'note'});
- const say_=()=>info.textContent='سيرى الزبون '+cnt(count())+(g?' من مجلدات «'+g+'» التي تختارينها':' من مجلد «'+f+'» فقط')+'، بأرقامها، دون أسعار. الصور صغيرة وعليها علامة مائية، ولا يمكن حفظها من الصفحة.';say_();
- const picks=folderPicks(secs,say_,'المجلدات التي يراها الزبون');
+ const say_=()=>info.textContent=pre?'سيرى شركاؤك '+cnt(count())+' معاً في صفحة واحدة، مرتبة حسب المجلدات وبأرقامها، للمشاهدة فقط: دون زر واتساب ودون علامة لمسة خاصة. الأسماء فيها حسب قاعدة الكتالوج.':'سيرى الزبون '+cnt(count())+(g?' من مجلدات «'+g+'» التي تختارينها':' من مجلد «'+f+'» فقط')+'، بأرقامها، دون أسعار. الصور صغيرة وعليها علامة مائية، ولا يمكن حفظها من الصفحة.';say_();
+ const picks=folderPicks(secs,say_,pre?'المجلدات التي يراها الشريك':'المجلدات التي يراها الزبون');
  const[tl,ti]=field(pre?'العنوان كما يراه الشريك':'اسم المناسبة كما يراه الزبون',pre?'كل المناسبات':niceName(f),'مثلاً: الزواج');
  const SKIP=/^(كل التصاميم|المصدَّرة|عام|new|متحركة|الرجوع|تصاميم من صوري|للتعديل|بلا عبارة)$/i;
  const hidO=await hiddenB(),occ=[...new Set([...FOLDERS,...await userFolders()].filter(x=>!hidO.includes('#folder:'+x)).map(x=>String(x).split(' › ')[0].trim()).filter(x=>x&&!SKIP.test(x)&&!x.includes(' - ')&&!hidO.includes('#folder:'+x)))];
