@@ -50,6 +50,8 @@ const close=()=>{S.style.display='none';IN.textContent='';delete IN.dataset.tmp;
 const goBack=()=>{const p=STK.pop();if(!p){close();return}delete IN.dataset.tmp;IN.textContent='';IN.append(...p.nodes);setBiz(p.biz);S.style.display='block';S.scrollTop=p.top||0;syncTabs()};
 tApp.onclick=()=>close();tCat.onclick=()=>hub();addEventListener('resize',()=>{if(S.style.display==='block')syncTabs()});syncTabs();
 const back=(fn)=>row(btn('رجوع',fn||goBack));
+/* «تم» يرجع مباشرة إلى بداية تبويب «الكتالوج والصور للزبائن» */
+const doneRow=()=>{const r=row(btn('تم',()=>hub(),'p'));r.style.marginTop='14px';r.firstChild.style.minWidth='160px';return r};
 const field=(label,value,ph,type='text')=>{const i=el('input',{className:'f',value:value||'',placeholder:ph||'',type,dir:'auto'});return[el('label',{},label),i]};
 
 /* اسم المناسبة من اسم المجلد */
@@ -175,7 +177,7 @@ async function makeSheet(g,kind){const f=g||folder,set=await getSet(),secs=await
     btn('أرسليه',()=>{if(navigator.share)navigator.share({title,url}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(url))}),
     btn('معاينة',()=>showPreview(id,title,who==='app')))),
    el('p',{className:'note'},'«معاينة» تريك الصور هنا كما يراها الزبون، ولا تستهلك الرابط. لا تفتحي رابط «مرة واحدة» بنفسك، لأنه يتوقف بعد أول فتح.'),
-   el('p',{className:'note'},'يمكنك إيقاف هذا الرابط متى شئت من '+(who==='app'?'«روابط المشروع»':'«روابطي الخاصة»')+' في «الكتالوج والصور للزبائن».'))}}
+   el('p',{className:'note'},'يمكنك إيقاف هذا الرابط متى شئت من '+(who==='app'?'«روابط المشروع»':'«روابطي الخاصة»')+' في «الكتالوج والصور للزبائن».'),doneRow())}}
 
 /* صور للإرسال (مثل «مرة واحدة» في واتساب): كل صورة فيها 6 تصاميم مرقمة، تُصنع من التصاميم الحالية بضغطة */
 const LAY={6:[3,2],20:[5,4],30:[6,5],40:[8,5],50:[10,5],60:[10,6],100:[10,10]};
@@ -214,7 +216,7 @@ async function photoSheet(g,biz){const f=g||folder,set=await getSet(),secs=await
    files.push(new File([blob],(jobs[j].name+'-'+jobs[j].from).replace(/[\\/:*?"<>|]/g,'-')+'.jpg',{type:'image/jpeg'}));c.style.cssText='width:100%;border-radius:8px;border:1px solid #ead9de';shows.append(c)}
   const share=btn('شاركي الصور',async()=>{try{if(navigator.canShare&&navigator.canShare({files}))await navigator.share({files});else throw 0}catch(e){if(e&&e.name==='AbortError')return;for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()}},'p');
   const save=btn('نزّلي الصور',()=>{for(const fl of files)el('a',{href:URL.createObjectURL(fl),download:fl.name}).click()});
-  open(back(),el('h2',{},'الصور جاهزة'),el('p',{className:'note'},files.length+' صورة. بعد أي تعديل في تصاميمك اضغطي الزر من جديد فتُصنع بالتعديل.'),row(share,save),shows)}}
+  open(back(),el('h2',{},'الصور جاهزة'),el('p',{className:'note'},files.length+' صورة. بعد أي تعديل في تصاميمك اضغطي الزر من جديد فتُصنع بالتعديل.'),row(share,save),shows,doneRow())}}
 
 /* مكان واحد بجانبين: جانب المشروع وجانبي الخاص */
 async function occasions(){const hid=await hiddenB(),SK=/^(كل التصاميم|المصدَّرة|عام|new|متحركة|الرجوع|تصاميم من صوري|للتعديل|بلا عبارة)$/i,all=[...new Set([...FOLDERS,...await userFolders()])].filter(x=>!hid.includes('#folder:'+x));
