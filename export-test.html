@@ -39,7 +39,7 @@ details{border:1px solid #ead9de;border-radius:14px;margin:6px 0;padding:0 10px}
 #stage{position:relative}#bigB{position:absolute;left:6px;bottom:6px;font-size:13px;padding:5px 10px;touch-action:manipulation}@media(max-width:759px){body.big #panel{height:17%}}@media(min-width:760px){#bigB{display:none}}
 </style></head><body>
 <div id="app">
-<div id="testBar" style="height:28px;line-height:28px;background:#eef1f8;color:#16264a;font-size:13px;text-align:center">نسخة تجربة: المصدَّرة بلا تكرار، والرقم = عدد مرات التصدير</div>
+<div id="testBar" style="height:28px;line-height:28px;background:#eef1f8;color:#16264a;font-size:13px;text-align:center">نسخة تجربة: زر «إنقاص مرة» في المصدَّرة</div>
 <header><b>صانع الفلترات</b><button id="undo">تراجع</button><button id="redo">إعادة</button><button id="els">العناصر</button><button id="save" class="p">حفظ</button></header>
 <div id="main"><div id="stage"><canvas id="c" width="1080" height="1920" aria-label="التصميم"></canvas></div><div id="panel"></div></div>
 </div>
@@ -386,7 +386,7 @@ async function tplPanel(P){const box_=el('div');P.append(box_);const my=await us
    for(const k of keys)card(tpl(k),k,async()=>{await kset('hidden',[...await hiddenB(),k]);panel()},undefined,BUILT[x].indexOf(k)+1,x)}
   head('📁 محفوظاتي في كل التصاميم',my.filter(d=>d.folder===f).length)}
  const saved=my.filter(d=>isAllF(f)?d.folder.startsWith(preF(f))&&d.folder!==f:d.folder===f).reverse(),numbered=saved.length&&saved.every(d=>d.n);if(numbered)saved.sort((a,b)=>a.n-b.n);const mineCard=d=>card(d.items,d.title||'تصميمي',async()=>{await toTrash([d.id]);panel()},d.id,d.n||(BUILT[f]||[]).length+my.filter(k=>k.folder===f).findIndex(k=>k.id===d.id)+1);
- if(f==='المصدَّرة'){saved.sort((a,b)=>(b.at||b.id)-(a.at||a.id));for(const d of saved)card(d.items,d.title||'تصميمي',async()=>{await toTrash([d.id]);panel()},d.id,d.x||1)}else if(saved.length>12&&!numbered){const by={};for(const d of saved)(by[kind(d.items)]||=[]).push(d);for(const name of[...Object.keys(BUILT),'أخرى'])if(by[name]){const h=H(name+' ('+by[name].length+')');h.style.cssText='grid-column:1/-1;margin:8px 0 0';g.append(h);by[name].forEach(mineCard)}}else saved.forEach(mineCard);
+ if(f==='المصدَّرة'){saved.sort((a,b)=>(b.at||b.id)-(a.at||a.id));for(const d of saved){card(d.items,d.title||'تصميمي',async()=>{await toTrash([d.id]);panel()},d.id,d.x||1);const w=g.lastChild;if(w&&(d.x||1)>1)w.append(btn('إنقاص مرة',async()=>{const all=await userDesigns();await kset('designs',all.map(k=>k.id===d.id?{...k,x:Math.max(1,(k.x||1)-1)}:k));panel()},'x'))}}else if(saved.length>12&&!numbered){const by={};for(const d of saved)(by[kind(d.items)]||=[]).push(d);for(const name of[...Object.keys(BUILT),'أخرى'])if(by[name]){const h=H(name+' ('+by[name].length+')');h.style.cssText='grid-column:1/-1;margin:8px 0 0';g.append(h);by[name].forEach(mineCard)}}else saved.forEach(mineCard);
  for(const k of(BUILT[f]||[]).filter(k=>!hid.includes(k)))card(tpl(k),k,async()=>{await kset('hidden',[...await hiddenB(),k]);panel()},undefined,BUILT[f].indexOf(k)+1);
  if((BUILT[f]||[]).some(k=>hid.includes(k)))box_.append(row(btn('استرجاع التصاميم المحذوفة',async()=>{await kset('hidden',(await hiddenB()).filter(k=>!BUILT[f].includes(k)));panel()})))}
 async function trashPanel(box_,hid){const tr=((await kget('trash'))||[]).slice().sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0)),same=(a,b)=>String(a)===String(b);
