@@ -6,6 +6,8 @@
  document.addEventListener('paste',async e=>{
   if(editable(e.target)||editable(document.activeElement))return;
   if(!shown('app'))return;
+  const cv=document.getElementById('c'),b=cv&&cv.getBoundingClientRect();if(!b||!b.width)return;
+  const top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);if(!top||!document.getElementById('stage').contains(top))return;/* شاشة أخرى فوق التصميم */
   if(shown('sheet')||shown('mono')||shown('cal'))return;
   const cd=e.clipboardData;if(!cd)return;
   const files=[...(cd.files||[])].filter(f=>f.type.startsWith('image/'));
