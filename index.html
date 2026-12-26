@@ -385,7 +385,7 @@ async function tplPanel(P){const box_=el('div');P.append(box_);const my=await us
    for(const k of keys)card(tpl(k),k,async()=>{await kset('hidden',[...await hiddenB(),k]);panel()},undefined,BUILT[x].indexOf(k)+1,x)}
   head('📁 محفوظاتي في كل التصاميم',my.filter(d=>d.folder===f).length)}
  const saved=my.filter(d=>isAllF(f)?d.folder.startsWith(preF(f))&&d.folder!==f:d.folder===f).reverse(),numbered=saved.length&&saved.every(d=>d.n);if(numbered)saved.sort((a,b)=>a.n-b.n);const mineCard=d=>card(d.items,d.title||'تصميمي',async()=>{await toTrash([d.id]);panel()},d.id,d.n||(BUILT[f]||[]).length+my.filter(k=>k.folder===f).findIndex(k=>k.id===d.id)+1);
- if(saved.length>12&&!numbered){const by={};for(const d of saved)(by[kind(d.items)]||=[]).push(d);for(const name of[...Object.keys(BUILT),'أخرى'])if(by[name]){const h=H(name+' ('+by[name].length+')');h.style.cssText='grid-column:1/-1;margin:8px 0 0';g.append(h);by[name].forEach(mineCard)}}else saved.forEach(mineCard);
+ if(f==='المصدَّرة'){saved.sort((a,b)=>(b.at||b.id)-(a.at||a.id));for(const d of saved)card(d.items,d.title||'تصميمي',async()=>{await toTrash([d.id]);panel()},d.id,d.x||1)}else if(saved.length>12&&!numbered){const by={};for(const d of saved)(by[kind(d.items)]||=[]).push(d);for(const name of[...Object.keys(BUILT),'أخرى'])if(by[name]){const h=H(name+' ('+by[name].length+')');h.style.cssText='grid-column:1/-1;margin:8px 0 0';g.append(h);by[name].forEach(mineCard)}}else saved.forEach(mineCard);
  for(const k of(BUILT[f]||[]).filter(k=>!hid.includes(k)))card(tpl(k),k,async()=>{await kset('hidden',[...await hiddenB(),k]);panel()},undefined,BUILT[f].indexOf(k)+1);
  if((BUILT[f]||[]).some(k=>hid.includes(k)))box_.append(row(btn('استرجاع التصاميم المحذوفة',async()=>{await kset('hidden',(await hiddenB()).filter(k=>!BUILT[f].includes(k)));panel()})))}
 async function trashPanel(box_,hid){const tr=((await kget('trash'))||[]).slice().sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0)),same=(a,b)=>String(a)===String(b);
@@ -477,7 +477,12 @@ async function addFont(name,buf){const ff=new FontFace(name,buf.slice(0));await 
 function alertBox(t){$('msg').textContent=t;$('prev').textContent='';$('sheet').style.display='block'}
 $('close').onclick=()=>$('sheet').style.display='none';
 const dl=window.claude?window.claude.use('downloads'):Promise.resolve(null);
-async function keepExport(nm){if(!items.length)return;const list=await userDesigns(),j=JSON.stringify(items);if(list.some(d=>d.folder==='المصدَّرة'&&JSON.stringify(d.items)===j))return;await kset('designs',[...list,{id:Date.now(),folder:'المصدَّرة',n:nm||'',items:JSON.parse(j)}])}
+/* المصدَّرة: كل تصميم مرة واحدة، ورقمه = عدد مرات تصديره */
+const expSig=l=>JSON.stringify(l.map(o=>[o.t,o.t==='text'?o.font:o.src,Math.round(o.x/20),Math.round(o.y/20)]));
+async function keepExport(nm){if(!items.length)return;const E='المصدَّرة',list=await userDesigns(),j=JSON.stringify(items),ed=typeof editing!=='undefined'&&editing?editing:null,src=ed&&ed.id&&ed.folder!==E?ed.id:null,self=ed&&ed.id&&ed.folder===E?ed.id:null,now=Date.now();
+ const mine=list.filter(d=>d.folder===E),hit=mine.find(d=>self&&d.id===self)||mine.find(d=>src&&d.src===src)||mine.find(d=>JSON.stringify(d.items)===j)||(!src?mine.find(d=>!d.src&&expSig(d.items)===expSig(items)):null);
+ if(hit)return kset('designs',list.map(d=>d===hit?{...d,items:JSON.parse(j),x:(d.x||1)+1,at:now,...(src&&!d.src?{src}:{})}:d));
+ await kset('designs',[...list,{id:now,folder:E,n:nm||'',x:1,at:now,...(src?{src}:{}),items:JSON.parse(j)}])}
 $('save').onclick=async()=>{let fn='';try{fn=prompt('ما اسم هذا الفلتر؟',localStorage.getItem('fnm')||'')}catch(e){fn=''}if(fn===null)return;fn=(fn||'').replace(/[\\/:*?"<>|#&]/g,' ').trim().slice(0,60)||'filter';try{localStorage.setItem('fnm',fn)}catch(e){}keepExport(fn);draw(true);const url=c.toDataURL('image/png');const blob=await new Promise(r=>c.toBlob(r,'image/png'));draw();
  alertBox('جار الحفظ…');$('prev').append(el('img',{src:url,alt:'التصميم'}));
  const hold='اضغطي مطولاً على الصورة ثم احفظيها';
