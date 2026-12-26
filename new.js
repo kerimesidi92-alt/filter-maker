@@ -113,6 +113,9 @@ ASSETS.unshift(['خطوط وزخارف فاصلة',Array.from({length:55},(_,i)=
 /* نصوص المناسبات في «زهور وزخارف» */
 ASSETS.unshift(['نصوص المناسبات',Array.from({length:85},(_,i)=>{const n='p'+String(i+1).padStart(2,'0');return['lib/phrases/'+n+'.webp','lib/phrases/t/'+n+'.webp']})]);
 
+/* «جديد»: عناصر جديدة (خواتم وشريط) */
+ASSETS.unshift(['جديد',['rings1','rings2','rings3','rings4'].map(n=>['lib/new/'+n+'.webp','lib/new/t/'+n+'.webp'])]);
+
 /* «صوري»: صور تأتي من ملف تستورده صاحبة التطبيق، وتبقى في جهازها فقط */
 async function showPics(){const list=await kget('mypics')||[];if(ASSETS[0]?.[0]==='صوري')ASSETS.shift();if(list.length)ASSETS.unshift(['صوري',list.map(p=>[p.src,p.src])])}
 showPics();
