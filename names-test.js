@@ -1,7 +1,7 @@
 /* مجموعتا أسماء في «الأسماء»: أسماؤكما الأصلية، ودحمان وخيرة. تضغطين واحدة فيظهر التطبيق كله بها، والكتالوج والصور يتبعانها */
 (function(){
 const ORIG={a1:'داه جدين',a2:'خداجة محمد لمين محم',s1:'Dah',s2:'Kadaje',f1:'DAH JEDEIN',f2:'KADAJE MED LMIN MAHAM'};
-const NEW={a1:'دحمان أحمد سالم',a2:'خيرة محمد',s1:'Dahmane',s2:'Kheira',f1:'DAHMANE AHMED SALEM',f2:'KHEIRA MOHAMED'};
+const NEW={a1:'دحمان أحمد',a2:'خيرة محمد',s1:'Dahmane',s2:'Kheira',f1:'DAHMANE AHMED',f2:'KHEIRA MOHAMED'};
 const KEYS=['a1','a2','s1','s2','f1','f2'];
 /* حيث يظهر اسم المرأة الأول فقط يظهر اسم الرجل الأول فقط */
 TOKEN['{A1}']=()=>stretch(firstWord(NM.a1||'أحمد'));TOKEN['{K1}']=()=>kash(firstWord(NM.a1||'أحمد'));
