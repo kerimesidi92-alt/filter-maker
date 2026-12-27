@@ -7,7 +7,9 @@
 
 /* «للأمام» و«للخلف»: ضغطة واحدة تنقل العنصر فوق (أو تحت) أقرب عنصر يلمسه، فيظهر التغيير فوراً */
 (function(){const hit=(a,b)=>{const[aw,ah]=box(a),[bw,bh]=box(b),ra=Math.hypot(aw,ah)/2,rb=Math.hypot(bw,bh)/2;return Math.hypot(a.x-b.x,a.y-b.y)<ra+rb};
- step=toFront=>{const o=sel,i=items.indexOf(o);if(i<0)return;const d=toFront?1:-1;let j=i+d;
+ const move=toFront=>{const o=sel,i=items.indexOf(o);if(i<0)return;const d=toFront?1:-1;let j=i+d;
   while(j>=0&&j<items.length&&!hit(o,items[j]))j+=d;
   if(j<0)j=0;if(j>=items.length)j=items.length-1;if(j===i)return;
-  items.splice(i,1);items.splice(j,0,o);done()}})();
+  items.splice(i,1);items.splice(j,0,o);done()};
+ const _pS=panel;panel=function(){_pS();if(!sel)return;for(const b of $('panel').querySelectorAll('button')){const t=b.textContent.trim();
+  if(t==='للأمام'||t==='للخلف'){const f=t==='للأمام';b.onclick=e=>{e.preventDefault();e.stopPropagation();move(f)}}}}})();
