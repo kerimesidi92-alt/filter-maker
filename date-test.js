@@ -113,7 +113,7 @@ async function render(st){const host=el('div');host.style.cssText='position:fixe
 async function pick(k){S.dst=k;const cv=await render(S);const url=cv.toDataURL('image/png').replace('data:image/png','data:image/png');await loadImg(url);img(url);
  const w=Math.min(900,cv.width);const st={...S};
  if(editing&&items.includes(editing)){snap();editing.src=url;editing.date=st;editing.size=editing.size||w;sh.style.display='none';done();panel()}
- else{sh.style.display='none';add(I(url,540,1500,w,{date:st}))}}
+ else{sh.style.display='none';add(I(url,540,950,w,{date:st}))}}
 window.renderDate=render;
 const _pD=panel;panel=function(){_pD();const P=$('panel');
  if(!sel){const cb=[...P.querySelectorAll('button')].find(b=>/تقويم/.test(b.textContent));if(cb&&!P.querySelector('[data-date-btn]')){const b=btn('التاريخ',()=>openDate());b.dataset.dateBtn=1;cb.after(b)}}
