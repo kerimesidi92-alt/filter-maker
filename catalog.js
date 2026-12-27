@@ -69,8 +69,10 @@ const niceName=f=>f.replace(/ › الكل$/,'').replace(/ › /g,' - ');
    زفاف وخطوبة: العروس «خداجة محمد» / Khadaje Mouhamed، والعريس «داه سيدي» / Dah Sidi، بنفس لغة الكتابة الأصلية.
    الحنة: «فلانة» كما كانت. باقي المجلدات (مواليد، تخرج...): الأسماء الأصلية كما هي */
 const ANON={a1:'فلان',a2:'فلانة',s1:'فلان',s2:'فلانة',f1:'فلان فلان فلان',f2:'فلانة فلان فلان'};
-const COUPLE={a1:'داه سيدي',a2:'خداجة محمد',s1:'Dah',s2:'Khadaje',f1:'DAH SIDI',f2:'KHADAJE MOUHAMED'};
-const CW={m:{ar:['داه','سيدي'],la:['Dah','Sidi']},f:{ar:['خداجة','محمد'],la:['Khadaje','Mouhamed']}};
+/* الكتالوج والصور يأخذان أسماء التطبيق المختارة الآن في «الأسماء» كما هي */
+const COUPLE={get a1(){return NM.a1},get a2(){return NM.a2},get s1(){return NM.s1},get s2(){return NM.s2},get f1(){return NM.f1},get f2(){return NM.f2}};
+const _w=(a,f,s)=>{const A=String(a||'').trim().split(/\s+/),L=String(f||'').trim().split(/\s+/);return{ar:[A[0]||'',A.slice(1).join(' ')],la:[s||title(L[0]||''),title(L.slice(1).join(' '))]}};
+const CW={get m(){return _w(NM.a1,NM.f1,NM.s1)},get f(){return _w(NM.a2,NM.f2,NM.s2)}};
 const EXTRA=[['MARYAM','f'],['مريم','f']];
 /* أسماء نساء كأمثلة في تصاميم الحنة: تصير «فلانة» في الكتالوج كما في النسخ التي وافقتِ عليها */
 const HENNA_F=['خديجة','فاطمة','عيشة','عائشة','آمنة','امنة','زينب','سلمى','خولة','سعاد','مريم','Fatima','Aicha','Khadija','Amina','Zeinab','Salma','Khawla','Maryam','Khadaje','Kadaje'];
@@ -119,9 +121,9 @@ function anon(list,folder){const kind=kindOf(folder);
  if(kind==='full'){const all=NM,keep={};for(const k of KEEP)try{const v=TOKEN[k]();keep[k]=TOKEN[k];TOKEN[k]=()=>v}catch(e){}
   const ov={};for(const k of['a1','a2','f1','f2'])if(String(all[k]||'').trim().split(/\s+/).length>1)ov[k]=COUPLE[k];
   NM={...all,...ov};try{return fullOnly(fresh(list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),true,{orn:true}),all)}catch(e){return fullOnly(list,all)}finally{NM=all;Object.assign(TOKEN,keep)}}
- const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM,names=realNames({...all,...Object.assign({},...list.map(o=>o.nm||{}))});
+ const clean=list.map(o=>{if(!o.nm)return o;const q={...o};delete q.nm;return q}),all=NM,names=kind==='couple'?[]:realNames({...all,...Object.assign({},...list.map(o=>o.nm||{}))});
  const keep={};for(const k of KEEP)try{const v=TOKEN[k]();keep[k]=TOKEN[k];TOKEN[k]=()=>v}catch(e){}
- NM={...all,...(kind==='couple'?COUPLE:ANON)};const fin=l=>kind==='couple'?balance(l):l;try{return fin(scrub(fresh(clean,true,{orn:true}),names,kind))}catch(e){return fin(scrub(list,names,kind))}finally{NM=all;Object.assign(TOKEN,keep)}}
+ NM={...all,...(kind==='couple'?{}:ANON)};const fin=l=>kind==='couple'?balance(l):l;try{return fin(scrub(fresh(clean,true,{orn:true}),names,kind))}catch(e){return fin(scrub(list,names,kind))}finally{NM=all;Object.assign(TOKEN,keep)}}
 window.__catAnon=anon;
 /* صورة العرض: صغيرة، على خلفية داكنة، وعليها علامة مائية في كل مكان */
 async function preview(list,brand,tel,clean){await prepare(list);const t=el('canvas',{width:W,height:H}),g=t.getContext('2d');
