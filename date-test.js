@@ -62,7 +62,7 @@ document.head.append(el('style',{textContent:`.dbig b{font-size:calc(11cqw*var(-
 #dsheet .dc .n{display:block;background:#c25b74;color:#fff;font-weight:700;font-size:15px;padding:3px 0}
 #dsheet .dc .pv{background:#2b2326;color:#fff;padding:14px 6px;min-height:92px;display:flex;align-items:center;justify-content:center}
 #dsheet .dc .cq{container-type:inline-size;width:100%;display:flex;justify-content:center;white-space:nowrap}
-#dsheet .dc.on{outline:3px solid #c25b74}`}));
+#dsheet .dc.on{outline:3px solid #c25b74}#dsheet.solid .cq *{opacity:1!important}`}));
 const S={date:new Date().toISOString().slice(0,10),lang:'ar',dgt:'',dst:'big',ac:'#ffffff',bg:'#000000',time:'20:00'};let editing=null;
 const sh=el('div',{id:'dsheet'});document.body.append(sh);
 function html(st,k){return dateHtmlD(st,k)}
@@ -72,7 +72,7 @@ function build(){sh.innerHTML='';const head=el('div',{className:'dh'});
  const di=el('input',{type:'date',value:S.date});di.onchange=()=>{if(di.value){S.date=di.value;build()}};
  const lb=(t,v)=>{const b=btn(t,()=>{S.lang=v;if(v==='fr')S.dgt='';build()},S.lang===v?'p':'');return b};
  const dg=btn(S.dgt==='a'?'أرقام عربية: نعم':'أرقام عربية: لا',()=>{S.dgt=S.dgt==='a'?'':'a';build()});
- head.append(el('b',{},'التاريخ'),di,lb('العربية','ar'),lb('Français','fr'));if(S.lang==='ar')head.append(dg);head.append(btn('إغلاق',()=>{sh.style.display='none'}));
+ const sd=btn(S.solid?'غامق: نعم':'غامق: لا',()=>{S.solid=!S.solid;build()},S.solid?'p':'');head.append(el('b',{},'التاريخ'),di,lb('العربية','ar'),lb('Français','fr'));if(S.lang==='ar')head.append(dg);head.append(sd);sh.classList.toggle('solid',!!S.solid);head.append(btn('إغلاق',()=>{sh.style.display='none'}));
  const g=el('div',{className:'dg'});
  DDST.forEach((k,i)=>{const c=el('button',{className:'dc'+(editing&&S.dst===k?' on':'')});c.append(el('span',{className:'n'},String(i+1)));
   const pv=el('div',{className:'pv'}),cq=el('div',{className:'cq'});cq.style.fontFamily="'"+DFONT[S.lang]+"',serif";cq.innerHTML=html(S,k);pv.append(cq);c.append(pv);
@@ -87,7 +87,7 @@ async function render(st){const host=el('div');host.style.cssText='position:fixe
  const hr=host.getBoundingClientRect();let L=1e9,T=1e9,R=-1e9,B=-1e9;const grow=r=>{if(!r.width&&!r.height)return;L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom)};
  els.forEach(e=>grow(e.getBoundingClientRect()));texts.forEach(t=>{const rg=document.createRange();rg.selectNodeContents(t);grow(rg.getBoundingClientRect())});
  const pad=34;L-=pad;T-=pad;R+=pad;B+=pad;const W=Math.ceil(R-L),H=Math.ceil(B-T);const cv=el('canvas',{width:W,height:H}),g=cv.getContext('2d');g.translate(-L,-T);
- const alpha=e=>{let a=1;for(let n=e;n&&n!==host;n=n.parentElement)a*=+getComputedStyle(n).opacity;return a};
+ const alpha=e=>{if(st.solid)return 1;let a=1;for(let n=e;n&&n!==host;n=n.parentElement)a*=+getComputedStyle(n).opacity;return a};
  const angle=e=>{let a=0;for(let n=e;n&&n!==host;n=n.parentElement){const t=getComputedStyle(n).transform;if(t&&t!=='none'){const m=new DOMMatrix(t);a+=Math.atan2(m.b,m.a)}}return a};
  const rad=(cs,w,h)=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius'];const p=parseFloat(v)||0;return /%/.test(v)?Math.min(w,h)*p/100:p});
  for(const e of els){const cs=getComputedStyle(e),w=e.offsetWidth,h=e.offsetHeight;if(!w||!h)continue;const r=e.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,an=angle(e);
@@ -117,5 +117,5 @@ async function pick(k){S.dst=k;const cv=await render(S);const url=cv.toDataURL('
 window.renderDate=render;
 const _pD=panel;panel=function(){_pD();const P=$('panel');
  if(!sel){const cb=[...P.querySelectorAll('button')].find(b=>/تقويم/.test(b.textContent));if(cb&&!P.querySelector('[data-date-btn]')){const b=btn('التاريخ',()=>openDate());b.dataset.dateBtn=1;cb.after(b)}}
- if(sel?.date){for(const b of P.querySelectorAll('button'))if(b.textContent==='اصنعي مونوغراماً مكان هذه الصورة')b.closest('.row')?.remove();P.prepend(row(btn('عدّلي التاريخ (اليوم، اللغة، الشكل)',()=>openDate(sel),'p')))}};
+ if(sel?.date){{const o=sel;P.prepend(row(btn(o.date.solid?'غامق: نعم':'غامق: لا',async()=>{const st={...o.date,solid:!o.date.solid};const cv=await render(st);const url=cv.toDataURL('image/png');await loadImg(url);img(url);snap();o.src=url;o.date=st;done();panel()},o.date.solid?'p':'')))}for(const b of P.querySelectorAll('button'))if(b.textContent==='اصنعي مونوغراماً مكان هذه الصورة')b.closest('.row')?.remove();P.prepend(row(btn('عدّلي التاريخ (اليوم، اللغة، الشكل)',()=>openDate(sel),'p')))}};
 })();
