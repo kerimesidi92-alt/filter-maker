@@ -62,7 +62,7 @@ document.head.append(el('style',{textContent:`.dbig b{font-size:calc(11cqw*var(-
 #dsheet .dc .n{display:block;background:#c25b74;color:#fff;font-weight:700;font-size:15px;padding:3px 0}
 #dsheet .dc .pv{background:#2b2326;color:#fff;padding:14px 6px;min-height:92px;display:flex;align-items:center;justify-content:center}
 #dsheet .dc .cq{container-type:inline-size;width:100%;display:flex;justify-content:center;white-space:nowrap}
-#dsheet .dc.on{outline:3px solid #c25b74}`}));
+#dsheet .dc.on{outline:3px solid #c25b74}#dsheet.solid .cq *{opacity:1!important;-webkit-text-stroke:.03em currentColor}#dsheet.solid .cq b,#dsheet.solid .cq span{font-weight:700}`}));
 const S={date:new Date().toISOString().slice(0,10),lang:'ar',dgt:'',dst:'big',ac:'#ffffff',bg:'#000000',time:'20:00'};let editing=null;
 const sh=el('div',{id:'dsheet'});document.body.append(sh);
 function html(st,k){return dateHtmlD(st,k)}
@@ -72,7 +72,7 @@ function build(){sh.innerHTML='';const head=el('div',{className:'dh'});
  const di=el('input',{type:'date',value:S.date});di.onchange=()=>{if(di.value){S.date=di.value;build()}};
  const lb=(t,v)=>{const b=btn(t,()=>{S.lang=v;if(v==='fr')S.dgt='';build()},S.lang===v?'p':'');return b};
  const dg=btn(S.dgt==='a'?'أرقام عربية: نعم':'أرقام عربية: لا',()=>{S.dgt=S.dgt==='a'?'':'a';build()});
- head.append(el('b',{},'التاريخ'),di,lb('العربية','ar'),lb('Français','fr'));if(S.lang==='ar')head.append(dg);head.append(btn('إغلاق',()=>{sh.style.display='none'}));
+ const sd=btn(S.solid?'غامق: نعم':'غامق: لا',()=>{S.solid=!S.solid;build()},S.solid?'p':'');head.append(el('b',{},'التاريخ'),di,lb('العربية','ar'),lb('Français','fr'));if(S.lang==='ar')head.append(dg);head.append(sd);sh.classList.toggle('solid',!!S.solid);head.append(btn('إغلاق',()=>{sh.style.display='none'}));
  const g=el('div',{className:'dg'});
  DDST.forEach((k,i)=>{const c=el('button',{className:'dc'+(editing&&S.dst===k?' on':'')});c.append(el('span',{className:'n'},String(i+1)));
   const pv=el('div',{className:'pv'}),cq=el('div',{className:'cq'});cq.style.fontFamily="'"+DFONT[S.lang]+"',serif";cq.innerHTML=html(S,k);pv.append(cq);c.append(pv);
@@ -87,7 +87,7 @@ async function render(st){const host=el('div');host.style.cssText='position:fixe
  const hr=host.getBoundingClientRect();let L=1e9,T=1e9,R=-1e9,B=-1e9;const grow=r=>{if(!r.width&&!r.height)return;L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom)};
  els.forEach(e=>grow(e.getBoundingClientRect()));texts.forEach(t=>{const rg=document.createRange();rg.selectNodeContents(t);grow(rg.getBoundingClientRect())});
  const pad=34;L-=pad;T-=pad;R+=pad;B+=pad;const W=Math.ceil(R-L),H=Math.ceil(B-T);const cv=el('canvas',{width:W,height:H}),g=cv.getContext('2d');g.translate(-L,-T);
- const alpha=e=>{let a=1;for(let n=e;n&&n!==host;n=n.parentElement)a*=+getComputedStyle(n).opacity;return a};
+ const alpha=e=>{if(st.solid)return 1;let a=1;for(let n=e;n&&n!==host;n=n.parentElement)a*=+getComputedStyle(n).opacity;return a};
  const angle=e=>{let a=0;for(let n=e;n&&n!==host;n=n.parentElement){const t=getComputedStyle(n).transform;if(t&&t!=='none'){const m=new DOMMatrix(t);a+=Math.atan2(m.b,m.a)}}return a};
  const rad=(cs,w,h)=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius'];const p=parseFloat(v)||0;return /%/.test(v)?Math.min(w,h)*p/100:p});
  for(const e of els){const cs=getComputedStyle(e),w=e.offsetWidth,h=e.offsetHeight;if(!w||!h)continue;const r=e.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,an=angle(e);
@@ -95,19 +95,20 @@ async function render(st){const host=el('div');host.style.cssText='position:fixe
   const bgc=cs.backgroundColor;if(bgc&&!/rgba\(\s*0,\s*0,\s*0,\s*0\)|transparent/.test(bgc)){g.fillStyle=bgc;g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);g.fill()}
   const bw=['Top','Right','Bottom','Left'].map(s=>cs['border'+s+'Style']!=='none'?parseFloat(cs['border'+s+'Width'])||0:0),bc=cs.borderTopColor;
   const dash=st=>st==='dashed'?[8,6]:st==='dotted'?[1,6]:[];
-  if(bw.every(v=>v>0&&Math.abs(v-bw[0])<.5)&&rr.some(v=>v>0)){g.strokeStyle=bc;g.lineWidth=bw[0];g.setLineDash(dash(cs.borderTopStyle));g.lineCap='round';g.beginPath();g.roundRect(-w/2+bw[0]/2,-h/2+bw[0]/2,w-bw[0],h-bw[0],rr.map(v=>Math.max(0,v-bw[0]/2)));g.stroke()}
+  if(bw.every(v=>v>0&&Math.abs(v-bw[0])<.5)&&rr.some(v=>v>0)){g.strokeStyle=bc;g.lineWidth=bw[0]*(st.solid?1.8:1);g.setLineDash(dash(cs.borderTopStyle));g.lineCap='round';g.beginPath();g.roundRect(-w/2+bw[0]/2,-h/2+bw[0]/2,w-bw[0],h-bw[0],rr.map(v=>Math.max(0,v-bw[0]/2)));g.stroke()}
   else{const sides=[['Top',[-w/2,-h/2,w/2,-h/2]],['Right',[w/2,-h/2,w/2,h/2]],['Bottom',[-w/2,h/2,w/2,h/2]],['Left',[-w/2,-h/2,-w/2,h/2]]];
-   sides.forEach(([s,[x1,y1,x2,y2]],i)=>{const v=bw[i];if(!v)return;g.strokeStyle=cs['border'+s+'Color'];g.lineWidth=v;g.setLineDash(dash(cs['border'+s+'Style']));g.lineCap=cs['border'+s+'Style']==='dotted'?'round':'butt';
+   sides.forEach(([s,[x1,y1,x2,y2]],i)=>{const v=bw[i];if(!v)return;g.strokeStyle=cs['border'+s+'Color'];g.lineWidth=v*(st.solid?1.8:1);g.setLineDash(dash(cs['border'+s+'Style']));g.lineCap=cs['border'+s+'Style']==='dotted'?'round':'butt';
     const o=v/2,ix=i===1?-o:i===3?o:0,iy=i===0?o:i===2?-o:0;g.beginPath();g.moveTo(x1+ix,y1+iy);g.lineTo(x2+ix,y2+iy);g.stroke()})}
-  if(cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth)>0){const ow=parseFloat(cs.outlineWidth),off=parseFloat(cs.outlineOffset)||0,e2=off+ow/2;g.strokeStyle=cs.outlineColor;g.lineWidth=ow;g.setLineDash([]);g.beginPath();g.roundRect(-w/2-e2,-h/2-e2,w+2*e2,h+2*e2,rr.map(v=>v>0?v+e2:0));g.stroke()}
+  if(cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth)>0){const ow=parseFloat(cs.outlineWidth),off=parseFloat(cs.outlineOffset)||0,e2=off+ow/2;g.strokeStyle=cs.outlineColor;g.lineWidth=ow*(st.solid?1.8:1);g.setLineDash([]);g.beginPath();g.roundRect(-w/2-e2,-h/2-e2,w+2*e2,h+2*e2,rr.map(v=>v>0?v+e2:0));g.stroke()}
   g.restore()}
  for(const t of texts){const p=t.parentElement,cs=getComputedStyle(p),rg=document.createRange();rg.selectNodeContents(t);const rects=[...rg.getClientRects()];if(!rects.length)continue;
   const an=angle(p);g.save();g.globalAlpha=alpha(p);g.fillStyle=cs.color;g.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;g.letterSpacing=cs.letterSpacing==='normal'?'0px':cs.letterSpacing;
   const ts=cs.textShadow;if(ts&&ts!=='none'){const m=ts.match(/(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/);if(m){g.shadowColor=cs.color;g.shadowBlur=+m[3]*1.5}}
   const txt=t.nodeValue.replace(/\s+/g,' ').trim(),rtl=/[\u0600-\u06ff]/.test(txt)||cs.direction==='rtl';g.direction=rtl?'rtl':'ltr';
   const r=rg.getBoundingClientRect(),m=g.measureText(txt),A=m.fontBoundingBoxAscent,D=m.fontBoundingBoxDescent;const base=r.top+(r.height-(A+D))/2+A;
-  if(an){g.translate((r.left+r.right)/2,(r.top+r.bottom)/2);g.rotate(an);g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,0)}
-  else{g.textAlign='center';g.textBaseline='alphabetic';g.fillText(txt,(r.left+r.right)/2,base)}
+  const SW=st.solid?Math.max(1.5,parseFloat(cs.fontSize)*.045):0;if(SW){g.lineWidth=SW;g.strokeStyle=cs.color;g.lineJoin='round'}
+  if(an){g.translate((r.left+r.right)/2,(r.top+r.bottom)/2);g.rotate(an);g.textAlign='center';g.textBaseline='middle';if(SW)g.strokeText(txt,0,0);g.fillText(txt,0,0)}
+  else{g.textAlign='center';g.textBaseline='alphabetic';if(SW)g.strokeText(txt,(r.left+r.right)/2,base);g.fillText(txt,(r.left+r.right)/2,base)}
   g.restore()}
  host.remove();return cv}
 async function pick(k){S.dst=k;const cv=await render(S);const url=cv.toDataURL('image/png').replace('data:image/png','data:image/png');await loadImg(url);img(url);
@@ -117,5 +118,5 @@ async function pick(k){S.dst=k;const cv=await render(S);const url=cv.toDataURL('
 window.renderDate=render;
 const _pD=panel;panel=function(){_pD();const P=$('panel');
  if(!sel){const cb=[...P.querySelectorAll('button')].find(b=>/تقويم/.test(b.textContent));if(cb&&!P.querySelector('[data-date-btn]')){const b=btn('التاريخ',()=>openDate());b.dataset.dateBtn=1;cb.after(b)}}
- if(sel?.date){for(const b of P.querySelectorAll('button'))if(b.textContent==='اصنعي مونوغراماً مكان هذه الصورة')b.closest('.row')?.remove();P.prepend(row(btn('عدّلي التاريخ (اليوم، اللغة، الشكل)',()=>openDate(sel),'p')))}};
+ if(sel?.date){{const o=sel;P.prepend(row(btn(o.date.solid?'غامق: نعم':'غامق: لا',async()=>{const st={...o.date,solid:!o.date.solid};const cv=await render(st);const url=cv.toDataURL('image/png');await loadImg(url);img(url);snap();o.src=url;o.date=st;done();panel()},o.date.solid?'p':'')))}for(const b of P.querySelectorAll('button'))if(b.textContent==='اصنعي مونوغراماً مكان هذه الصورة')b.closest('.row')?.remove();P.prepend(row(btn('عدّلي التاريخ (اليوم، اللغة، الشكل)',()=>openDate(sel),'p')))}};
 })();
