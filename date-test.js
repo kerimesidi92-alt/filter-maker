@@ -62,7 +62,7 @@ document.head.append(el('style',{textContent:`.dbig b{font-size:calc(11cqw*var(-
 #dsheet .dc .n{display:block;background:#c25b74;color:#fff;font-weight:700;font-size:15px;padding:3px 0}
 #dsheet .dc .pv{background:#2b2326;color:#fff;padding:14px 6px;min-height:92px;display:flex;align-items:center;justify-content:center}
 #dsheet .dc .cq{container-type:inline-size;width:100%;display:flex;justify-content:center;white-space:nowrap}
-#dsheet .dc.on{outline:3px solid #c25b74}#dsheet.solid .cq *{opacity:1!important}`}));
+#dsheet .dc.on{outline:3px solid #c25b74}#dsheet.solid .cq *{opacity:1!important;-webkit-text-stroke:.03em currentColor}#dsheet.solid .cq b,#dsheet.solid .cq span{font-weight:700}`}));
 const S={date:new Date().toISOString().slice(0,10),lang:'ar',dgt:'',dst:'big',ac:'#ffffff',bg:'#000000',time:'20:00'};let editing=null;
 const sh=el('div',{id:'dsheet'});document.body.append(sh);
 function html(st,k){return dateHtmlD(st,k)}
@@ -95,19 +95,20 @@ async function render(st){const host=el('div');host.style.cssText='position:fixe
   const bgc=cs.backgroundColor;if(bgc&&!/rgba\(\s*0,\s*0,\s*0,\s*0\)|transparent/.test(bgc)){g.fillStyle=bgc;g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);g.fill()}
   const bw=['Top','Right','Bottom','Left'].map(s=>cs['border'+s+'Style']!=='none'?parseFloat(cs['border'+s+'Width'])||0:0),bc=cs.borderTopColor;
   const dash=st=>st==='dashed'?[8,6]:st==='dotted'?[1,6]:[];
-  if(bw.every(v=>v>0&&Math.abs(v-bw[0])<.5)&&rr.some(v=>v>0)){g.strokeStyle=bc;g.lineWidth=bw[0];g.setLineDash(dash(cs.borderTopStyle));g.lineCap='round';g.beginPath();g.roundRect(-w/2+bw[0]/2,-h/2+bw[0]/2,w-bw[0],h-bw[0],rr.map(v=>Math.max(0,v-bw[0]/2)));g.stroke()}
+  if(bw.every(v=>v>0&&Math.abs(v-bw[0])<.5)&&rr.some(v=>v>0)){g.strokeStyle=bc;g.lineWidth=bw[0]*(st.solid?1.8:1);g.setLineDash(dash(cs.borderTopStyle));g.lineCap='round';g.beginPath();g.roundRect(-w/2+bw[0]/2,-h/2+bw[0]/2,w-bw[0],h-bw[0],rr.map(v=>Math.max(0,v-bw[0]/2)));g.stroke()}
   else{const sides=[['Top',[-w/2,-h/2,w/2,-h/2]],['Right',[w/2,-h/2,w/2,h/2]],['Bottom',[-w/2,h/2,w/2,h/2]],['Left',[-w/2,-h/2,-w/2,h/2]]];
-   sides.forEach(([s,[x1,y1,x2,y2]],i)=>{const v=bw[i];if(!v)return;g.strokeStyle=cs['border'+s+'Color'];g.lineWidth=v;g.setLineDash(dash(cs['border'+s+'Style']));g.lineCap=cs['border'+s+'Style']==='dotted'?'round':'butt';
+   sides.forEach(([s,[x1,y1,x2,y2]],i)=>{const v=bw[i];if(!v)return;g.strokeStyle=cs['border'+s+'Color'];g.lineWidth=v*(st.solid?1.8:1);g.setLineDash(dash(cs['border'+s+'Style']));g.lineCap=cs['border'+s+'Style']==='dotted'?'round':'butt';
     const o=v/2,ix=i===1?-o:i===3?o:0,iy=i===0?o:i===2?-o:0;g.beginPath();g.moveTo(x1+ix,y1+iy);g.lineTo(x2+ix,y2+iy);g.stroke()})}
-  if(cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth)>0){const ow=parseFloat(cs.outlineWidth),off=parseFloat(cs.outlineOffset)||0,e2=off+ow/2;g.strokeStyle=cs.outlineColor;g.lineWidth=ow;g.setLineDash([]);g.beginPath();g.roundRect(-w/2-e2,-h/2-e2,w+2*e2,h+2*e2,rr.map(v=>v>0?v+e2:0));g.stroke()}
+  if(cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth)>0){const ow=parseFloat(cs.outlineWidth),off=parseFloat(cs.outlineOffset)||0,e2=off+ow/2;g.strokeStyle=cs.outlineColor;g.lineWidth=ow*(st.solid?1.8:1);g.setLineDash([]);g.beginPath();g.roundRect(-w/2-e2,-h/2-e2,w+2*e2,h+2*e2,rr.map(v=>v>0?v+e2:0));g.stroke()}
   g.restore()}
  for(const t of texts){const p=t.parentElement,cs=getComputedStyle(p),rg=document.createRange();rg.selectNodeContents(t);const rects=[...rg.getClientRects()];if(!rects.length)continue;
   const an=angle(p);g.save();g.globalAlpha=alpha(p);g.fillStyle=cs.color;g.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;g.letterSpacing=cs.letterSpacing==='normal'?'0px':cs.letterSpacing;
   const ts=cs.textShadow;if(ts&&ts!=='none'){const m=ts.match(/(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/);if(m){g.shadowColor=cs.color;g.shadowBlur=+m[3]*1.5}}
   const txt=t.nodeValue.replace(/\s+/g,' ').trim(),rtl=/[\u0600-\u06ff]/.test(txt)||cs.direction==='rtl';g.direction=rtl?'rtl':'ltr';
   const r=rg.getBoundingClientRect(),m=g.measureText(txt),A=m.fontBoundingBoxAscent,D=m.fontBoundingBoxDescent;const base=r.top+(r.height-(A+D))/2+A;
-  if(an){g.translate((r.left+r.right)/2,(r.top+r.bottom)/2);g.rotate(an);g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,0)}
-  else{g.textAlign='center';g.textBaseline='alphabetic';g.fillText(txt,(r.left+r.right)/2,base)}
+  const SW=st.solid?Math.max(1.5,parseFloat(cs.fontSize)*.045):0;if(SW){g.lineWidth=SW;g.strokeStyle=cs.color;g.lineJoin='round'}
+  if(an){g.translate((r.left+r.right)/2,(r.top+r.bottom)/2);g.rotate(an);g.textAlign='center';g.textBaseline='middle';if(SW)g.strokeText(txt,0,0);g.fillText(txt,0,0)}
+  else{g.textAlign='center';g.textBaseline='alphabetic';if(SW)g.strokeText(txt,(r.left+r.right)/2,base);g.fillText(txt,(r.left+r.right)/2,base)}
   g.restore()}
  host.remove();return cv}
 async function pick(k){S.dst=k;const cv=await render(S);const url=cv.toDataURL('image/png').replace('data:image/png','data:image/png');await loadImg(url);img(url);
