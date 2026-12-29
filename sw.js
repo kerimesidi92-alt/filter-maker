@@ -7,6 +7,7 @@ self.addEventListener('message',e=>{if(e.data==='sim-offline')SIM=true;if(e.data
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(SHELL);const page=new URL(self.registration.scope).pathname.endsWith('.html')?self.registration.scope:'./index.html';
   try{const r=await fetch(page,{cache:'no-cache'});const html=await r.clone().text();await c.put(page,r);
    const urls=[...html.matchAll(/(?:src|href)="([^"#]+?)"/g)].map(m=>m[1]).filter(u=>!/^(https?:|data:|mailto:)/.test(u));
+   urls.push('monogram.html?v=4','calendar.html?v=2','app.webmanifest');
    await Promise.all(urls.map(u=>c.add(u).catch(()=>{})))}catch(err){}
   self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
